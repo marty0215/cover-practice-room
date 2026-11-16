@@ -215,6 +215,14 @@ body[data-tab=sing] .dock,body[data-tab=upload] .dock{border-bottom:0}
  .ch.dis .ms{visibility:hidden}
 }
 .songdesc{margin:.2rem 0 .8rem}
+.goals{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin:0 0 .3rem}
+.goals .lb{font-size:.78rem;color:var(--muted);margin-right:.2rem}
+.goalb{min-height:calc(var(--hit) - 6px);border:1px solid var(--control-border);background:var(--surface);color:var(--text);border-radius:999px;font-size:.82rem;padding:0 .75rem}
+.goalb[aria-pressed=true]{background:var(--text);color:var(--bg);border-color:var(--text)}
+.goalmsg{margin:0 0 .8rem;min-height:1.2em}
+.resume{display:flex;flex-wrap:nowrap;align-items:center;gap:.5rem;margin:0 0 .6rem;padding:.45rem .6rem;border:1px dashed var(--control-border);border-radius:12px;font-size:.85rem}
+.resume span{flex:1 1 0;min-width:0}
+.resume button{flex:none}
 
 /* 반복·스타일 */
 .opts{display:grid;gap:var(--s4);margin-top:var(--s3)}
@@ -655,6 +663,9 @@ body:not([data-tab=practice]) #onb{display:none}
   <div class="head"><h2>파트를 빼고, 템포를 늦추고, 구간을 돌리기</h2><p class="muted small">전 파트를 켜고 노래 연습, 베이스를 끄고 따라 치기. 키를 바꾸면 코드 이름도 같이 바뀝니다.</p>
     <details class="help"><summary>도움말</summary><p>M = 그 파트 끄기, S = 그 파트만 듣기. 단축키는 <button class="btn sm" type="button" id="helpBtn2">? 단축키 보기</button>에서 볼 수 있습니다.</p></details></div>
   <p class="muted small songdesc" id="songdesc"></p>
+  <div class="resume" id="resume" role="region" aria-label="지난 연습 이어서 하기" hidden><span id="resumeTx"></span><button class="goalb" type="button" id="resumeGo">이어서 하기</button><button class="ibtn" type="button" id="resumeX" aria-label="지난 설정 안내 닫기" title="닫기">✕</button></div>
+  <div class="goals" id="goals" role="group" aria-labelledby="goalsT"><span class="lb" id="goalsT">한 번에 설정</span></div>
+  <p class="muted small goalmsg" id="goalMsg" role="status"></p>
   <div class="opts">
   <section class="sec wide" aria-labelledby="hMix"><h3 class="sh" id="hMix">믹서</h3><button class="btn sm" id="vcrJump" type="button" hidden aria-controls="vcrBox">보컬 줄이기 · A/B로 가기 ↓</button>
   <div class="mixer" id="mixer" role="group" aria-label="믹서">
@@ -1097,7 +1108,7 @@ function prep(){PARTS=ORDER.filter(p=>song.parts[p]&&song.parts[p].length);for(c
  mel=PARTS.filter(p=>p!=='drums');lo=127;hi=0;for(const p of mel)for(const n of song.parts[p]){lo=Math.min(lo,n[2]);hi=Math.max(hi,n[2])}lo-=1;hi+=1}
 const tvLabel=()=>`${transpose>0?'+':''}${transpose} · ${tn(KEY)}`;
 let modeAuto=false;
-function loadSong(id){if(S.playing)stop();if(window.lsLeave)lsLeave(id);swMsg=''; /* 검수 #14: 다른 곡으로 가면 지난 곡의 셋잇단 안내를 지운다 */if(typeof sdStop==='function'&&typeof sd!=='undefined')sdStop();progLim=16;secLim=8;const prevS=song;song=SONGS[id];song.id=id;BARS=song.bars;TOTAL=BARS*4;prep();edBar=-1;renderBands();renderSecStrip();
+function loadSong(id){if(S.playing)stop();if(typeof rsSave==='function')try{rsSave()}catch(_){} /* 떠나는 곡의 속도·구간을 먼저 남긴다(첫 호출 땐 RS 가 아직 없을 수 있음) */if(window.lsLeave)lsLeave(id);swMsg=''; /* 검수 #14: 다른 곡으로 가면 지난 곡의 셋잇단 안내를 지운다 */if(typeof sdStop==='function'&&typeof sd!=='undefined')sdStop();progLim=16;secLim=8;const prevS=song;song=SONGS[id];song.id=id;BARS=song.bars;TOTAL=BARS*4;prep();edBar=-1;renderBands();renderSecStrip();
  S.anchorB=0;S.a=0;S.b=TOTAL;S.loop=false;el('loopOn').checked=false;selBar=0;view.start=0;view.len=Math.min(viewPref,BARS);
  if(mute.score===undefined)mute.score=true;if(mute.vocal===undefined)mute.vocal=true;
  if(song.muteDef&&(!prevS||prevS.id!==id))Object.assign(mute,song.muteDef);else if(prevS&&prevS.muteDef&&!song.muteDef)mute.score=true; /* 곡별 기본 켬/끔: 채보 곡은 채보 음 끔, 연습곡은 멜로디 가이드 켬 */
@@ -1107,7 +1118,7 @@ function loadSong(id){if(S.playing)stop();if(window.lsLeave)lsLeave(id);swMsg=''
  for(const lid of ['loopA','loopB']){const s=el(lid);s.innerHTML='';for(let i=1;i<=BARS;i++){const o=document.createElement('option');o.value=i;o.textContent=`${i}마디`;s.appendChild(o)}}el('loopB').value=BARS;
  if(song.audio){el('real').src=song.audio}else el('real').removeAttribute('src');el('real').load();vcrReset();
  document.querySelectorAll('#songsel button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===id));{const m=el('songMore');if(m)m.value=[...m.options].some(o=>o.value===id)?id:''}
- el('songdesc').textContent=song.desc;el('inventory').textContent=song.inventory||'';el('cedNote').textContent='';
+ el('songdesc').textContent=song.desc;renderGoals();rsOffer();el('inventory').textContent=song.inventory||'';el('cedNote').textContent='';
  el('kbParts').textContent=['bass','keys','drums','guitar'].map(p=>pn(p)).join('·')+' 끄기/켜기';el('legend').innerHTML=PARTS.map(p=>`<span style="--c:var(--${p})">${pn(p,'long')}${p==='drums'&&!isSamp()?' (킥·스네어·하이햇)':''}</span>`).join('');
  try{sdStop()}catch(_){} /* 곡을 바꾸면 받아쓰기 소리(옛 곡 스템 포함)를 끊는다. 처음 불러올 때는 sd 가 아직 없다 */if(song.stems){ST.m={};ST.s={};ST.v={};if(ST.song!==id&&!(ST.loading&&ST.fg)){ST.song=null;ST.ready=false;ST.loading=false;ST.fail=false}} /* 청음이 다른 샘플 스템을 받는 중이면 끊지 않는다(끝난 뒤 연습 탭에서 다시 받는다) */neReset();recRender();buildStems();applyMode();if(ctx)applyAllGains();updateTempoLabel();el('transVal').textContent=tvLabel();renderProg();renderCed();renderRoles();renderRecipe();if(window.lsRender)lsRender();renderTips();renderArr();renderBar();syncUserUi();updExp();draw();try{if(window.SingLab&&typeof RT!=='undefined'&&!RT.on&&prog.q)progNew()}catch(_){}
  try{if(ready&&document.body.dataset.tab==='sing'&&window.onTabShown)onTabShown('sing')}catch(_){} /* 시창 탭에서 머리띠로 곡을 바꾸면 곡 받아쓰기·현재 곡 시창을 새 곡으로 다시 만든다(예전엔 옛 곡 구간·정답이 남은 채 새 곡 소리로 재생) */}
@@ -1358,11 +1369,31 @@ document.addEventListener('keyup',e=>{if(e.code==='Space'&&!typing(e.target)&&!e
 /* mode + stems */
 el('modesel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.m===mode)return;if(S.playing)stop();if(AB.on)abOff();mode=b.dataset.m;document.querySelectorAll('#modesel button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m===mode));applyMode();if(lsReady&&LS.on)lsRender()});
 function applyMode(){const r=mode==='real';stLockUi();el('origVol').closest('.ch').hidden=r||!song.audio; /* 파트별 소리·한 파일 재생 중에는 이 슬라이더가 안 듣기므로 숨긴다 */document.querySelector('#modesel [data-m=real]').disabled=!song.audio;if(stView()!==ST.vw)buildStems();stOff(r&&!(song.stems&&stUsable()));el('transpose').disabled=r;el('keyDn').disabled=r;el('timbre').disabled=r;el('lowcut').disabled=r;el('timbreWhy').hidden=!r; /* 데모 음원 모드에선 음색·저음 셸프가 듣지 않으므로 끈 모양으로(감사 6 #7) */el('keyUp').disabled=r;el('click').disabled=r;el('origVol').disabled=r||!song.audio||AB.on;const nm=audioName('src');applyAudioNames();el('modeNote').textContent=r&&song.stems?stNote():r?`${nm}은 한 파일이라 파트 끄기·키 변경·메트로놈은 합성 반주에서만 됩니다. 템포는 음정을 유지한 채 바뀝니다.`:`합성 반주는 채보 데이터를 즉석에서 소리로 만든 것입니다(음색은 아래에서 샘플 또는 합성으로 고릅니다). 파트·키·메트로놈을 자유롭게 바꿀 수 있고, "${nm} 볼륨"을 올리면 ${nm}이 함께 재생됩니다(키 변경은 ${nm}에 적용되지 않습니다).`;stLater()}
-function buildStems(){const w=el('stems');w.innerHTML='';ST.vw=stView();const M_=msM(),S_=msS(),V_=msV();for(const p of PARTS){const d=document.createElement('div');d.className='ch';d.style.setProperty('--c',`var(--${p})`);const nm=pn(p);
+function buildStems(){queueMicrotask(renderGoals); /* 보기(스템/합성)가 바뀌면 기본 켬/끔과 칩 목록도 달라진다 */const w=el('stems');w.innerHTML='';ST.vw=stView();const M_=msM(),S_=msS(),V_=msV();for(const p of PARTS){const d=document.createElement('div');d.className='ch';d.style.setProperty('--c',`var(--${p})`);const nm=pn(p);
  d.innerHTML=`<span class="name">${nm}</span><span class="ms"><button class="mute" type="button" aria-pressed="${!!M_[p]}" data-p="${p}" title="${nm} 끄기">M</button><button class="solo" type="button" aria-pressed="${!!S_[p]}" data-p="${p}" title="${nm}만 듣기">S</button></span><input type="range" min="0" max="100" value="${Math.round((V_[p]??1)*100)}" aria-label="${nm} 볼륨" data-v="${p}"><span class="val" data-val="${p}">${Math.round((V_[p]??1)*100)}%</span>`+(p==='drums'?`<div class="sub"><label class="chk"><input type="checkbox" ${drumOn[36]?'checked':''} data-d="36"> 킥</label><label class="chk"><input type="checkbox" ${drumOn[38]?'checked':''} data-d="38"> 스네어</label><label class="chk"><input type="checkbox" ${drumOn[42]?'checked':''} data-d="42"> 하이햇</label></div>`:`<div class="sub hint">${partHint(p)}</div>`);w.appendChild(d)}if(ST.vw)w.querySelectorAll('[data-d]').forEach(c=>{c.disabled=true;c.title='파트별 소리에서는 드럼을 킥·스네어·하이햇으로 나눠 끄지 못합니다'})}
-function syncMS(){const M_=msM(),S_=msS();document.querySelectorAll('#stems .mute').forEach(b=>b.setAttribute('aria-pressed',!!M_[b.dataset.p]));document.querySelectorAll('#stems .solo').forEach(b=>b.setAttribute('aria-pressed',!!S_[b.dataset.p]))}
+function syncMS(){const M_=msM(),S_=msS();document.querySelectorAll('#stems .mute').forEach(b=>b.setAttribute('aria-pressed',!!M_[b.dataset.p]));document.querySelectorAll('#stems .solo').forEach(b=>b.setAttribute('aria-pressed',!!S_[b.dataset.p]));goalSync()}
 function toggleMute(p){if(!PARTS.includes(p))return;const M_=msM();M_[p]=!M_[p];syncMS();applyAllGains();draw();updExp()}
 function toggleSolo(p){if(!PARTS.includes(p))return;const S_=msS();S_[p]=!S_[p];syncMS();applyAllGains();draw();updExp()}
+/* 목적별 한 번에 설정: 「○○ 빼고」= 그 파트만 끄고 나머지는 기본 켬, 솔로는 모두 풀기. 「전체 듣기」= 곡의 기본 켬/끔으로 */
+function goalBase(p){if(stView())return false; /* 파트별 소리(스템) 보기는 처음에 모두 켬(ST.m={}) */return song.muteDef&&p in song.muteDef?!!song.muteDef[p]:(p==='vocal'||p==='score')} /* 기본으로 꺼 두는 파트(채보 음·추정 보컬) */
+function goalParts(){return PARTS.filter(p=>!goalBase(p))}
+function goalState(){const M_=msM(),S_=msS();if(Object.values(S_).some(Boolean))return null;const off=PARTS.filter(p=>!!M_[p]!==goalBase(p));if(!off.length)return 'all';return off.length===1&&goalParts().includes(off[0])&&M_[off[0]]?off[0]:null}
+function goalSync(){const g=el('goals');if(!g)return;const k=goalState();g.querySelectorAll('.goalb').forEach(b=>b.setAttribute('aria-pressed',b.dataset.goal===k))}
+function renderGoals(){const g=el('goals'),sig=song.id+'|'+goalParts().join();if(g.dataset.sig===sig){goalSync();return} /* 같은 목록이면 다시 그리지 않는다(스템을 다 받은 뒤 안내 문장이 지워지지 않게) */g.dataset.sig=sig;g.querySelectorAll('.goalb').forEach(b=>b.remove());const add=(k,t,ti)=>{const b=document.createElement('button');b.type='button';b.className='goalb';b.dataset.goal=k;b.textContent=t;b.title=ti;g.appendChild(b)};
+ add('all','전체 듣기','모든 파트를 기본 상태로 켜고 솔로를 풉니다');for(const p of goalParts()){const n=pn(p,'short');add(p,n+' 빼고',pj(n,'을','를')+' 끄고 나머지와 함께 연습합니다')}el('goalMsg').textContent='';goalSync()}
+function applyGoal(k){const M_=msM(),S_=msS();for(const x of Object.keys(S_))delete S_[x];for(const p of PARTS)M_[p]=goalBase(p);if(k!=='all')M_[k]=true;syncMS();applyAllGains();draw();updExp();
+ const n=k==='all'?'':pn(k,'short');el('goalMsg').textContent=k==='all'?'모든 파트를 켰어요. 먼저 전체를 들어 보세요.':`${pj(n,'을','를')} 껐어요. 나머지 소리에 맞춰 ${k==='score'||k==='vocal'?'불러':'연주해'} 보세요. 되돌리려면 「전체 듣기」.`}
+/* 이어서 하기: 곡마다 마지막 속도·구간 반복을 localStorage('pr-resume1')에 두고, 다시 열면 한 번에 되살리기를 권한다(자동 적용은 하지 않는다). 사용자 곡은 내용이 바뀌므로 제외 */
+const RS={k:'pr-resume1',last:''};
+function rsAll(){try{return JSON.parse(localStorage.getItem(RS.k)||'{}')||{}}catch(e){return {}}}
+function rsCur(){return {t:+el('tempo').value,a:S.a,b:S.b,l:!!S.loop}}
+function rsSave(){if(!song||song.id==='user'||!el('resume').hidden)return; /* 권유가 떠 있는 동안은 지난 값을 덮지 않는다 */const c=rsCur(),j=JSON.stringify(c);if(j===RS.last)return;RS.last=j;const all=rsAll();if(c.t===100&&!c.l)delete all[song.id];else all[song.id]=c;try{localStorage.setItem(RS.k,JSON.stringify(all))}catch(e){}}
+function rsDesc(r){const parts=[];if(r.t!==100)parts.push(`속도 ${r.t}%`);if(r.l){const a=Math.floor(r.a/4)+1,b=Math.ceil(r.b/4);parts.push(a===b?`${a}마디 반복`:`${a}–${b}마디 반복`)}return parts.join(' · ')}
+function rsOffer(){const r=song.id==='user'?null:rsAll()[song.id],ok=r&&(r.t!==100||r.l)&&r.b<=TOTAL&&r.a<r.b;el('resume').hidden=!ok;RS.last=ok?'':JSON.stringify(rsCur());if(ok)el('resumeTx').textContent=`지난번 연습: ${rsDesc(r)}`}
+el('resumeGo').onclick=()=>{const r=rsAll()[song.id];el('resume').hidden=true;if(!r)return;if(r.t!==+el('tempo').value)setTempo(r.t);if(r.l)setLoopBars(Math.floor(r.a/4)+1,Math.ceil(r.b/4));el('goalMsg').textContent=`지난 설정(${rsDesc(r)})으로 맞췄어요.`;rsSave()};
+el('resumeX').onclick=()=>{el('resume').hidden=true;rsSave()};
+setInterval(rsSave,2000);addEventListener('pagehide',rsSave);
+el('goals').addEventListener('click',e=>{const b=e.target.closest('.goalb');if(b)applyGoal(b.dataset.goal)});
 el('stems').addEventListener('click',e=>{const b=e.target.closest('.mute,.solo');if(!b)return;b.classList.contains('mute')?toggleMute(b.dataset.p):toggleSolo(b.dataset.p)});
 el('stems').addEventListener('input',e=>{if(e.target.dataset.v){const p=e.target.dataset.v;msV()[p]=e.target.value/100;applyGain(p);const v=document.querySelector(`[data-val=${p}]`);if(v)v.textContent=e.target.value+'%'}});
 el('stems').addEventListener('change',e=>{if(e.target.dataset.d)drumOn[e.target.dataset.d]=e.target.checked});
