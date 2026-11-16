@@ -61,5 +61,9 @@ function instJudge(sr,thr=.45,band=.06){if(sr==null)return {inst:'keys',close:tr
 function keyFit(vocal,lo,hi){const V=(vocal||[]).filter(n=>n&&isFinite(n[1])&&n[1]>0&&isFinite(n[2]));if(!V.length||!(hi-lo>=4))return null;const tot=V.reduce((a,n)=>a+n[1],0),fit=s=>V.reduce((a,n)=>a+(n[2]+s>=lo+1&&n[2]+s<=hi-1?n[1]:0),0)/tot;
  const f0=fit(0);let best=0,bf=f0;for(let d=1;d<=6;d++)for(const s of [-d,d]){const f=fit(s);if(f>bf+1e-9){best=s;bf=f}}
  if(bf-f0<=.05){best=0;bf=f0}const ps=V.map(n=>n[2]).sort((a,b)=>a-b);return {shift:best,fit0:+f0.toFixed(3),fit:+bf.toFixed(3),p10:ps[Math.floor(.1*(ps.length-1))],p90:ps[Math.floor(.9*(ps.length-1))]}}
-const api={instJudge,keyFit,strumRate,onsets,snap,bass,harm,hits,presence,drums,plan,featVec,prob,PM,rise,pick,P};
+/* 화음 음 옮기기: 어택(tol 안)이 있으면 그 자리로, 없으면 버리되 3음 이상이 30ms 안에 함께 시작하는 화음 묶음이면 채보 자리 그대로 남긴다(어택 검출이 놓친 여린 화음).
+   11곡(out/h_c3): 화음 음 F 조정 .354→.376·보류 .440→.453·새 곡 .455→.490, 반주 어택 50ms 안 비율 .606→.596·헛편성 238→241. 2음 묶음까지 남기면 음 F 는 더 오르지만 어택 비율 .566(박이 흐려짐) */
+function snapHarm(notes,ob,tol,cw,minClus=3){const ts=notes.map(n=>n[0]).sort((a,b)=>a-b),cnt=t=>{let lo=0,hi=ts.length;while(lo<hi){const m=(lo+hi)>>1;if(ts[m]<t-cw)lo=m+1;else hi=m}let c=0;for(let j=lo;j<ts.length&&ts[j]<=t+cw;j++)c++;return c};
+ const out=[];for(const n of notes){const s=snap([n],ob,tol,true);if(s.length)out.push(s[0]);else if(cnt(n[0])>=minClus)out.push(n.slice())}return out}
+const api={snapHarm,instJudge,keyFit,strumRate,onsets,snap,bass,harm,hits,presence,drums,plan,featVec,prob,PM,rise,pick,P};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Copy=api})(typeof window!=='undefined'?window:globalThis);
