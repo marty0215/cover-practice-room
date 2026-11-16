@@ -811,7 +811,7 @@ body:not([data-tab=practice]) .h-title{font-size:clamp(40px,6vw,72px)}
     <p class="empty" id="takesEmpty">아직 녹음이 없습니다. 「녹음 켜기」를 누르고 재생하면 카운트인 뒤부터 내 노래가 여기에 쌓입니다.</p>
     <p class="note" id="recMsg" role="status">녹음은 이 브라우저의 메모리에만 두고 어디로도 보내지 않습니다(최대 5개).</p>
     <details class="help"><summary>도움말</summary><p>켜 두고 재생하면 카운트인 뒤부터 마이크로 내 노래를 녹음하고, 정지하면 끝납니다. 페이지를 닫거나 새로 고치면 사라지니 남기려면 「받기」를 누르세요. 이어폰을 쓰면 반주가 같이 녹음되지 않습니다.</p></details></section>
-  <section class="sec wide" id="styleRow" hidden aria-labelledby="hStyle"><h3 class="sh" id="hStyle">반주 스타일 (내 곡)</h3><div class="seg" id="styleSel" role="group" aria-label="반주 스타일"><button aria-pressed="false" data-st="ballad">발라드</button><button aria-pressed="true" data-st="pop">팝</button><button aria-pressed="false" data-st="rock">록</button><button aria-pressed="false" data-st="acoustic">어쿠스틱</button></div><p class="muted small">베이스·건반·드럼 패턴만 바뀝니다. 기타는 넣지 않습니다.</p></section>
+  <section class="sec wide" id="styleRow" hidden aria-labelledby="hStyle"><h3 class="sh" id="hStyle">반주 스타일 (내 곡)</h3><div class="seg" id="styleSel" role="group" aria-label="반주 스타일"><button aria-pressed="true" data-st="auto">자동</button><button aria-pressed="false" data-st="ballad">발라드</button><button aria-pressed="false" data-st="pop">팝</button><button aria-pressed="false" data-st="rock">록</button><button aria-pressed="false" data-st="acoustic">어쿠스틱</button></div><p class="muted small" id="arrWhy"></p><p class="muted small">「자동」은 원곡 소리에서 편성을 추정해 고릅니다(추정). 어쿠스틱은 통기타 스트럼, 록은 파워 코드 기타를 넣고, 발라드·팝은 기타 없이 만듭니다. 보컬이 부르는 동안은 건반·기타를 보컬 아래 음역으로 비우고, 원곡이 작아지는 마디는 반주도 성기게 만듭니다.</p></section>
   </div>
 </div></div>
 
@@ -1137,6 +1137,7 @@ body:not([data-tab=practice]) .h-title{font-size:clamp(40px,6vw,72px)}
 <script src="sing.js"></script>
 <script src="noteedit.js"></script>
 <script src="bands.js"></script>
+<script src="arrange.js"></script>
 <script src="sections.js"></script>
 <script>
 /* 업로드 분석에만 필요한 스크립트(TF.js·Basic Pitch·보컬 추정)는 필요할 때 한 번만 불러온다. 실패하면 다음 시도에서 다시 불러온다 */
@@ -1207,7 +1208,7 @@ function prep(){PARTS=ORDER.filter(p=>song.parts[p]&&song.parts[p].length);for(c
  mel=PARTS.filter(p=>p!=='drums');lo=127;hi=0;for(const p of mel)for(const n of song.parts[p]){lo=Math.min(lo,n[2]);hi=Math.max(hi,n[2])}lo-=1;hi+=1}
 const tvLabel=()=>`${transpose>0?'+':''}${transpose} · ${tn(KEY)}`;
 let modeAuto=false;
-function loadSong(id){if(S.playing)stop();if(typeof rsSave==='function')try{rsSave()}catch(_){} /* 떠나는 곡의 속도·구간을 먼저 남긴다(첫 호출 땐 RS 가 아직 없을 수 있음) */if(window.lsLeave)lsLeave(id);swMsg=''; /* 검수 #14: 다른 곡으로 가면 지난 곡의 셋잇단 안내를 지운다 */if(typeof sdStop==='function'&&typeof sd!=='undefined')sdStop();progLim=16;secLim=8;const prevS=song;song=SONGS[id];song.id=id;BARS=song.bars;TOTAL=BARS*4;prep();edBar=-1;renderBands();renderSecStrip();
+function loadSong(id){if(S.playing)stop();queueMicrotask(()=>{try{guitarTone()}catch(_){}});if(typeof rsSave==='function')try{rsSave()}catch(_){} /* 떠나는 곡의 속도·구간을 먼저 남긴다(첫 호출 땐 RS 가 아직 없을 수 있음) */if(window.lsLeave)lsLeave(id);swMsg=''; /* 검수 #14: 다른 곡으로 가면 지난 곡의 셋잇단 안내를 지운다 */if(typeof sdStop==='function'&&typeof sd!=='undefined')sdStop();progLim=16;secLim=8;const prevS=song;song=SONGS[id];song.id=id;BARS=song.bars;TOTAL=BARS*4;prep();edBar=-1;renderBands();renderSecStrip();
  S.anchorB=0;S.a=0;S.b=TOTAL;S.loop=false;el('loopOn').checked=false;selBar=0;view.start=0;view.len=Math.min(viewPref,BARS);
  if(mute.score===undefined)mute.score=true;if(mute.vocal===undefined)mute.vocal=true;
  if(song.muteDef&&(!prevS||prevS.id!==id))Object.assign(mute,song.muteDef);else if(prevS&&prevS.muteDef&&!song.muteDef)mute.score=true; /* 곡별 기본 켬/끔: 채보 곡은 채보 음 끔, 연습곡은 멜로디 가이드 켬 */
@@ -1222,33 +1223,54 @@ function loadSong(id){if(S.playing)stop();if(typeof rsSave==='function')try{rsSa
  try{sdStop()}catch(_){} /* 곡을 바꾸면 받아쓰기 소리(옛 곡 스템 포함)를 끊는다. 처음 불러올 때는 sd 가 아직 없다 */if(song.stems){ST.m={};ST.s={};ST.v={};if(ST.song!==id&&!(ST.loading&&ST.fg)){ST.song=null;ST.ready=false;ST.loading=false;ST.fail=false}} /* 청음이 다른 샘플 스템을 받는 중이면 끊지 않는다(끝난 뒤 연습 탭에서 다시 받는다) */neReset();recRender();buildStems();applyMode();if(ctx)applyAllGains();updateTempoLabel();el('transVal').textContent=tvLabel();renderProg();renderCed();renderRoles();renderRecipe();if(window.lsRender)lsRender();renderTips();renderArr();renderBar();syncUserUi();updExp();draw();try{if(window.SingLab&&typeof RT!=='undefined'&&!RT.on&&prog.q)progNew()}catch(_){}
  try{if(ready&&document.body.dataset.tab==='sing'&&window.onTabShown)onTabShown('sing')}catch(_){} /* 시창 탭에서 머리띠로 곡을 바꾸면 곡 받아쓰기·현재 곡 시창을 새 곡으로 다시 만든다(예전엔 옛 곡 구간·정답이 남은 채 새 곡 소리로 재생) */}
 
-/* ---------- 반주 생성 (스타일 프리셋: 같은 베이스·건반·드럼 3파트 안에서만 패턴을 바꾼다. 기타 없음) ---------- */
+/* ---------- 반주 생성 (스타일 프리셋 + 원곡 따라가기) ----------
+   스타일: 발라드(피아노 아르페지오)·팝·록(파워 코드 기타 8분)·어쿠스틱(통기타 스트럼, 드럼 약하게).
+   cx(있으면): eng = 그 마디 원곡 세기 0~1(bands 마디별 평균) → 작으면 성기고 여리게, 크면 촘촘하고 세게.
+               voc = 그 마디 보컬 활동(8분 칸 8개)·가장 낮은 음 → 보컬이 부르는 동안 건반·기타 윗음을 보컬 최저음 아래(-3)로, 보컬이 쉬는 마지막 박에만 채움. */
 const STYLES={ballad:'발라드',pop:'팝',rock:'록',acoustic:'어쿠스틱'};
-function genBar(b,chord,style){const pc=parseChord(chord),root=pc.root,t=b*4,bs=pc.bass==null?root:pc.bass; // 베이스는 슬래시 베이스가 있으면 그 음
- const bp=28+((bs-4+12)%12),kr=60+root,tri=QT[pc.q].map(i=>kr+i).map(p=>p>71?p-12:p),arp=tri.length>3?[0,1,2,3]:[0,1,2,1];const B=[],K=[],D=[];
- if(style==='ballad'){B.push([t,1.9,bp,86],[t+2,1.9,bp+(b%2?7:0),74]); // 2분 베이스 · 아르페지오 · 하프타임
-  for(let k=0;k<8;k++)K.push([t+k*.5,1.4,tri[arp[k%4]],k?50:62]);
-  for(let k=0;k<8;k++)D.push([t+k*.5,.1,42,k%2?30:42]);D.push([t,.1,36,100],[t+2,.1,38,92]);if(b%2)D.push([t+3.5,.1,36,70])}
- else if(style==='rock'){for(let k=0;k<8;k++)B.push([t+k*.5,.45,bp,k?84:98]); // 8분 베이스 · 스탭 · 킥 8분 드라이브
-  for(const st of [0,1.5,2.5])for(const p of tri)K.push([t+st,.4,p,st?70:80]);
-  for(let k=0;k<8;k++)D.push([t+k*.5,.1,42,k%2?60:84]);D.push([t,.1,36,112],[t+.5,.1,36,90],[t+2,.1,36,108],[t+2.5,.1,36,90],[t+1,.1,38,104],[t+3,.1,38,104]);if(b%4===3)D.push([t+3.5,.1,36,96])}
- else if(style==='acoustic'){B.push([t,1.9,bp,70],[t+2,1.9,bp,64]); // 드럼 끔(킥·스네어 없음) · 브러시 느낌 약한 햇
-  for(const [st,d,v] of [[0,1.4,62],[1.5,.9,50],[2.5,1.4,58]])for(const p of tri)K.push([t+st,d,p,v]);
-  for(let k=0;k<8;k++)D.push([t+k*.5,.1,42,k%2?26:40])}
- else{B.push([t,1.8,bp,96],[t+2,1.8,bp,88]);if(b%2===1)B.push([t+3.5,.45,bp+7,70]); // 팝(기본)
-  for(const p of tri)K.push([t,1.9,p,72],[t+2,1.9,p,64]);
-  for(let k=0;k<8;k++)D.push([t+k*.5,.1,42,k%2?48:70]);D.push([t,.1,36,110],[t+2,.1,36,104],[t+1,.1,38,100],[t+3,.1,38,100]);if(b%4===3)D.push([t+2.5,.1,36,90])}
- return {bass:B,keys:K,drums:D}}
-/* 지정한 마디의 베이스·건반·드럼만 지우고 다시 만든다(채보 음·다른 마디는 그대로). 쉼 마디는 건너뛴다 */
-function regenBars(sg,bars,style){const set=new Set(bars),P=['bass','keys','drums'];for(const p of P)sg.parts[p]=sg.parts[p].filter(n=>!set.has(Math.floor(n[0]/4+1e-6)));
- for(const b of bars){if(sg.silent[b])continue;const sp=sg.split&&sg.split[b];let g=genBar(b,sp?sp.a:sg.chords[b],style);
-  if(sp){/* 반마디 분할: 앞 2박은 앞 코드, 뒤 2박은 뒤 코드의 베이스·건반(드럼은 마디 전체 그대로) */const g2=genBar(b,sp.b,style),m=b*4+2-1e-6;g={bass:[...g.bass.filter(n=>n[0]<m),...g2.bass.filter(n=>n[0]>=m)],keys:[...g.keys.filter(n=>n[0]<m),...g2.keys.filter(n=>n[0]>=m)],drums:g.drums}}
+const STYLE_GTR={acoustic:'strum',rock:'power'}; /* 기타를 넣는 스타일 */
+function genBar(b,chord,style,cx){const pc=parseChord(chord),root=pc.root,t=b*4,bs=pc.bass==null?root:pc.bass; // 베이스는 슬래시 베이스가 있으면 그 음
+ cx=cx||{};const e=cx.eng==null?.6:cx.eng,lvl=e<.35?0:e>.7?2:1,vs=.8+.35*e,V=v=>Math.max(1,Math.min(127,Math.round(v*vs)));
+ const voc=cx.voc||null,lim=voc&&voc.lo!=null?Math.max(55,voc.lo-3):71,low=p=>{while(p>lim&&p-12>=48)p-=12;return p}; /* 보컬보다 낮게 */
+ const sing=voc?voc.cov:0,restEnd=voc?!voc.act[6]&&!voc.act[7]:true,fill=sing>0&&restEnd; /* 보컬이 이 마디를 부르다 마지막 박을 쉬면 채움 */
+ const bp=28+((bs-4+12)%12),kr=60+root,tri=QT[pc.q].map(i=>low(kr+i>71?kr+i-12:kr+i)).sort((a,b)=>a-b),arp=tri.length>3?[0,1,2,3]:[0,1,2,1];const B=[],K=[],D=[],G=[];
+ if(style==='ballad'){B.push([t,1.9,bp,V(86)],[t+2,1.9,bp+(b%2?7:0),V(74)]); // 2분 베이스 · 아르페지오 · 하프타임
+  const n8=sing>=.5&&lvl<2?4:8;for(let k=0;k<n8;k++){const st=k*(8/n8)*.5;K.push([t+st,n8===4?1.9:1.4,tri[arp[k%4]],V(k?50:62)])} /* 보컬이 많이 부르면 4분 아르페지오로 비움 */
+  if(lvl>0){for(let k=0;k<8;k++)D.push([t+k*.5,.1,42,V(k%2?30:42)]);D.push([t,.1,36,V(100)],[t+2,.1,38,V(92)]);if(b%2)D.push([t+3.5,.1,36,V(70)])}}
+ else if(style==='rock'){const n=lvl===0?2:8;for(let k=0;k<n;k++)B.push([t+k*(4/n),n===2?1.9:.45,bp,V(k?84:98)]); // 8분 베이스(여리면 2분) · 패드 · 킥 8분 드라이브
+  for(const p of tri)K.push([t,3.8,p,V(lvl===2?48:40)]);
+  if(lvl===0){D.push([t,.1,36,V(96)],[t+2,.1,38,V(70)]);for(let k=0;k<4;k++)D.push([t+k,.1,42,V(50)])}
+  else{for(let k=0;k<8;k++)D.push([t+k*.5,.1,42,V(k%2?60:84)]);D.push([t,.1,36,V(112)],[t+.5,.1,36,V(90)],[t+2,.1,36,V(108)],[t+2.5,.1,36,V(90)],[t+1,.1,38,V(104)],[t+3,.1,38,V(104)])}}
+ else if(style==='acoustic'){B.push([t,1.9,bp,V(70)],[t+2,1.9,bp,V(64)]); // 통기타 스트럼 중심 · 건반은 아주 여리게 · 드럼은 세기가 클 때만 가볍게(카혼 느낌)
+  if(lvl>0)for(const p of tri)K.push([t,3.8,p,V(34)]);
+  if(lvl===2){D.push([t,.1,36,V(80)],[t+2,.1,36,V(72)],[t+1,.1,38,V(56)],[t+3,.1,38,V(56)])}
+  for(let k=0;k<8;k++)D.push([t+k*.5,.1,42,V(k%2?22:34)])}
+ else{B.push([t,1.8,bp,V(96)],[t+2,1.8,bp,V(88)]);if(b%2===1)B.push([t+3.5,.45,bp+7,V(70)]); // 팝(기본)
+  for(const p of tri)K.push([t,1.9,p,V(72)],[t+2,1.9,p,V(64)]);
+  if(lvl>0){for(let k=0;k<8;k++)D.push([t+k*.5,.1,42,V(k%2?48:70)]);D.push([t,.1,36,V(110)],[t+2,.1,36,V(104)],[t+1,.1,38,V(100)],[t+3,.1,38,V(100)])}else{D.push([t,.1,36,V(90)]);for(let k=0;k<4;k++)D.push([t+k,.1,42,V(40)])}}
+ /* 기타 */
+ const gm=STYLE_GTR[style];
+ if(gm==='strum'){/* 통기타 모양 보이싱: 근음(E2~D#3) + 5도·8도·3도·5도, 윗음은 보컬 아래로 */const r0=40+((bs-4+12)%12),ch=QT[pc.q].map(i=>(root+i)%12),vo=[r0];for(const pcx of [ch[2]??ch[0],ch[0],ch[1],ch[2]??ch[1]]){let m=vo[vo.length-1]+1;while(((m%12)+12)%12!==pcx)m++;vo.push(m)}
+  const top=[...new Set(vo.map((p,i)=>i?low(p):p))].filter(p=>p>=vo[0]).sort((a,b)=>a-b),pat=lvl===0?[[0,'D'],[2,'D']]:lvl===1?[[0,'D'],[1,'D'],[1.5,'U'],[2.5,'U'],[3,'D'],[3.5,'U']]:[[0,'D'],[.5,'U'],[1,'D'],[1.5,'U'],[2,'D'],[2.5,'U'],[3,'D'],[3.5,'U']];
+  for(const [st,d] of pat){const ns=d==='D'?top:top.slice(-3).reverse(),dur=lvl===0?1.9:.9;ns.forEach((p,j)=>G.push([+(t+st+j*.03).toFixed(3),dur,p,V(d==='D'?(st%1?70:84):58)]))}} /* 한 줄씩 30ms 어긋나게 = 스트럼 */
+ else if(gm==='power'){const r0=40+((bs-4+12)%12),pw=[r0,r0+7,r0+12],n=lvl===0?1:8;for(let k=0;k<n;k++)for(const p of pw)G.push([t+k*(4/n),n===1?3.8:.42,p,V(k%2?78:92)])}
+ /* 채움: 보컬이 쉬는 마지막 박에 위로 올라가는 짧은 아르페지오(건반) + 4마디마다 드럼 필 */
+ if(fill&&lvl>0){const up=[...tri,tri[0]+12].slice(0,4);up.forEach((p,j)=>K.push([t+3+j*.25,.25,low(p),V(58)]));if(style!=='acoustic'&&(b%4===3))D.push([t+3,.1,38,V(80)],[t+3.25,.1,38,V(70)],[t+3.5,.1,38,V(86)],[t+3.75,.1,38,V(96)])}
+ return {bass:B,keys:K,drums:D,guitar:G}}
+/* 지정한 마디의 베이스·건반·드럼(·기타)만 지우고 다시 만든다(채보 음·다른 마디는 그대로). 쉼 마디는 건너뛴다. sg.ctx(원곡 세기·보컬)가 있으면 따른다 */
+function regenBars(sg,bars,style){const set=new Set(bars),P=['bass','keys','drums','guitar'];if(!sg.parts.guitar)sg.parts.guitar=[];for(const p of P)sg.parts[p]=sg.parts[p].filter(n=>!set.has(Math.floor(n[0]/4+1e-6)));
+ const cxOf=b=>sg.ctx?{eng:sg.ctx.eng?sg.ctx.eng[b]:null,voc:sg.ctx.voc?sg.ctx.voc[b]:null}:null;
+ for(const b of bars){if(sg.silent[b])continue;const sp=sg.split&&sg.split[b],cx=cxOf(b);let g=genBar(b,sp?sp.a:sg.chords[b],style,cx);
+  if(sp){/* 반마디 분할: 앞 2박은 앞 코드, 뒤 2박은 뒤 코드의 베이스·건반·기타(드럼은 마디 전체 그대로) */const g2=genBar(b,sp.b,style,cx),m=b*4+2-1e-6,cut=p=>[...g[p].filter(n=>n[0]<m),...g2[p].filter(n=>n[0]>=m)];g={bass:cut('bass'),keys:cut('keys'),guitar:cut('guitar'),drums:g.drums}}
   for(const p of P)sg.parts[p].push(...g[p])}
- for(const p of P)sg.parts[p].sort((a,b)=>a[0]-b[0])}
+ for(const p of P)sg.parts[p].sort((a,b)=>a[0]-b[0]);if(!sg.parts.guitar.length)delete sg.parts.guitar}
 /* 코드열 4마디 묶음이 다시 나오면(같거나 4칸 중 3칸 일치) 같은 라벨 A/B/C. 한 번뿐이면 '·' */
 function formLabels(){const ch=song.chords,reps=[],mem=[];for(let g=0;g*4<ch.length;g++){const a=ch.slice(g*4,g*4+4);if(a.length<4){mem.push(-1);continue}let bi=-1,bm=2;reps.forEach((r,ri)=>{const m=a.filter((c,k)=>c===r.c[k]).length;if(m>bm){bm=m;bi=ri}});if(bi<0){reps.push({c:a,n:1});bi=reps.length-1}else reps[bi].n++;mem.push(bi)}
  const letters={};let L=0;reps.forEach((r,ri)=>{if(r.n>=2)letters[ri]=String.fromCharCode(65+L++%26)});return mem.map(ri=>ri>=0&&letters[ri]?{l:letters[ri],n:reps[ri].n}:{l:'·',n:1})}
-const userInv=sg=>{const low=sg.chords.filter((c,i)=>sg.conf[i]<.15&&!sg.edits[i]).length,ed=Object.keys(sg.edits).length;return `원곡 악기 구성은 분리 없이 알 수 없어 추정하지 않았습니다. 기타는 넣지 않았습니다. 반주 스타일: ${STYLES[sg.style]}. 코드 확신이 낮은 마디 ${low}개(전체 ${sg.bars}개): 보컬 멜로디가 함께 채보되어 흔들릴 수 있습니다.${ed?` 내가 고친 마디 ${ed}개.`:''}`};
+/* 편성 추정 한 줄(화면·파트 역할 설명). 추정이지 정답이 아니라고 쓴다 */
+const arrLine=sg=>{const a=sg.arr;if(!a||a.kind==='unknown')return '원곡 편성은 추정하지 못했습니다.';const tr=a.meter&&a.meter.triple>=.6?' 코드가 3박마다 바뀌는 3박 계열(3/4)로 보입니다. 반주는 4/4로 만들어 어긋날 수 있습니다.':'';
+ return `원곡 편성 추정: ${Arrange.KIND_KO[a.kind]}(확신 ${Math.round(a.conf*100)}%) — ${a.reasons.join(', ')}.${tr}`};
+const userInv=sg=>{const low=sg.chords.filter((c,i)=>sg.conf[i]<.15&&!sg.edits[i]).length,ed=Object.keys(sg.edits).length;return `${arrLine(sg)} 반주 스타일: ${STYLES[sg.style]}${sg.styleReq==='auto'?'(자동)':''}. 코드 확신이 낮은 마디 ${low}개(전체 ${sg.bars}개): 보컬 멜로디가 함께 채보되어 흔들릴 수 있습니다.${ed?` 내가 고친 마디 ${ed}개.`:''}`};
 
 /* ---------- audio (synth) ---------- */
 let ctx,master,masterGain,noise,gains={},mute={},solo={},vol={},drumOn={36:true,38:true,42:true};
@@ -1302,8 +1324,10 @@ async function loadSamples(parts){if(!SAMP.on)return true;const need=[...new Set
  sampMsg('음색 불러오는 중…');let ok=true;await Promise.all(need.map(n=>loadInst(n).catch(e=>{ok=false;console.warn('sample load',n,e&&e.message)})));
  sampMsg(ok?'샘플 음색 준비됨':'음색을 불러오지 못해 합성음으로 재생합니다');return ok}
 function nearestRoot(list,m){let b=list[0],bd=1e9;for(const n of list){const d=Math.abs(n.midi-m);if(d<bd){b=n;bd=d}}return b}
+/* 기타 일그러짐: 어쿠스틱 스트럼은 거의 깨끗하게(샘플이 일렉 DI 라 통기타 소리는 아니다), 그 밖은 기존처럼 드라이브 */
+const gDrive=()=>song&&song.style==='acoustic'?.45:2.6;function guitarTone(){try{const m=ctx&&BUS.get(ctx);if(m&&m.guitar)m.guitar.gain.value=gDrive()}catch(e){}}
 function sampBus(part){let m=BUS.get(ctx);if(!m){m={};BUS.set(ctx,m)}if(m[part])return m[part];
- if(part==='guitar'){const pre=ctx.createGain();pre.gain.value=2.6;const ws=ctx.createWaveShaper(),c=new Float32Array(2048);for(let i=0;i<2048;i++){const x=i/1023.5-1;c[i]=Math.tanh(2.2*x)/Math.tanh(2.2)}ws.curve=c;ws.oversample='4x';
+ if(part==='guitar'){const pre=ctx.createGain();pre.gain.value=gDrive();const ws=ctx.createWaveShaper(),c=new Float32Array(2048);for(let i=0;i<2048;i++){const x=i/1023.5-1;c[i]=Math.tanh(2.2*x)/Math.tanh(2.2)}ws.curve=c;ws.oversample='4x';
   const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=5200;const post=ctx.createGain();post.gain.value=.6;pre.connect(ws);ws.connect(lp);lp.connect(post);post.connect(gains.guitar);m[part]=pre}
  else m[part]=gains[part];return m[part]}
 function sampStart(buf,t,gain,hold,rel,out){const src=ctx.createBufferSource();src.buffer=buf;const g=ctx.createGain();g.gain.setValueAtTime(gain,t);src.connect(g).connect(out);SAMP.n++;window.__sampleSrc=SAMP.n;
@@ -1675,8 +1699,8 @@ el('progMoreBtn').onclick=()=>{progLim=Math.min(BARS,progLim+PROG_STEP);renderPr
 el('prog').addEventListener('click',e=>{const c=e.target.closest('.cell');if(!c)return;if(song.id!=='user'){el('cedNote').textContent='코드 고치기는 내 곡을 올린 뒤에 쓸 수 있습니다. 데모와 연습곡은 코드가 고정돼 있습니다.';return}openCed(+c.dataset.i)});
 el('ced').addEventListener('change',e=>{const c=CH[edBar];if(e.target.id==='cedRoot')setChord(edBar,cedName(+e.target.value,c.q,c.bass));else if(e.target.id==='cedBass')setChord(edBar,cedName(c.root,c.q,+e.target.value))});
 el('ced').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='cedClose'){edBar=-1;renderCed();renderProg()}else if(b.id==='cedReset')setChord(edBar,song.auto[edBar]);else if(b.dataset.q!==undefined){const c=CH[edBar];setChord(edBar,cedName(c.root,b.dataset.q,c.bass))}});
-function syncUserUi(){const u=song.id==='user';el('styleRow').hidden=!u;{const a=el('expMp3');a.hidden=u||!song.audio;if(!a.hidden){a.setAttribute('href',song.audio);a.setAttribute('download',song.audio.split('/').pop())}} /* 링크는 지금 곡의 음원(고정 주소면 다른 곡에서 One Dream 음원을 받게 된다) */document.querySelectorAll('#styleSel button').forEach(b=>b.setAttribute('aria-pressed',u&&b.dataset.st===song.style))}
-el('styleSel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||song.id!=='user'||b.dataset.st===song.style)return;song.style=b.dataset.st;U.style=song.style;regenBars(song,[...Array(BARS).keys()],song.style);syncUserUi();afterSongEdit();persist()});
+function syncUserUi(){const u=song.id==='user';el('styleRow').hidden=!u;{const a=el('expMp3');a.hidden=u||!song.audio;if(!a.hidden){a.setAttribute('href',song.audio);a.setAttribute('download',song.audio.split('/').pop())}} /* 링크는 지금 곡의 음원(고정 주소면 다른 곡에서 One Dream 음원을 받게 된다) */document.querySelectorAll('#styleSel button').forEach(b=>b.setAttribute('aria-pressed',u&&b.dataset.st===(song.styleReq||song.style)));el('arrWhy').textContent=u?arrLine(song)+(song.styleReq==='auto'?` → 자동으로 「${STYLES[song.style]}」`:''):''}
+el('styleSel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||song.id!=='user'||b.dataset.st===(song.styleReq||song.style))return;const st=b.dataset.st;song.styleReq=st;song.style=st==='auto'?(song.arr?song.arr.style:'pop'):st;U.style=st;regenBars(song,[...Array(BARS).keys()],song.style);syncUserUi();afterSongEdit();buildStems();guitarTone();persist()});
 const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
 /* 「이 소리는 이렇게 만들었어요」: 대표 샘플 3곡(song.recipe 가 있는 곡)에만 보이는 접힌 카드. 글은 데이터(SONGS[id].recipe), 화면에는 textContent 로만 넣는다 */
 function renderRecipe(){const d=el('recipe'),b=el('recipeBody'),r=song&&song.recipe;b.textContent='';d.open=false;if(!r){d.hidden=true;return}
@@ -1812,7 +1836,7 @@ function pick(f){if(running)return;picked=f;el('fileinfo').hidden=false;el('resu
  try{const u=URL.createObjectURL(f),a=new Audio();a.preload='metadata';a.onloadedmetadata=()=>{const s=Math.round(a.duration);if(a.duration>600)showLong(a.duration);el('fmeta').textContent=`${mb} MB · ${Math.floor(s/60)}분 ${String(s%60).padStart(2,'0')}초 · 이 브라우저 안에만 있습니다`;URL.revokeObjectURL(u)};a.onerror=()=>{el('fmeta').textContent=`${mb} MB · 길이를 읽지 못했습니다 · 이 브라우저 안에만 있습니다`;URL.revokeObjectURL(u)};a.src=u}catch(e){el('fmeta').textContent=`${mb} MB`}}
 /* ---------- real in-browser analysis ---------- */
 const STEPS=[['읽기','파일 디코드 → 모노 22.05 kHz'],['박자','BPM·첫 박 추정'],['채보','Basic Pitch 모델 (시간이 가장 오래 걸립니다)'],['보컬','가운데 채널 멜로디 추정(추정, 참고용)'],['분석','마디별 코드·키'],['초안','베이스·건반·드럼 반주 생성']];
-let rows=[],t0=0,raw=null,userUrl=null,bpModel=null,running=false,job=null,saved=null,U={bpm:0,off:0,style:'pop',edits:{}};
+let rows=[],t0=0,raw=null,userUrl=null,bpModel=null,running=false,job=null,saved=null,U={bpm:0,off:0,style:'auto',edits:{}};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function showLong(sec){el('longWarn').hidden=false;el('longWarn').textContent=`길이 ${Math.round(sec/60)}분: 10분이 넘는 파일입니다. 처리에 몇 분 이상 걸리고 메모리를 많이 써서 브라우저가 느려지거나 멈출 수 있습니다. 도중에 취소할 수 있고, 후렴 등 일부만 잘라 올리는 편이 안전합니다.`}
 function stepState(i,state,txt){rows[i].className='step '+state;rows[i].querySelector('.t').textContent=txt??(state==='done'?((performance.now()-t0)/1000).toFixed(1)+'s':'진행');el('upProg').style.width=Math.round(100*(state==='done'?i+1:i+.3)/STEPS.length)+'%'}
@@ -1896,7 +1920,7 @@ function estimateChords(score,bars,bpm,offset,ac){const spb=60/bpm,T=[[0,4,7],[0
   const h1=cv(b,0,2),h2=cv(b,2,4),best=h=>{let bi=0;const e=[];for(let q=0;q<S;q++){e.push(sc(h.x,h.low,q)+bonus(q)/K*0)}for(let q=1;q<S;q++)if(e[q]>e[bi])bi=q;return [bi,e]};
   if(h1.tot+h2.tot>.5&&ac){const [a1,e1]=best(h1),[a2,e2]=best(h2);if(a1!==a2&&e1[a1]-e1[a2]>=XO.hm&&e2[a2]-e2[a1]>=XO.hm&&(p===a1||p===a2)){const main=chords[b],oth=label(b,(p===a1?a2:a1)>>1,!!((p===a1?a2:a1)&1),p===a1?2:0,p===a1?4:2);split[b]=p===a1?{a:main,b:oth}:{a:oth,b:main}}}}}
  return {chords,conf,tonic,split}}
-function buildSong(notesSec,bpm,offset,duration,name,o){o=o||{};const style=STYLES[o.style]?o.style:'pop',spb=60/bpm;const toB=t=>(t-offset)/spb;const bars=Math.max(1,Math.ceil((toB(duration)-1)/4));const total=bars*4;
+function buildSong(notesSec,bpm,offset,duration,name,o){o=o||{};const styleReq=!o.style||o.style==='auto'?'auto':STYLES[o.style]?o.style:'pop',spb=60/bpm;let style=styleReq==='auto'?'pop':styleReq;const toB=t=>(t-offset)/spb;const bars=Math.max(1,Math.ceil((toB(duration)-1)/4));const total=bars*4;
  const autoScore=[];for(const n of notesSec){const s=toB(n.startTimeSeconds);if(s<0||s>=total)continue;autoScore.push([+s.toFixed(3),+Math.max(.125,n.durationSeconds/spb).toFixed(3),n.pitchMidi,Math.round(40+87*Math.min(1,n.amplitude))])}
  const autoVocal=[];if(o.vocal&&o.vocal.length){const dt=window.VocalLine?VocalLine.detune(o.vocal):0;for(const n of o.vocal){const s=toB(n[0]),m=Math.round(n[2]-dt);if(s<0||s>=total||m<36||m>96)continue;autoVocal.push([+s.toFixed(3),+Math.max(.125,n[1]/spb).toFixed(3),m,100])}}
  /* 손으로 고친 음(o.nedit, 초 단위로 저장)이 있으면 그 층만 자동 결과 대신 쓴다. 코드 추정은 항상 자동 채보 음으로 해서 음을 고쳐도 코드는 그대로 */
@@ -1910,7 +1934,10 @@ function buildSong(notesSec,bpm,offset,duration,name,o){o=o||{};const style=STYL
  if(vocal.length||autoVocal.length)sg.parts.vocal=vocal;sg.autoParts={score:autoScore,vocal:autoVocal};try{sg.bandRows=o.bands&&window.Bands?Bands.perBar(o.bands,bpm,offset,bars):null}catch(e){sg.bandRows=null}
  try{sg.sections=window.Sections?(Sections.valid(o.secSaved,bars,bpm,offset)||Sections.estimate(o.chroma,sg.bandRows,bars,bpm,offset)):null}catch(e){sg.sections=null} /* 곡 구간(반복 구조) 추정: 저장된 값이 지금 박 격자와 같으면 그대로, 아니면(박자 다시 맞춤·옛 저장분) 크로마·소리 대역에서 다시 계산 */
  try{sg.swing=NoteEdit.swingDetect(autoScore)}catch(e){sg.swing=null}/* 셋잇단·스윙 제안용 통계(양자화 전 위상) */
- regenBars(sg,[...Array(bars).keys()],style);sg.inventory=userInv(sg);return sg}
+ /* 편성 추정(arrange.js): 대역·채보 음·보컬로 어쿠스틱/피아노/밴드/전자를 추정해 '자동'일 때 스타일을 고르고, 원곡 마디별 세기·보컬 활동을 반주 생성에 넘긴다 */
+ try{if(window.Arrange){const fr=o.bands?((window.Bands&&Bands.unpack(o.bands))||o.bands):null,prof=Arrange.profile(fr,autoScore,autoVocal,bpm,bars),cl=Arrange.classify(prof),mt=Arrange.meter(fr,bpm,autoScore,bars*4);
+  sg.arr={...cl,meter:mt};if(styleReq==='auto')style=cl.style;sg.ctx={eng:Arrange.energy(sg.bandRows,bars),voc:vocal.length?Arrange.vocalGrid(vocal,bars):null}}}catch(e){console.warn('arrange',e);sg.arr=null}
+ sg.style=style;sg.styleReq=styleReq;regenBars(sg,[...Array(bars).keys()],style);sg.inventory=userInv(sg);return sg}
 el('start').onclick=async()=>{if(!picked||running)return;running=true;const libP=loadLib('tf').then(()=>loadLib('bp')) /* basicpitch.js 는 tf 전역을 쓰므로 tf 뒤에 */,vocP=loadLib('vocal');libP.catch(()=>{});vocP.catch(()=>{}); /* 분석 시작과 함께 내려받아 디코딩과 겹친다 */const my=job={cancel:false,step:0};let prev=null,done=false;el('start').disabled=true;el('cancel').hidden=false;el('cancel').disabled=false;el('cancel').textContent='취소';el('result').hidden=true;el('err').hidden=true;const w=el('steps');w.innerHTML=STEPS.map(([n,d])=>`<div class="step"><i></i><span><b>${n}</b> <span class="muted">${d}</span></span><span class="t">대기</span></div>`).join('');rows=[...w.children];t0=performance.now();
  const chk=()=>{if(my.cancel)throw new Error('__cancel')},go=async(i)=>{my.step=i;stepState(i,'run');await sleep(30);chk()};
  try{await go(0);let {data,sr,duration,L,R}=await decodeMono(picked);chk();stepState(0,'done');if(duration>600)showLong(duration);
@@ -1918,7 +1945,7 @@ el('start').onclick=async()=>{if(!picked||running)return;running=true;const libP
   await go(2);try{await libP}catch(e){}chk();if(!window.tf||!window.BasicPitchLib)throw new Error('채보 모델 스크립트를 불러오지 못했습니다. 네트워크를 확인하고 새로 고침하세요.');const notes=await transcribe(data,sr,p=>{chk();rows[2].querySelector('.t').textContent=Math.round(p*100)+'%';el('upProg').style.width=Math.round(100*(2+p)/STEPS.length)+'%'});data=null;stepState(2,'done',`${notes.length}음 · ${((performance.now()-t0)/1000).toFixed(0)}s`);chk();
   await go(3);let vocal=null;try{await vocP}catch(e){}chk();try{if(window.VocalLine){vocal=VocalLine.estimate(L,R,sr,notes,duration).notes.map(n=>[+n[0].toFixed(3),+n[1].toFixed(3),+n[2].toFixed(2)]);stepState(3,'done',`${vocal.length}음 · 추정`)}else stepState(3,'done','건너뜀(vocal.js 없음)')}catch(e){vocal=null;stepState(3,'done','건너뜀')}L=R=null;chk();
   prev={raw,url:userUrl,U};userUrl=URL.createObjectURL(picked);raw={notes,duration,name:picked.name,chroma,vocal,bands};
-  my.step=4;stepState(4,'run');stepState(5,'run');await sleep(30);chk();tempo.offset=Math.round(refineDownbeat(notes,tempo.bpm,tempo.offset,duration,tempo.ph)*1000)/1000;U={bpm:tempo.bpm,off:tempo.offset,style:'pop',edits:{}};const s=makeUser();stepState(4,'done',`첫 박 ${tempo.offset}s`);stepState(5,'done');
+  my.step=4;stepState(4,'run');stepState(5,'run');await sleep(30);chk();tempo.offset=Math.round(refineDownbeat(notes,tempo.bpm,tempo.offset,duration,tempo.ph)*1000)/1000;U={bpm:tempo.bpm,off:tempo.offset,style:'auto',edits:{}};const s=makeUser();stepState(4,'done',`첫 박 ${tempo.offset}s`);stepState(5,'done');
   el('bpmIn').value=tempo.bpm;el('offIn').value=tempo.offset;installUser(s);done=true}
  catch(e){if(e&&e.message==='__cancel'){el('err').hidden=false;el('err').textContent=`취소했습니다(${STEPS[my.step][0]} 단계에서 멈춤). 파일은 그대로 선택돼 있어 다시 시작할 수 있습니다.`;rows.forEach((r,i)=>{if(!r.className.includes('done')){r.className='step';r.querySelector('.t').textContent='취소'}});el('start').disabled=false}else{console.error(e);fail(e&&e.message?e.message:String(e),my.step)}}
  finally{if(prev){if(done){if(prev.url)URL.revokeObjectURL(prev.url)}else{URL.revokeObjectURL(userUrl);userUrl=prev.url;raw=prev.raw;U=prev.U}}running=false;job=null;el('cancel').hidden=true}};
