@@ -82,5 +82,11 @@ function meter(fr,bpm,notes,beats){let nov=null;
  let o3=0,o4=0;if(fr&&fr.s&&bpm>0){const beat=fr.fps*60/bpm,lo=bandOnset(fr.s.low);o3=Math.max(pulse(fr.s.flux,3*beat),pulse(lo,3*beat));o4=Math.max(pulse(fr.s.flux,4*beat),pulse(lo,4*beat))}
  const t=(h3-h4)+.3*(o3-o4);return {h3:+h3.toFixed(3),h4:+h4.toFixed(3),o3:+o3.toFixed(3),o4:+o4.toFixed(3),triple:+sig(t,.08,.04).toFixed(2)}}
 
-const api={profile,classify,energy,vocalGrid,meter,KIND_KO,KIT,TH,_acf:acf};
+/* BPM 절반 제안: 보컬 음이 시작하는 간격(박)의 중앙값이 2박 가까이면 박을 두 배로 잘게 잡았을 수 있다(느린 발라드를 8분으로 센 경우).
+   제안만 한다(자동으로 바꾸지 않음). 0.25박 안에 붙은 시작은 한 음절로 묶고, 4박 넘는 쉼은 뺀다 */
+function tempoHint(vocal,bpm){const on=(vocal||[]).map(v=>v[0]).sort((a,b)=>a-b),st=[];for(const t of on)if(!st.length||t-st[st.length-1]>=.25)st.push(t);
+ const d=[];for(let i=1;i<st.length;i++){const x=st[i]-st[i-1];if(x<=4)d.push(x)}if(d.length<12)return {ioi:null,half:false};const m=pctl(d,.5);
+ return {ioi:+m.toFixed(2),half:bpm>=96&&m>=1.75&&bpm/2>=45,suggest:Math.round(bpm/2*10)/10}}
+
+const api={profile,classify,energy,vocalGrid,meter,tempoHint,KIND_KO,KIT,TH,_acf:acf};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Arrange=api})(typeof window!=='undefined'?window:globalThis);
