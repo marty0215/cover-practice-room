@@ -49,5 +49,9 @@ function onsets(fr,o){if(!fr||!fr.s||!fr.s.flux)return [];o={q:.5,gap:.07,...o};
 /* 채보 음을 가장 가까운 파형 어택(박 단위 목록 ob)으로 옮긴다. tol(박) 안에 어택이 없으면 drop 이면 버리고 아니면 그대로. 끝 시각은 유지 */
 function snap(notes,ob,tol,drop){const out=[];if(!ob||!ob.length)return notes.slice();for(const n of notes){let lo=0,hi=ob.length-1;while(lo<hi){const m=(lo+hi)>>1;if(ob[m]<n[0])lo=m+1;else hi=m}let best=null;for(const j of [lo-1,lo]){if(j<0||j>=ob.length)continue;const d=Math.abs(ob[j]-n[0]);if(d<=tol&&(best==null||d<Math.abs(best-n[0])))best=ob[j]}
   if(best==null){if(!drop)out.push(n.slice());continue}const end=n[0]+n[1];out.push([+best.toFixed(3),+Math.max(.1,end-best).toFixed(3),n[2],n[3]])}return out}
-const api={onsets,snap,bass,harm,hits,presence,drums,plan,featVec,prob,PM,rise,pick,P};
+/* 화음 악기 소리 판정: 채보 음 3개 이상이 60ms 안에 함께 시작하는 묶음 중, 처음과 끝 음이 25ms 넘게 벌어진(긁거나 뜯은) 비율.
+   사람이 친 기타 스트럼·아르페지오는 줄마다 시차가 있고, 프로그래밍한 신스 화음은 한 프레임에 함께 난다.
+   코퍼스 9곡: 기타가 큰 곡 onedream .76·battlescars .55·easy .54·lostsky .49, 전자음악 .19~.41 → 문턱 .45(표본 내, 기타 곡 4개 중 보류 곡은 easy 1개) */
+function strumRate(notes,spb){const N=(notes||[]).filter(n=>n[2]>45&&n[2]<=84).map(n=>n[0]*spb).sort((a,b)=>a-b);let i=0,cl=0,wide=0;while(i<N.length){let j=i;while(j+1<N.length&&N[j+1]-N[i]<.06)j++;if(j-i+1>=3){cl++;if(N[j]-N[i]>.025)wide++}i=j+1}return cl>=20?wide/cl:null}
+const api={strumRate,onsets,snap,bass,harm,hits,presence,drums,plan,featVec,prob,PM,rise,pick,P};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Copy=api})(typeof window!=='undefined'?window:globalThis);
