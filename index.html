@@ -811,7 +811,7 @@ body:not([data-tab=practice]) .h-title{font-size:clamp(40px,6vw,72px)}
     <p class="empty" id="takesEmpty">아직 녹음이 없습니다. 「녹음 켜기」를 누르고 재생하면 카운트인 뒤부터 내 노래가 여기에 쌓입니다.</p>
     <p class="note" id="recMsg" role="status">녹음은 이 브라우저의 메모리에만 두고 어디로도 보내지 않습니다(최대 5개).</p>
     <details class="help"><summary>도움말</summary><p>켜 두고 재생하면 카운트인 뒤부터 마이크로 내 노래를 녹음하고, 정지하면 끝납니다. 페이지를 닫거나 새로 고치면 사라지니 남기려면 「받기」를 누르세요. 이어폰을 쓰면 반주가 같이 녹음되지 않습니다.</p></details></section>
-  <section class="sec wide" id="styleRow" hidden aria-labelledby="hStyle"><h3 class="sh" id="hStyle">반주 스타일 (내 곡)</h3><div class="seg" id="styleSel" role="group" aria-label="반주 스타일"><button aria-pressed="true" data-st="auto">자동</button><button aria-pressed="false" data-st="ballad">발라드</button><button aria-pressed="false" data-st="pop">팝</button><button aria-pressed="false" data-st="rock">록</button><button aria-pressed="false" data-st="acoustic">어쿠스틱</button></div><p class="muted small" id="arrWhy"></p><p class="muted small">「자동」은 원곡 소리에서 편성을 추정해 고릅니다(추정). 어쿠스틱은 통기타 스트럼, 록은 파워 코드 기타를 넣고, 발라드·팝은 기타 없이 만듭니다. 보컬이 부르는 동안은 건반·기타를 보컬 아래 음역으로 비우고, 원곡이 작아지는 마디는 반주도 성기게 만듭니다.</p></section>
+  <section class="sec wide" id="styleRow" hidden aria-labelledby="hStyle"><h3 class="sh" id="hStyle">반주 스타일 (내 곡)</h3><div class="seg" id="styleSel" role="group" aria-label="반주 스타일"><button aria-pressed="true" data-st="auto">자동</button><button aria-pressed="false" data-st="copy">원곡 카피</button><button aria-pressed="false" data-st="ballad">발라드</button><button aria-pressed="false" data-st="pop">팝</button><button aria-pressed="false" data-st="rock">록</button><button aria-pressed="false" data-st="acoustic">어쿠스틱</button></div><p class="muted small" id="arrWhy"></p><p class="muted small">「자동」은 원곡 대역 신호로 마디마다 드럼·베이스·화음 악기가 있는지 보고 「원곡 카피」로 만듭니다(추정). 「원곡 카피」는 원곡에서 채보한 음과 치는 자리를 그대로 씁니다. 다른 스타일은 코드로 만든 정해진 반주 패턴입니다. 어쿠스틱은 통기타 스트럼, 록은 파워 코드 기타를 넣고, 발라드·팝은 기타 없이 만듭니다. 보컬이 부르는 동안은 건반·기타를 보컬 아래 음역으로 비우고, 원곡이 작아지는 마디는 반주도 성기게 만듭니다.</p></section>
   </div>
 </div></div>
 
@@ -1139,7 +1139,7 @@ body:not([data-tab=practice]) .h-title{font-size:clamp(40px,6vw,72px)}
 <script src="sing.js"></script>
 <script src="noteedit.js"></script>
 <script src="bands.js"></script>
-<script src="arrange.js"></script>
+<script src="arrange.js"></script><script src="copy.js"></script>
 <script src="sections.js"></script>
 <script>
 /* 업로드 분석에만 필요한 스크립트(TF.js·Basic Pitch·보컬 추정)는 필요할 때 한 번만 불러온다. 실패하면 다음 시도에서 다시 불러온다 */
@@ -1233,7 +1233,7 @@ function loadSong(id){if(S.playing)stop();queueMicrotask(()=>{try{guitarTone()}c
    스타일: 발라드(피아노 아르페지오)·팝·록(파워 코드 기타 8분)·어쿠스틱(통기타 스트럼, 드럼 약하게).
    cx(있으면): eng = 그 마디 원곡 세기 0~1(bands 마디별 평균) → 작으면 성기고 여리게, 크면 촘촘하고 세게.
                voc = 그 마디 보컬 활동(8분 칸 8개)·가장 낮은 음 → 보컬이 부르는 동안 건반·기타 윗음을 보컬 최저음 아래(-3)로, 보컬이 쉬는 마지막 박에만 채움. */
-const STYLES={ballad:'발라드',pop:'팝',rock:'록',acoustic:'어쿠스틱'};
+const STYLES={copy:'원곡 카피',ballad:'발라드',pop:'팝',rock:'록',acoustic:'어쿠스틱'};
 const STYLE_GTR={acoustic:'strum',rock:'power'}; /* 기타를 넣는 스타일 */
 function genBar(b,chord,style,cx){const pc=parseChord(chord),root=pc.root,t=b*4,bs=pc.bass==null?root:pc.bass; // 베이스는 슬래시 베이스가 있으면 그 음
  cx=cx||{};const e=cx.eng==null?.6:cx.eng,lvl=e<.35?0:e>.7?2:1,vs=.8+.35*e,V=v=>Math.max(1,Math.min(127,Math.round(v*vs)));
@@ -1273,7 +1273,10 @@ function genBar(b,chord,style,cx){const pc=parseChord(chord),root=pc.root,t=b*4,
 /* 지정한 마디의 베이스·건반·드럼(·기타)만 지우고 다시 만든다(채보 음·다른 마디는 그대로). 쉼 마디는 건너뛴다. sg.ctx(원곡 세기·보컬)가 있으면 따른다 */
 function regenBars(sg,bars,style){const set=new Set(bars),P=['bass','keys','drums','guitar'];if(!sg.parts.guitar)sg.parts.guitar=[];for(const p of P)sg.parts[p]=sg.parts[p].filter(n=>!set.has(Math.floor(n[0]/4+1e-6)));
  const cxOf=b=>sg.ctx?{eng:sg.ctx.eng?sg.ctx.eng[b]:null,voc:sg.ctx.voc?sg.ctx.voc[b]:null,lay:sg.ctx.lay?sg.ctx.lay[b]:null,gmode:sg.ctx.gmode||null}:null;
- for(const b of bars){if(sg.silent[b])continue;const sp=sg.split&&sg.split[b],cx=cxOf(b);let g=genBar(b,sp?sp.a:sg.chords[b],style,cx);
+ for(const b of bars){if(sg.silent[b])continue;
+  if(style==='copy'&&sg.copy&&!(sg.edits&&sg.edits[b])){const pl=(sg.copy.plan&&sg.copy.plan[b])||{bass:true,drums:true,harm:true},inR=n=>n[0]>=b*4-1e-6&&n[0]<b*4+4-1e-6,h=pl.harm?sg.copy.harm.filter(inR):[]; /* 원곡 카피: 고친 코드가 없는 마디는 원곡 음 그대로 */
+   sg.parts.bass.push(...(pl.bass?sg.copy.bass.filter(inR):[]));sg.parts.drums.push(...(pl.drums?sg.copy.drums.filter(inR):[]));sg.parts[sg.copy.inst==='guitar'?'guitar':'keys'].push(...h);continue}
+  const sp=sg.split&&sg.split[b],cx=cxOf(b);let g=genBar(b,sp?sp.a:sg.chords[b],style,cx);
   if(sp){/* 반마디 분할: 앞 2박은 앞 코드, 뒤 2박은 뒤 코드의 베이스·건반·기타(드럼은 마디 전체 그대로) */const g2=genBar(b,sp.b,style,cx),m=b*4+2-1e-6,cut=p=>[...g[p].filter(n=>n[0]<m),...g2[p].filter(n=>n[0]>=m)];g={bass:cut('bass'),keys:cut('keys'),guitar:cut('guitar'),drums:g.drums}}
   for(const p of P)sg.parts[p].push(...g[p])}
  for(const p of P)sg.parts[p].sort((a,b)=>a[0]-b[0]);if(!sg.parts.guitar.length)delete sg.parts.guitar}
@@ -1281,7 +1284,9 @@ function regenBars(sg,bars,style){const set=new Set(bars),P=['bass','keys','drum
 function formLabels(){const ch=song.chords,reps=[],mem=[];for(let g=0;g*4<ch.length;g++){const a=ch.slice(g*4,g*4+4);if(a.length<4){mem.push(-1);continue}let bi=-1,bm=2;reps.forEach((r,ri)=>{const m=a.filter((c,k)=>c===r.c[k]).length;if(m>bm){bm=m;bi=ri}});if(bi<0){reps.push({c:a,n:1});bi=reps.length-1}else reps[bi].n++;mem.push(bi)}
  const letters={};let L=0;reps.forEach((r,ri)=>{if(r.n>=2)letters[ri]=String.fromCharCode(65+L++%26)});return mem.map(ri=>ri>=0&&letters[ri]?{l:letters[ri],n:reps[ri].n}:{l:'·',n:1})}
 /* 편성 추정 한 줄(화면·파트 역할 설명). 추정이지 정답이 아니라고 쓴다 */
-const arrLine=sg=>{const a=sg.arr;if(!a||a.kind==='unknown')return '원곡 편성은 추정하지 못했습니다.';const tr=a.meter&&a.meter.triple>=.6?' 코드가 3박마다 바뀌는 3박 계열(3/4)로 보입니다. 반주는 4/4로 만들어 어긋날 수 있습니다.':'';
+const copyLine=sg=>{const c=sg.copy;if(!c||!c.plan)return '';const n=k=>c.plan.filter(x=>x[k]).length,run=k=>{const out=[];let a=-1;c.plan.forEach((x,b)=>{if(x[k]&&a<0)a=b;if((!x[k]||b===c.plan.length-1)&&a>=0){out.push(a+1);a=-1}});return out[0]};
+ return `원곡 카피(추정): 원곡에 드럼이 있는 마디 ${n('drums')}개·베이스 ${n('bass')}개·화음 악기 ${n('harm')}개(전체 ${sg.bars}마디)에서만 그 악기를 칩니다${n('bass')?` · 베이스는 ${run('bass')}마디부터`:''}. 치는 자리와 음은 원곡에서 채보한 그대로(박 격자에 맞추지 않음)이고, 보컬 선율과 같은 음은 뺐습니다. 화음 악기 소리: ${c.inst==='guitar'?'기타(템포가 사람처럼 흔들리는 라이브 + 짧게 뜯는 음)':'건반'}.`};
+const arrLine=sg=>{if(sg.style==='copy'&&sg.copy)return copyLine(sg);const a=sg.arr;if(!a||a.kind==='unknown')return '원곡 편성은 추정하지 못했습니다.';const tr=a.meter&&a.meter.triple>=.6?' 코드가 3박마다 바뀌는 3박 계열(3/4)로 보입니다. 반주는 4/4로 만들어 어긋날 수 있습니다.':'';
  return `원곡 편성 추정: ${Arrange.KIND_KO[a.kind]}(확신 ${Math.round(a.conf*100)}%) — ${a.reasons.join(', ')}.${tr}`};
 const userInv=sg=>{const low=sg.chords.filter((c,i)=>sg.conf[i]<.15&&!sg.edits[i]).length,ed=Object.keys(sg.edits).length;return `${arrLine(sg)} 반주 스타일: ${STYLES[sg.style]}${sg.styleReq==='auto'?'(자동)':''}. 코드 확신이 낮은 마디 ${low}개(전체 ${sg.bars}개): 보컬 멜로디가 함께 채보되어 흔들릴 수 있습니다.${ed?` 내가 고친 마디 ${ed}개.`:''}`};
 
@@ -1338,7 +1343,7 @@ async function loadSamples(parts){if(!SAMP.on)return true;const need=[...new Set
  sampMsg(ok?'샘플 음색 준비됨':'음색을 불러오지 못해 합성음으로 재생합니다');return ok}
 function nearestRoot(list,m){let b=list[0],bd=1e9;for(const n of list){const d=Math.abs(n.midi-m);if(d<bd){b=n;bd=d}}return b}
 /* 기타 일그러짐: 어쿠스틱 스트럼은 거의 깨끗하게(샘플이 일렉 DI 라 통기타 소리는 아니다), 그 밖은 기존처럼 드라이브 */
-const gDrive=()=>song&&song.style==='acoustic'?.45:2.6;function guitarTone(){try{const m=ctx&&BUS.get(ctx);if(m&&m.guitar)m.guitar.gain.value=gDrive()}catch(e){}}
+const gDrive=()=>song&&(song.style==='acoustic'||song.style==='copy')?.45:2.6;function guitarTone(){try{const m=ctx&&BUS.get(ctx);if(m&&m.guitar)m.guitar.gain.value=gDrive()}catch(e){}}
 function sampBus(part){let m=BUS.get(ctx);if(!m){m={};BUS.set(ctx,m)}if(m[part])return m[part];
  if(part==='guitar'){const pre=ctx.createGain();pre.gain.value=gDrive();const ws=ctx.createWaveShaper(),c=new Float32Array(2048);for(let i=0;i<2048;i++){const x=i/1023.5-1;c[i]=Math.tanh(2.2*x)/Math.tanh(2.2)}ws.curve=c;ws.oversample='4x';
   const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=5200;const post=ctx.createGain();post.gain.value=.6;pre.connect(ws);ws.connect(lp);lp.connect(post);post.connect(gains.guitar);m[part]=pre}
@@ -1954,7 +1959,7 @@ function warpChroma(ac,T,spbW){if(!ac||!ac.C)return ac;const idx=Arrange.warpInd
 function warpBands(fr,T,spbW){if(!fr||!fr.s)return fr;const t0=fr.N/2/fr.sr,idx=Arrange.warpIndex(T,spbW,fr.fps,fr.n,t0),n=idx.length,s={};for(const k in fr.s){const a=fr.s[k],b=new Float32Array(n);for(let i=0;i<n;i++)b[i]=idx[i]<0?0:a[idx[i]];s[k]=b}return {...fr,n,s}}
 function buildSong(notesSec,bpm,offset,duration,name,o){o=o||{};const styleReq=!o.style||o.style==='auto'?'auto':STYLES[o.style]?o.style:'pop',spb=60/bpm;let style=styleReq==='auto'?'pop':styleReq;
  /* 박 지도(o.beats)가 있으면 원곡 시각 → 박 번호를 그것으로 바꾸고, 나머지 분석은 '편 시간'(박 × 대표 박 길이, 첫 박 0)에서 한다 */
- const BM=o.beats&&o.beats.length>=16&&window.Arrange?o.beats:null;if(BM){o={...o,chroma:warpChroma(o.chroma,BM,spb),bands:o.bands?warpBands((window.Bands&&Bands.unpack(o.bands))||o.bands,BM,spb):null};offset=0}
+ const bandsRaw=o.bands,BM=o.beats&&o.beats.length>=16&&window.Arrange?o.beats:null;if(BM){o={...o,chroma:warpChroma(o.chroma,BM,spb),bands:o.bands?warpBands((window.Bands&&Bands.unpack(o.bands))||o.bands,BM,spb):null};offset=0}
  const toB=BM?t=>Arrange.bmB(BM,t):t=>(t-offset)/spb;const bars=Math.max(1,Math.ceil((toB(duration)-1)/4));const total=bars*4;
  const autoScore=[];for(const n of notesSec){const s=toB(n.startTimeSeconds);if(s<0||s>=total)continue;autoScore.push([+s.toFixed(3),+Math.max(.125,n.durationSeconds/spb).toFixed(3),n.pitchMidi,Math.round(40+87*Math.min(1,n.amplitude))])}
  const autoVocal=[];if(o.vocal&&o.vocal.length){const dt=window.VocalLine?VocalLine.detune(o.vocal):0;for(const n of o.vocal){const s=toB(n[0]),m=Math.round(n[2]-dt);if(s<0||s>=total||m<36||m>96)continue;autoVocal.push([+s.toFixed(3),+Math.max(.125,n[1]/spb).toFixed(3),m,100])}}
@@ -1973,13 +1978,20 @@ function buildSong(notesSec,bpm,offset,duration,name,o){o=o||{};const styleReq=!
  try{if(window.Arrange){const fr=o.bands?((window.Bands&&Bands.unpack(o.bands))||o.bands):null,prof=Arrange.profile(fr,autoScore,autoVocal,bpm,bars),cl=Arrange.classify(prof),mt=Arrange.meter(fr,bpm,autoScore,bars*4);
   const lay=Arrange.layers(sg.bandRows,bars),co=Arrange.core(autoScore,lay,spb),nSparse=lay?lay.filter(x=>x.drums==='none').length:0;let c2={...cl};
   /* 앞부분 등 저음(베이스·드럼)이 빈 마디가 4개 이상이면, 그 마디를 끌고 가는 중심 악기로 편성을 정한다(곡 전체 평균은 꽉 찬 뒷부분에 끌려간다) */
-  if(co&&co.inst&&nSparse>=4){const first=lay.findIndex((x,b)=>b+3<lay.length&&[0,1,2,3].every(k=>lay[b+k].bass)),pi=co.inst==='piano'; /* 베이스가 4마디 넘게 이어지는 첫 마디 */c2={...cl,kind:pi?'piano':'acoustic',style:pi?'ballad':'acoustic',conf:Math.min(.9,.5+nSparse/bars),
+  const ti0=sg.tempoInfo,live0=!!(ti0&&ti0.p90>=250&&(ti0.hi-ti0.lo)>=2);
+  if(co&&co.inst&&nSparse>=4&&live0){ /* 저음 빈 마디로 어쿠스틱·피아노를 고르는 것은 템포가 흔들리는 라이브 녹음일 때만(전자음악의 인트로·브레이크도 저음이 비어서, 코퍼스 9곡 중 8곡을 어쿠스틱으로 잘못 고르던 것) */const first=lay.findIndex((x,b)=>b+3<lay.length&&[0,1,2,3].every(k=>lay[b+k].bass)),pi=co.inst==='piano'; /* 베이스가 4마디 넘게 이어지는 첫 마디 */c2={...cl,kind:pi?'piano':'acoustic',style:pi?'ballad':'acoustic',conf:Math.min(.9,.5+nSparse/bars),
    reasons:[`저음(베이스·드럼)이 빈 마디 ${nSparse}개를 ${pi?'피아노(긴 음)':`기타(${co.mode==='strum'?'스트럼':'아르페지오'})`}가 끌고 감`,first>0?`${first+1}마디부터 베이스가 들어오는 쌓아 올리는 편성`:'',...cl.reasons.filter(r=>/보컬/.test(r))].filter(Boolean)}}
   else if(cl.kind==='band')c2.style='pop'; /* 일그러진 기타를 가릴 근거가 없어 밴드는 자동으로 록을 고르지 않는다(직접 고를 수 있음) */
   sg.arr={...c2,meter:mt,f:prof,core:co,auto0:cl.kind};if(styleReq==='auto')style=c2.style;
   sg.ctx={eng:Arrange.energy(sg.bandRows,bars),voc:vocal.length?Arrange.vocalGrid(vocal,bars):null,lay,gmode:co&&co.inst==='guitar'?co.mode:null}}}catch(e){console.warn('arrange',e);sg.arr=null}
   try{sg.tempoHint=window.Arrange?Arrange.tempoHint(autoVocal,bpm):null}catch(e){sg.tempoHint=null}
- sg.style=style;sg.styleReq=styleReq;regenBars(sg,[...Array(bars).keys()],style);sg.inventory=userInv(sg);return sg}
+ /* 원곡 카피(copy.js): 정해진 패턴 대신 원곡이 실제로 친 자리·음 — 저음 채보 음 = 베이스, 중음 채보 음(보컬 선율 제외) = 화음 악기, 대역 타격 = 드럼. 마디마다 그 악기가 원곡에 있을 때만 */
+ try{if(window.Copy&&bandsRaw){const fr=(window.Bands&&Bands.unpack(bandsRaw))||bandsRaw,H=Copy.hits(fr,toB),Hd=Copy.hits(fr,toB,(window.__copyOpt||{}).hits||{q:.8}),pr=Copy.presence(fr,toB,bars,H),pl=Copy.plan(pr,sg.bandRows,autoScore,bars);
+   const co=sg.arr&&sg.arr.core,ti=sg.tempoInfo,live=!!(ti&&ti.p90>=250&&(ti.hi-ti.lo)>=2),inst=co&&co.inst==='guitar'&&live?'guitar':'keys'; /* 화음 악기 소리: 템포가 사람처럼 흔들리고(라이브) 중심 악기가 기타로 보일 때만 기타, 그 밖(전자음악의 플럭·패드·피아노 포함)은 건반 */
+   const CO=window.__copyOpt||{},ob=Copy.onsets(fr,CO.on||{q:.3}).map(toB),tol=(CO.tol||.05)/spb; /* 채보 음은 50ms 안의 파형 어택 자리로 옮기고(원곡이 실제로 친 자리), 화음 음은 어택이 없으면 버린다(지속음·보컬 배음이 다시 잡힌 것) */
+   sg.copy={plan:pl,bass:Copy.snap(Copy.bass(autoScore,CO.p),ob,tol,!!CO.dropBass),harm:Copy.snap(Copy.harm(autoScore,autoVocal,CO.p),ob,tol,CO.dropHarm!==false).map(n=>[n[0],Math.min(4,n[1]),n[2],n[3]]),drums:Copy.drums(Hd,0,total),inst,live}; /* 있음 판정은 학습 때와 같은 타격 문턱(상위 10%), 드럼 카피는 상위 20%(코퍼스 9곡 드럼 어택 F 0.45→0.53) */
+   if(CO.chordTone){const ok=(n,ext)=>{const c=sg.chords[Math.floor(n[0]/4)];if(!c||sg.silent[Math.floor(n[0]/4)])return true;const pc=parseChord(c),ivs=[...QT[pc.q],...(ext?[2,5,9,10,11]:[])].map(i=>(pc.root+i)%12);if(pc.bass!=null)ivs.push(pc.bass%12);return ivs.includes(((n[2]%12)+12)%12)};sg.copy.harm=sg.copy.harm.filter(n=>ok(n,CO.chordTone==='ext'));sg.copy.bass=sg.copy.bass.filter(n=>ok(n,true))}if(styleReq==='auto')style='copy'}}catch(e){console.warn('copy',e);sg.copy=null}
+ sg.style=style;sg.styleReq=styleReq;if(style==='copy')sg.desc=sg.desc.replace('반주(베이스·건반·드럼·기타)는 코드와 원곡 흐름에서 만든 초안','반주는 원곡 채보 음·타격 자리를 그대로 쓴 카피(추정)');regenBars(sg,[...Array(bars).keys()],style);sg.inventory=userInv(sg);return sg}
 el('start').onclick=async()=>{if(!picked||running)return;running=true;const libP=loadLib('tf').then(()=>loadLib('bp')) /* basicpitch.js 는 tf 전역을 쓰므로 tf 뒤에 */,vocP=loadLib('vocal');libP.catch(()=>{});vocP.catch(()=>{}); /* 분석 시작과 함께 내려받아 디코딩과 겹친다 */const my=job={cancel:false,step:0};let prev=null,done=false;el('start').disabled=true;el('cancel').hidden=false;el('cancel').disabled=false;el('cancel').textContent='취소';el('result').hidden=true;el('err').hidden=true;const w=el('steps');w.innerHTML=STEPS.map(([n,d])=>`<div class="step"><i></i><span><b>${n}</b> <span class="muted">${d}</span></span><span class="t">대기</span></div>`).join('');rows=[...w.children];t0=performance.now();
  const chk=()=>{if(my.cancel)throw new Error('__cancel')},go=async(i)=>{my.step=i;stepState(i,'run');await sleep(30);chk()};
  try{await go(0);let {data,sr,duration,L,R}=await decodeMono(picked);chk();stepState(0,'done');if(duration>600)showLong(duration);
