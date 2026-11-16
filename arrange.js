@@ -88,5 +88,45 @@ function tempoHint(vocal,bpm){const on=(vocal||[]).map(v=>v[0]).sort((a,b)=>a-b)
  const d=[];for(let i=1;i<st.length;i++){const x=st[i]-st[i-1];if(x<=4)d.push(x)}if(d.length<12)return {ioi:null,half:false};const m=pctl(d,.5);
  return {ioi:+m.toFixed(2),half:bpm>=96&&m>=1.75&&bpm/2>=45,suggest:Math.round(bpm/2*10)/10}}
 
-const api={profile,classify,energy,vocalGrid,meter,tempoHint,KIND_KO,KIT,TH,_acf:acf};
+/* ───── 박 지도(beat map): 사람이 흔드는 템포를 따라가기 위해 고정 BPM 대신 박마다의 실제 시각을 쓴다 ─────
+   T: 박 시각(초, 오름차순), T[0] = 첫 마디 첫 박(박 번호 0). 박 번호 b ↔ 원곡 시각 t 를 조각 직선으로 잇고, 양 끝은 가장자리 박 간격으로 늘린다. */
+function bmS(T,b){const K=T.length;if(K<2)return b;if(b<=0)return T[0]+b*(T[1]-T[0]);if(b>=K-1)return T[K-1]+(b-(K-1))*(T[K-1]-T[K-2]);const i=Math.floor(b);return T[i]+(b-i)*(T[i+1]-T[i])}
+function bmB(T,t){const K=T.length;if(K<2)return t;if(t<=T[0])return (t-T[0])/(T[1]-T[0]);if(t>=T[K-1])return K-1+(t-T[K-1])/(T[K-1]-T[K-2]);let lo=0,hi=K-1;while(hi-lo>1){const m=(lo+hi)>>1;if(T[m]<=t)lo=m;else hi=m}return lo+(t-T[lo])/(T[lo+1]-T[lo])}
+/* 동적 계획 박 추적(Ellis 2007 방식): 온셋 세기 o(fps)와 대표 BPM. 박 간격이 대표 간격에서 벗어나는 만큼(로그 제곱) 벌점, tight 가 클수록 고정 템포에 가깝다.
+   t0: 프레임 i 의 시각 = i/fps + t0. 반환: 박 시각(초) */
+function trackBeats(o,fps,bpm,t0,tight){tight=tight||100;const n=o.length,P=fps*60/bpm;if(!(n>P*4))return [];let m=0;for(const v of o)m+=v;m/=n;let sd=0;for(const v of o)sd+=(v-m)*(v-m);sd=Math.sqrt(sd/n)||1;
+ const f=new Float32Array(n);for(let i=0;i<n;i++)f[i]=(o[i]-m)/sd;const sc=new Float32Array(n),bp=new Int32Array(n).fill(-1),lo=Math.max(1,Math.round(P/2)),hi=Math.round(P*2);
+ for(let t=0;t<n;t++){let best=-1e9,arg=-1;for(let p=t-hi;p<=t-lo;p++){if(p<0)continue;const d=Math.log((t-p)/P),v=sc[p]-tight*d*d;if(v>best){best=v;arg=p}}if(arg>=0&&best>0){sc[t]=f[t]+best;bp[t]=arg}else sc[t]=f[t]}
+ let end=n-1,bv=-1e9;for(let t=Math.max(0,n-Math.round(P));t<n;t++)if(sc[t]>bv){bv=sc[t];end=t}const out=[];for(let t=end;t>=0;t=bp[t]){out.push(t/fps+(t0||0));if(bp[t]<0)break}return out.reverse()}
+/* 첫 박 위상: 박마다 채보 음 크로마(초 단위 음 [시작,길이,midi,세기])를 만들고, 앞 박과 달라진 정도 + 낮은 음 시작을 4박 중 어느 자리에 모이는지로 고른다. 반환 0~3 */
+function downPhase(T,notes){const K=T.length;if(K<8)return 0;const ch=Array.from({length:K},()=>new Float64Array(12)),bass=new Float64Array(K);
+ for(const n of notes||[]){const s=n[0],e=n[0]+Math.max(.05,n[1]);let k=Math.max(0,Math.floor(bmB(T,s)));for(;k<K-1&&T[k]<e;k++){const ov=Math.min(e,T[k+1])-Math.max(s,T[k]);if(ov>0)ch[k][((n[2]%12)+12)%12]+=ov*(n[3]||.5)}const kb=Math.round(bmB(T,s));if(n[2]<52&&kb>=0&&kb<K&&Math.abs(bmS(T,kb)-s)<.08)bass[kb]+=n[3]||.5}
+ const nov=new Float64Array(K);for(let k=1;k<K;k++){let d=0,x=0,y=0;for(let j=0;j<12;j++){d+=ch[k][j]*ch[k-1][j];x+=ch[k][j]**2;y+=ch[k-1][j]**2}nov[k]=x>0&&y>0?1-d/Math.sqrt(x*y):0}
+ const bs=Math.max(...bass)||1,sc=[0,0,0,0];for(let k=0;k<K;k++)sc[k%4]+=nov[k]+.5*bass[k]/bs;let b=0;for(let j=1;j<4;j++)if(sc[j]>sc[b])b=j;return b}
+/* 고정 격자와의 차이: 박 시각을 직선(고정 BPM)으로 맞춘 뒤 남는 차이(ms) — 크면 템포가 흔들리는 녹음 */
+function drift(T){const K=T.length;if(K<8)return {bpm:null,p90:0,max:0};let sx=0,sy=0,sxx=0,sxy=0;for(let k=0;k<K;k++){sx+=k;sy+=T[k];sxx+=k*k;sxy+=k*T[k]}const sl=(K*sxy-sx*sy)/(K*sxx-sx*sx),ic=(sy-sl*sx)/K,d=T.map((t,k)=>Math.abs(t-(sl*k+ic))*1000);
+ return {bpm:+(60/sl).toFixed(2),p90:Math.round(pctl(d,.9)),max:Math.round(Math.max(...d))}}
+/* 박 간격 중앙값 → 대표 BPM, 템포 범위(20박 창 중앙값의 10·90 백분위) */
+function bmStats(T){const d=[];for(let k=1;k<T.length;k++)d.push(T[k]-T[k-1]);const md=pctl(d,.5),w=[];for(let k=0;k+20<T.length;k+=10)w.push(60/((T[k+20]-T[k])/20));return {bpm:+(60/md).toFixed(1),lo:Math.round(pctl(w,.1)),hi:Math.round(pctl(w,.9))}}
+/* 프레임 계열을 '일정한 템포의 시간'으로 편다: 편 시각 w = b·spbW (b=박 번호) 의 프레임이 원곡 시각 bmS(T,w/spbW) 의 프레임을 갖는다.
+   get(i) 로 원래 프레임을 읽는 대신 원래 인덱스 배열을 돌려준다(호출하는 쪽이 복사). fps·t0: 프레임 i 의 시각 = i/fps + t0 */
+function warpIndex(T,spbW,fps,nSrc,t0){const K=T.length,wEnd=(bmB(T,(nSrc-1)/fps+(t0||0)))*spbW,n=Math.max(1,Math.ceil(wEnd*fps)),idx=new Int32Array(n);for(let i=0;i<n;i++){const t=bmS(T,(i/fps)/spbW),j=Math.round((t-(t0||0))*fps);idx[i]=j<0?-1:j>=nSrc?-1:j}return idx}
+/* 코드 짝 신호: 코드열이 2마디씩 짝지어 반복되면(같은 코드가 짝 안에서 이어짐) 박을 두 배로 셌을 가능성. shift=1 이면 짝이 홀수 마디에서 시작(첫 박을 한 마디 옮김) */
+function chordPairs(ch){const n=ch.length;let w=0,wn=0,a=0,an=0;for(let i=0;i+1<n;i++){if(i%2===0){wn++;if(ch[i]===ch[i+1])w++}else{an++;if(ch[i]===ch[i+1])a++}}const W=wn?w/wn:0,A=an?a/an:0,hiv=Math.max(W,A),lov=Math.min(W,A);
+ return {within:+W.toFixed(2),across:+A.toFixed(2),half:n>=12&&hiv>=.6&&lov<=.35,shift:A>W?1:0}}
+
+/* 마디별 층(원곡 따라 쌓기): 곡 안에서 정규화한 저음 대역(bands perBar 'low' v, 0~1)으로 그 마디에 베이스·드럼이 들리는지 본다.
+   기타·보컬만 있는 앞부분은 저음이 거의 없고, 베이스·드럼이 들어오면 커진다. 고음·타격 밀도는 기타 피킹에도 커서 쓰지 않는다.
+   반환: 마디마다 {low, bass:bool, drums:'none'|'light'|'full'} (rows 없으면 null) */
+const LAYER={bass:.6,full:.7,light:.35};
+function layers(rows,bars){const r=rows&&rows.rows&&rows.rows.find(x=>x.id==='low');if(!r)return null;return Array.from({length:bars},(_,b)=>{const v=r.v[b];if(v==null)return {low:null,bass:true,drums:'full'};return {low:v,bass:v>=LAYER.bass,drums:v>=LAYER.full?'full':v>=LAYER.light?'light':'none'}})}
+/* 중심 악기: 저음이 빈 마디(드럼·베이스 없는 곳)의 채보 음으로 피아노/기타(스트럼·아르페지오)를 가린다. 음 [박 시작,박 길이,midi], spb = 박 길이(초).
+   빈 마디가 4개 미만이면 곡 전체 음으로 본다. 화음 묶음은 60 ms 안 시작. */
+function core(notes,lay,spb){const bars=lay?lay.length:0,sparse=lay?lay.map((x,b)=>x.drums==='none'?b:-1).filter(b=>b>=0):[],use=sparse.length>=4?new Set(sparse):null;
+ const N=(notes||[]).filter(n=>!use||use.has(Math.floor(n[0]/4))).sort((a,b)=>a[0]-b[0]);if(N.length<20)return {inst:null,n:N.length,bars:use?use.size:bars};
+ const w=.06/(spb||.5);let cl=0,ch=0,i=0;while(i<N.length){let j=i;while(j+1<N.length&&N[j+1][0]-N[i][0]<w)j++;cl++;if(j-i+1>=3)ch++;i=j+1}
+ const chordy=ch/cl,sustain=pctl(N.map(x=>x[1]*(spb||.5)),.5),low=N.filter(x=>x[2]<40).length/N.length,inst=sustain>=.4?'piano':'guitar',mode=inst==='guitar'?(chordy>=.35?'strum':'arp'):null;
+ return {inst,mode,chordy:+chordy.toFixed(2),sustainSec:+sustain.toFixed(2),low:+low.toFixed(2),n:N.length,bars:use?use.size:bars}}
+
+const api={layers,core,LAYER,profile,classify,energy,vocalGrid,meter,tempoHint,bmS,bmB,trackBeats,downPhase,drift,bmStats,warpIndex,chordPairs,KIND_KO,KIT,TH,_acf:acf};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Arrange=api})(typeof window!=='undefined'?window:globalThis);
