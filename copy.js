@@ -65,5 +65,13 @@ function keyFit(vocal,lo,hi){const V=(vocal||[]).filter(n=>n&&isFinite(n[1])&&n[
    11곡(out/h_c3): 화음 음 F 조정 .354→.376·보류 .440→.453·새 곡 .455→.490, 반주 어택 50ms 안 비율 .606→.596·헛편성 238→241. 2음 묶음까지 남기면 음 F 는 더 오르지만 어택 비율 .566(박이 흐려짐) */
 function snapHarm(notes,ob,tol,cw,minClus=3){const ts=notes.map(n=>n[0]).sort((a,b)=>a-b),cnt=t=>{let lo=0,hi=ts.length;while(lo<hi){const m=(lo+hi)>>1;if(ts[m]<t-cw)lo=m+1;else hi=m}let c=0;for(let j=lo;j<ts.length&&ts[j]<=t+cw;j++)c++;return c};
  const out=[];for(const n of notes){const s=snap([n],ob,tol,true);if(s.length)out.push(s[0]);else if(cnt(n[0])>=minClus)out.push(n.slice())}return out}
-const api={snapHarm,instJudge,keyFit,strumRate,onsets,snap,bass,harm,hits,presence,drums,plan,featVec,prob,PM,rise,pick,P};
+/* 드럼 채우기(지우지 않음): 대역 타격 검출이 여린 하이햇·스네어를 놓친다. G 마디 묶음에서 드럼이 있는 마디의 frac 이상이 친 16분 칸(소리마다)을 이 마디가 놓쳤으면,
+   다른 마디들이 실제로 친 칸 안 위치(박 격자가 아니라 원곡 자리)의 중앙과 세기 중앙으로 더한다. 묶음 안 드럼 있는 마디가 3개 미만이면 하지 않는다.
+   조정 5곡 드럼 어택 F .650→.678(G 8·frac .5 가 최고), 보류 .537→.547·새 곡 .565→.590·실제 멀티트랙 .73→.79(2026-11-17). 다수결로 '지우기'까지 하면 나빴다(LESSONS 5) */
+function fillDrums(D,pl,G=8,frac=.5){if(!pl||!D||!D.length)return D||[];const by={};for(const n of D){const bar=Math.floor(n[0]/4),sl=Math.round((n[0]-bar*4)*4);if(sl<0||sl>15)continue;const k=n[2]+':'+Math.floor(bar/G);((by[k]=by[k]||{})[sl]=by[k][sl]||[]).push({bar,off:n[0]-bar*4,v:n[3]})}
+ const out=D.slice();for(const k in by){const [p,g]=k.split(':').map(Number),bars=[];for(let b=g*G;b<g*G+G&&b<pl.length;b++)if(pl[b]&&pl[b].drums)bars.push(b);if(bars.length<3)continue;
+  for(const sl in by[k]){const hs=by[k][sl],have=new Set(hs.map(h=>h.bar));if(have.size<Math.ceil(frac*bars.length)||have.size>=bars.length)continue;const offs=hs.map(h=>h.off).sort((a,b)=>a-b),vs=hs.map(h=>h.v).sort((a,b)=>a-b),off=offs[offs.length>>1],v=vs[vs.length>>1];
+   for(const b of bars)if(!have.has(b))out.push([+(b*4+off).toFixed(3),.1,p,v])}}
+ return out.sort((a,b)=>a[0]-b[0])}
+const api={fillDrums,snapHarm,instJudge,keyFit,strumRate,onsets,snap,bass,harm,hits,presence,drums,plan,featVec,prob,PM,rise,pick,P};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Copy=api})(typeof window!=='undefined'?window:globalThis);
