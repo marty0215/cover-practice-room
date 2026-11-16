@@ -600,6 +600,24 @@ body:not([data-tab=practice]) #onb{display:none}
 .fdet p{margin:.2rem 0 .8rem}
 /* iOS Safari 는 글자 16px 미만 입력칸·선택칸에 초점을 주면 화면을 확대한다(되돌리려면 손으로 줄여야 함). 터치 기기에서만 16px 로 맞춘다 */
 @media (pointer:coarse){select,input[type=text],input[type=email],input[type=number],input[type=search],textarea{font-size:16px!important}}
+/* UI 8차(2026-11-16): 넓은 화면도 가로 줄 믹서(2열) — 세로 슬라이더 카드가 첫 화면 절반을 차지하던 것을 줄여 소리·구간 반복이 첫 화면에 들어오게. 사이드바 샘플 목록은 한 줄로 */
+@media(min-width:701px){
+ .mixer{grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:.5rem .7rem;align-items:start}
+ .ch{grid-template-columns:6.4rem auto 1fr 2.8rem;align-items:center;justify-items:stretch;gap:.3rem .6rem;padding:.4rem .7rem;border-top:1px solid var(--border);border-left:4px solid var(--c,var(--accent))}
+ .ch .name{text-align:left;font-size:.88rem}
+ .ch input[type=range]{writing-mode:horizontal-tb;direction:ltr;height:var(--hit);width:100%}
+ .ch .val{text-align:right}
+ .ch .sub{grid-column:1/-1;text-align:left}
+ .ch .sub.hint{display:none}
+}
+.mixer .ch .sub:not(.hint){display:flex;flex-wrap:wrap;gap:.2rem .9rem;text-align:left} /* 킥·스네어·하이햇 칸을 한 줄로 */
+@media(max-width:700px){.tabpanel>.in>.head h2{font-size:1.15rem;line-height:1.3}}
+@media(min-width:900px){
+ .quick .btn.pick{display:flex;align-items:center;justify-content:space-between;gap:.5rem;min-height:40px;padding:0 .7rem}
+ .quick .pk-n{font-family:var(--body);font-weight:700;text-transform:none;font-size:.88rem;letter-spacing:0}
+ .quick .pk-m{display:none} /* 곡 정보(BPM)는 위 칩에 있고, 사이드바 폭에서는 곡 이름이 잘린다 */
+ .quick .btn.lsk{min-height:36px}
+}
 </style>
 </head>
 <body>
