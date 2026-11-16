@@ -2078,7 +2078,10 @@ function mtrk(ev){ev.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);let last=0;const out=[];f
 /* Standard MIDI File Type 1: 템포 트랙 + 파트별 트랙(드럼은 채널 10), 480 ticks/beat. 키는 음에 반영, 볼륨은 CC7 */
 function buildMidi(){const PPQ=480,tk=b=>Math.round(b*PPQ),us=Math.round(6e7/(song.bpm*rate())),enc=new TextEncoder();
  const meta=(tp,txt)=>{const b=[...enc.encode(txt)];return [0,0,[255,tp,...vlq(b.length),...b]]};
- const trks=[mtrk([meta(3,song.title),[0,0,[255,81,3,us>>16&255,us>>8&255,us&255]],[0,0,[255,88,4,4,2,24,8]]])];
+ const tmp=u=>[255,81,3,u>>16&255,u>>8&255,u&255],t0=[meta(3,song.title),[0,0,tmp(us)],[0,0,[255,88,4,4,2,24,8]]];
+ /* 박 지도가 있으면 박마다 템포 이벤트: 내보낸 MIDI 를 원곡 옆에 놓아도 박이 원곡 시각을 따라간다(고정 템포면 흔들리는 라이브에서 수백 ms 어긋남) */
+ if(song.bm){let last=us;for(let k=0;k<TOTAL;k++){const u=Math.round((sOf(k+1)-sOf(k))*1e6/rate());if(u>0&&Math.abs(u-last)>=Math.max(1,last*2e-4)){t0.push([tk(k),0,tmp(u)]);last=u}}}
+ const trks=[mtrk(t0)];
  for(const p of expParts()){const ch=EXP_CH[p],ev=[meta(3,p==='score'&&song.melName?'Melody Guide':EXP_NAME[p]),[0,0,[176|ch,7,Math.round((vol[p]??1)*127)]]];if(p!=='drums')ev.push([0,0,[192|ch,EXP_PROG[p]]]);
   for(const [st,d,pitch,v] of expNotes(p)){const q=p==='drums'?pitch:Math.max(0,Math.min(127,pitch+transpose)),on=tk(st);ev.push([on,2,[144|ch,q,Math.max(1,Math.min(127,v))]],[on+Math.max(p==='drums'?30:20,tk(d)),1,[128|ch,q,0]])}
   trks.push(mtrk(ev))}
