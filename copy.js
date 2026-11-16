@@ -38,12 +38,12 @@ function drums(H,lo,hi){const D=[];if(!H)return D;const add=(k,p,v)=>{for(const 
  add('kick',36,104);add('snare',38,92);add('hat',42,56);return D.sort((a,b)=>a[0]-b[0])}
 /* 마디별 악기 있음 판정(로지스틱): 코퍼스 9곡 중 조정 5곡(nova·eot·lostsky·onedream·battlescars)으로 맞춘 가중치, 보류 4곡 균형 정확도 드럼 0.84·베이스 0.87·화음 0.79(평가 전용 분리 스템 기준, 2026-11-16).
    특징 = presence() 의 low·lm(곡 상위 10% 대비 dB/10), 소리 대역 줄(bands perBar 0~1: low·lm·pres·hi·flat·perc), 박당 킥·하이햇·스네어 타격 수, 박당 저음·중음 채보 음 수 */
-const PM={drums:{w:[0.896,0.243,4.833,-0.462,1.416,0.917,2.128,1.457,1.718,-1.28,0.174,-0.35,-1.089,-0.872],thr:0.55},bass:{w:[1.757,0.362,-0.034,1.936,-0.417,1.16,-1.34,0.414,-0.106,-0.548,2.048,1.124,-1.447,-0.572],thr:0.4},harm:{w:[0.683,0.1,-0.216,-0.801,-0.225,0.073,0.268,0.863,0.428,0.145,0.167,-0.119,2.459,0.78],thr:0.7}};
+const PM={drums:{w:[0.896,0.243,4.833,-0.462,1.416,0.917,2.128,1.457,1.718,-1.28,0.174,-0.35,-1.089,-0.872],thr:0.55},bass:{w:[1.424,0.499,0.223,1.988,-0.66,1.096,-1.377,0.402,-0.157,-0.626,2.261,0.947,-1.503,0.23,-0.373],thr:0.4,sub:1} /* 베이스만 특징 하나 더: E2(40) 아래 채보 음 수/박(0~4). 기타 낮은 줄은 E2 아래로 못 내려간다. 조정 5곡으로 다시 맞춤(2026-11-17, bench fit_bass_v3.py): 균형 정확도 조정 0.869→0.881·보류 0.849→0.858·새 곡 0.769→0.807 */,harm:{w:[0.683,0.1,-0.216,-0.801,-0.225,0.073,0.268,0.863,0.428,0.145,0.167,-0.119,2.459,0.78],thr:0.7}};
 function featVec(x,row,nLo,nMid){const r=row||{},d=4;return [x.low/10,x.lm/10,r.low||0,r.lm||0,r.pres||0,r.hi||0,r.flat||0,r.perc||0,x.kick/d,x.hat/d,x.snare/d,Math.min(4,nLo/d),Math.min(8,nMid/d)/2]}
 function prob(m,v){let z=m.w[m.w.length-1];for(let i=0;i<v.length;i++)z+=m.w[i]*v[i];return 1/(1+Math.exp(-z))}
 /* plan: 마디마다 {drums,bass,harm} 있음(참/거짓)과 확률. rows = Bands.perBar 결과(rows[].id/v), notes = 채보 음(박) */
-function plan(pr,rows,notes,bars){if(!pr)return null;const R=rows&&rows.rows?rows.rows:[],cnt=Array.from({length:bars},()=>[0,0]);for(const n of notes||[]){const b=Math.floor(n[0]/4);if(b<0||b>=bars)continue;if(n[2]<=52)cnt[b][0]++;if(n[2]>45&&n[2]<=86)cnt[b][1]++}
- return pr.map((x,b)=>{const row={};for(const r of R)row[r.id]=r.v[b];const v=featVec(x,row,cnt[b][0],cnt[b][1]),p={};for(const k in PM)p[k]=+prob(PM[k],v).toFixed(3);return {drums:p.drums>=PM.drums.thr,bass:p.bass>=PM.bass.thr,harm:p.harm>=PM.harm.thr,p}})}
+function plan(pr,rows,notes,bars){if(!pr)return null;const R=rows&&rows.rows?rows.rows:[],cnt=Array.from({length:bars},()=>[0,0,0]);for(const n of notes||[]){const b=Math.floor(n[0]/4);if(b<0||b>=bars)continue;if(n[2]<=52)cnt[b][0]++;if(n[2]>45&&n[2]<=86)cnt[b][1]++;if(n[2]>=28&&n[2]<40)cnt[b][2]++}
+ return pr.map((x,b)=>{const row={};for(const r of R)row[r.id]=r.v[b];const v=featVec(x,row,cnt[b][0],cnt[b][1]),vs=[...v,Math.min(4,cnt[b][2]/4)],p={};for(const k in PM)p[k]=+prob(PM[k],PM[k].sub?vs:v).toFixed(3);return {drums:p.drums>=PM.drums.thr,bass:p.bass>=PM.bass.thr,harm:p.harm>=PM.harm.thr,p}})}
 /* 파형 어택: 소리 대역 프레임의 스펙트럼 플럭스(flux) 극대값. 곡 안 상대 문턱(0 아닌 값의 q 백분위) */
 function onsets(fr,o){if(!fr||!fr.s||!fr.s.flux)return [];o={q:.5,gap:.07,...o};const f=fr.s.flux,thr=pct(Array.from(f).filter(x=>x>0),o.q),t0=fr.N/2/fr.sr;return pick(f,fr.fps,thr,o.gap).map(i=>i/fr.fps+t0)}
 /* 채보 음을 가장 가까운 파형 어택(박 단위 목록 ob)으로 옮긴다. tol(박) 안에 어택이 없으면 drop 이면 버리고 아니면 그대로. 끝 시각은 유지 */
@@ -53,5 +53,13 @@ function snap(notes,ob,tol,drop){const out=[];if(!ob||!ob.length)return notes.sl
    사람이 친 기타 스트럼·아르페지오는 줄마다 시차가 있고, 프로그래밍한 신스 화음은 한 프레임에 함께 난다.
    코퍼스 9곡: 기타가 큰 곡 onedream .76·battlescars .55·easy .54·lostsky .49, 전자음악 .19~.41 → 문턱 .45(표본 내, 기타 곡 4개 중 보류 곡은 easy 1개) */
 function strumRate(notes,spb){const N=(notes||[]).filter(n=>n[2]>45&&n[2]<=84).map(n=>n[0]*spb).sort((a,b)=>a-b);let i=0,cl=0,wide=0;while(i<N.length){let j=i;while(j+1<N.length&&N[j+1]-N[i]<.06)j++;if(j-i+1>=3){cl++;if(N[j]-N[i]>.025)wide++}i=j+1}return cl>=20?wide/cl:null}
-const api={strumRate,onsets,snap,bass,harm,hits,presence,drums,plan,featVec,prob,PM,rise,pick,P};
+/* 화음 소리 판단의 확신: 줄 시차 비율이 문턱 .45 에서 .06 안이면 '애매'. 코퍼스 11곡 중 애매 4곡(lostsky .49·blue .49 = 기타+신스가 섞인 곡, manchild .41 = 오판, energy .41)이고 뚜렷 7곡은 모두 맞았다(표본 내).
+   애매하면 사이트가 기타·건반을 바로 바꿔 들어 보게 한다 */
+function instJudge(sr,thr=.45,band=.06){if(sr==null)return {inst:'keys',close:true,sr:null};return {inst:sr>=thr?'guitar':'keys',close:Math.abs(sr-thr)<band,sr}}
+/* 추천 키: 보컬 선율(박 또는 초 단위 [시작,길이,midi]) 이 내 음역 [lo,hi] 의 양 끝 1반음 안쪽에 드는 시간 비율이 가장 큰 이동(−6~+6).
+   같으면 덜 옮기는 쪽, 0 보다 5%p 넘게 나아질 때만 옮긴다 */
+function keyFit(vocal,lo,hi){const V=(vocal||[]).filter(n=>n&&isFinite(n[1])&&n[1]>0&&isFinite(n[2]));if(!V.length||!(hi-lo>=4))return null;const tot=V.reduce((a,n)=>a+n[1],0),fit=s=>V.reduce((a,n)=>a+(n[2]+s>=lo+1&&n[2]+s<=hi-1?n[1]:0),0)/tot;
+ const f0=fit(0);let best=0,bf=f0;for(let d=1;d<=6;d++)for(const s of [-d,d]){const f=fit(s);if(f>bf+1e-9){best=s;bf=f}}
+ if(bf-f0<=.05){best=0;bf=f0}const ps=V.map(n=>n[2]).sort((a,b)=>a-b);return {shift:best,fit0:+f0.toFixed(3),fit:+bf.toFixed(3),p10:ps[Math.floor(.1*(ps.length-1))],p90:ps[Math.floor(.9*(ps.length-1))]}}
+const api={instJudge,keyFit,strumRate,onsets,snap,bass,harm,hits,presence,drums,plan,featVec,prob,PM,rise,pick,P};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Copy=api})(typeof window!=='undefined'?window:globalThis);
