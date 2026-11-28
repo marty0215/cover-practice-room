@@ -283,6 +283,43 @@ canvas{display:block;width:100%;height:auto}
 .prog .cell{border:1px solid var(--border);border-radius:8px;padding:.5rem .55rem;display:grid;gap:.1rem;min-width:0;cursor:default}
 .prog.edit .cell{cursor:pointer}
 .prog .cell.cur{border-color:var(--accent);background:var(--accent-soft)}
+/* 코드표·지금/다음 코드 카드: 색은 토큰만(근음 accent·3도 loop·5도 ok·7도 warn·그 밖 text-muted) */
+.cd-r{--cc:var(--accent)}.cd-3{--cc:var(--loop)}.cd-5{--cc:var(--ok)}.cd-7{--cc:var(--warn)}.cd-x{--cc:var(--text-muted)}
+.cdlegend{display:flex;flex-wrap:wrap;gap:.25rem .9rem;font-size:.82rem;margin:.5rem 0}
+.cdlegend span{display:inline-flex;align-items:center;gap:.35rem}
+.cdlegend i{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--cc)}
+.cdgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:.5rem}
+.cdgrid>div{min-width:0}
+.cdc,.cdalt{display:flex;flex-direction:column;align-items:center;gap:.15rem;width:100%;padding:.35rem .25rem;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;color:var(--text);cursor:pointer;min-height:var(--hit);font:inherit}
+.cdc:hover,.cdalt:hover{border-color:var(--control-border)}
+.cdc:focus-visible,.cdalt:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.cdc b,.cnc b{font-family:var(--mono);font-size:1rem;font-weight:700}
+.cdcap{font-size:.74rem;color:var(--text-muted);text-align:center;line-height:1.25}
+.cdalt[aria-selected=true]{border-color:var(--accent);background:var(--accent-soft)}
+.cdalts{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:.5rem;margin:.8rem 0}
+#cdBarreL[hidden]{display:none}
+.cnbox .cncards{display:flex;gap:.5rem;align-items:stretch}.cnbox .cncards[hidden]{display:none}
+.cnc{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:.15rem;padding:.4rem .3rem;background:var(--surface-2);border:1px solid var(--border);border-radius:10px}
+#cnNow{border-color:var(--accent)}
+.cnc .cnl{font-size:.78rem;color:var(--text-muted)}
+.cdsvg{display:block;width:100%;height:auto;max-width:112px}
+.cdsvg.cd-keys{max-width:170px}
+.cdsvg .cd-f{stroke:var(--control-border);stroke-width:1}
+.cdsvg .cd-nut{stroke:var(--text);stroke-width:3}
+.cdsvg .cd-s{stroke:var(--text-muted);stroke-width:1}
+.cdsvg .cd-d{fill:var(--cc)}
+.cdsvg .cd-o{fill:none;stroke:var(--cc);stroke-width:1.8}
+.cdsvg .cd-t{fill:var(--bg);font:700 7px var(--mono)}
+.cdsvg .cd-d.cd-r+.cd-t{fill:var(--on-accent)}
+.cdsvg .cd-ot{fill:var(--text);font-size:5.6px}
+.cdsvg .cd-n{fill:var(--text-muted);font:600 8px var(--mono)}
+.cdsvg .cd-m{fill:var(--text-muted);font:700 10px var(--mono)}
+.cdsvg .cd-b{fill:var(--text);opacity:.3}
+.cdsvg .cd-rk{fill:none;stroke:var(--accent);stroke-width:1.4}
+.cdsvg .cd-k{fill:var(--surface);stroke:var(--control-border);stroke-width:.8}
+.cdsvg .cd-kb{fill:var(--text);stroke:var(--text);stroke-width:.5}
+.cdsvg .cd-k.cd-on,.cdsvg .cd-kb.cd-on{fill:var(--ok)}
+.cdsvg .cd-k.cd-r,.cdsvg .cd-kb.cd-r{fill:var(--accent)}
 .prog .cell.low{border-style:dashed}
 .prog .cell.ed{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 .prog .cell.sel{outline:2px solid var(--accent);outline-offset:1px}
@@ -780,6 +817,11 @@ details.rcp>summary{justify-content:space-between}
   <div class="resume" id="resume" role="region" aria-label="지난 연습 이어서 하기" hidden><span id="resumeTx"></span><button class="goalb" type="button" id="resumeGo">이어서 하기</button><button class="ibtn" type="button" id="resumeX" aria-label="지난 설정 안내 닫기" title="닫기">✕</button></div>
   <div class="goals" id="goals" role="group" aria-labelledby="goalsT"><span class="lb" id="goalsT">한 번에 설정</span></div>
   <p class="muted small goalmsg" id="goalMsg" role="status"></p>
+  <section class="sec wide cnbox" id="cnBox" aria-labelledby="hCn"><h3 class="sh" id="hCn">지금 · 다음 코드 <span class="muted small" style="font-weight:400">내 악기 운지(추정)</span></h3>
+    <div class="row"><div class="seg" id="cnInst" role="group" aria-label="지금·다음 코드 악기"><button type="button" data-i="guitar" aria-pressed="true">기타</button><button type="button" data-i="bass" aria-pressed="false">베이스</button><button type="button" data-i="uke" aria-pressed="false">우쿨렐레</button><button type="button" data-i="keys" aria-pressed="false">건반</button></div>
+      <label class="tgl" title="「베이스 빼고」처럼 파트를 빼면 그 악기 운지로 바꿉니다"><input type="checkbox" id="cnFollow" checked><span>파트 빼기에 맞춤</span></label>
+      <label class="tgl"><input type="checkbox" id="cnOn" checked><span>보기</span></label></div>
+    <div class="cncards" id="cnCards"><div class="cnc" id="cnNow"></div><div class="cnc nx" id="cnNext"></div></div></section>
   <div class="opts">
   <section class="sec wide" aria-labelledby="hMix"><h3 class="sh" id="hMix">믹서</h3><button class="btn sm" id="vcrJump" type="button" hidden aria-controls="vcrBox">보컬 줄이기 · A/B로 가기 ↓</button>
   <div class="mixer" id="mixer" role="group" aria-label="믹서">
@@ -840,7 +882,7 @@ details.rcp>summary{justify-content:space-between}
   <div class="rollwrap" tabindex="0" role="region" aria-label="채보 롤 (가로로 스크롤)"><canvas class="cv" id="roll" width="1200" height="520" role="img" aria-label="채보 롤: 파트별 음 위치와 재생 위치. 같은 내용을 아래 마디 상세 표와 글로 볼 수 있습니다" aria-describedby="bardetail"></canvas></div>
   <div class="legend" id="legend"></div>
   <details class="panel fu" id="scStaffPanel"><summary class="sh">오선보로 보기 (선택)</summary><p class="muted small" style="margin:.4rem 0">지금 보이는 마디를 오선보로 그립니다. 멜로디는 단선율(겹친 음은 가장 높은 음만), 코드 반주 파트(연습곡은 건반, 대표 샘플은 코드(스탭))는 큰보표(같은 때 시작한 음을 화음으로, 가운데 도 기준 양손)입니다. 신호 기반 추정입니다.</p><div class="row small" id="swBox" hidden style="gap:.3rem .6rem;margin:.2rem 0;align-items:center"><span id="swTxt" role="status"></span><button class="btn sm" id="swYes" type="button">셋잇단 격자로 맞추기</button><button class="btn sm" id="swNo" type="button">그대로 두기</button><button class="btn sm" id="swUndo" type="button" hidden>직선 격자로 되돌리기</button></div><div class="row small" id="scStaffOpts" style="gap:.3rem 1rem;margin:.2rem 0"><div class="stopt"><label class="tgl"><input type="checkbox" id="scStMinor"><span>단조로 보기</span></label><small class="muted">같은 조표의 단조 이름으로 표시</small></div><div class="stopt"><label class="tgl"><input type="checkbox" id="scStLed"><span>덧줄 번호 보기</span></label><small class="muted">덧줄이 2개 이상인 음에 몇 번째 덧줄인지 표시(멜로디만)</small></div><div class="stopt"><label class="tgl"><input type="checkbox" id="scSt8"><span>높은 음 8va/8vb로 보기</span></label><small class="muted">덧줄이 5개 넘는 마디를 한 옥타브 옮겨 적고 8va/8vb 표시(멜로디만)</small></div></div><div class="row small" style="gap:.3rem .6rem;margin:.2rem 0;align-items:center"><span class="lb">층</span><div class="seg" id="scStLayer" role="group" aria-label="오선보 층"><button type="button" aria-pressed="true" data-l="mel">멜로디</button><button type="button" aria-pressed="false" data-l="keys" aria-describedby="scStLayerNote">건반 (큰보표)</button></div><span class="muted small" id="scStLayerNote" hidden>이 곡에는 건반 파트가 없어 큰보표로 볼 수 없습니다.</span></div><p class="small" id="scStKey" style="margin:.1rem 0 .3rem"></p><div class="sroll stbox" id="scStaffBox"><div id="scStaff"></div></div></details>
-  <details class="panel fu" id="fuPanel"><summary class="sh">마이크로 따라 부르기 (선택)</summary><div class="fubody"><div class="row"><label class="chk"><input type="checkbox" id="fuOn"><span>마이크로 따라 부르기</span></label><label class="chk" title="체크하면 한 옥타브 위·아래로 불러도 맞은 것으로 셉니다"><input type="checkbox" id="fuFold" checked><span>옥타브 무시</span></label><span class="legend" style="margin:0"><span class="ln" style="--c:var(--loop)">내 음높이</span></span></div>
+  <details class="panel fu" id="fuPanel"><summary class="sh">마이크로 따라 부르기 (선택)</summary><div class="fubody"><div class="row"><label class="chk"><input type="checkbox" id="fuOn"><span>마이크로 따라 부르기</span></label><label class="chk" title="체크하면 한 옥타브 위·아래로 불러도 맞은 것으로 셉니다"><input type="checkbox" id="fuFold" checked><span>옥타브 무시</span></label><label class="chk" title="지금 코드의 구성음(근음·3·5·7)에 ±50 cent 안이면 초록으로 칠합니다"><input type="checkbox" id="fuTone"><span>코드 구성음으로 색칠</span></label><span class="legend" style="margin:0"><span class="ln" style="--c:var(--loop)">내 음높이</span></span><span class="legend" id="fuToneLg" style="margin:0" hidden><span class="ln" style="--c:var(--ok)">구성음 안</span><span class="ln" style="--c:var(--text-muted)">밖</span></span></div>
     <div class="tuner" id="tuner"><span class="tn" id="tuNote" aria-hidden="true">–</span><div class="tbar" id="tuBar" aria-hidden="true"><i id="tuNeedle"></i></div><span class="tc" id="tuTxt">마이크가 꺼져 있습니다.</span></div>
     <p class="note" id="fuMsg" role="status" style="margin:0">멜로디(채보 윗선)에 맞춰 부르면 내 음높이가 롤 위에 선으로 그려집니다.</p>
     <details class="help"><summary>도움말</summary><p>이어폰을 쓰면 반주가 마이크로 새어 들어가지 않아 더 정확합니다. 마이크 소리는 브라우저 안에서만 처리하고 저장하거나 보내지 않습니다. 정지하면 마이크가 꺼지고 마디별 결과가 나옵니다.</p></details>
@@ -863,6 +905,14 @@ details.rcp>summary{justify-content:space-between}
       <p class="muted small" id="cedNote" style="margin-top:.6rem"></p>
       <p class="muted small" id="formLine" style="margin-top:.4rem"></p>
   </section>
+  <section class="panel" id="cdPanel" aria-labelledby="hCd"><h3 class="sh" id="hCd">코드표 <span class="muted small" style="font-weight:400">자동으로 고른 자리(추정). 칸을 누르면 다른 자리</span></h3>
+    <div class="row"><div class="seg" id="cdInst" role="group" aria-label="코드표 악기"><button type="button" data-i="guitar" aria-pressed="true">기타</button><button type="button" data-i="bass" aria-pressed="false">베이스</button><button type="button" data-i="uke" aria-pressed="false">우쿨렐레</button><button type="button" data-i="keys" aria-pressed="false">건반</button></div>
+      <label class="tgl" id="cdBarreL"><input type="checkbox" id="cdBarre"><span>하이코드</span></label></div>
+    <div class="cdlegend" id="cdLegend"><span><i class="cd-r"></i>근음</span><span><i class="cd-3"></i>3도</span><span><i class="cd-5"></i>5도</span><span><i class="cd-7"></i>7도</span><span><i class="cd-x"></i>그 밖</span></div>
+    <div class="cdgrid" id="cdGrid" role="list"></div>
+    <p class="note small" id="cdNote">운지는 코드 이름에서 규칙으로 계산한 자리입니다. 연주로 확인한 것이 아닙니다. 하이코드는 기타의 E형·A형 바레, 베이스는 한 손으로 닿는 4프렛 자리이며 이전 코드와 프렛 거리가 가까운 자리를 먼저 고릅니다.</p>
+  </section>
+  <dialog id="cdDlg" aria-labelledby="cdDlgT"><h2 id="cdDlgT">다른 자리</h2><div class="cdalts" id="cdAlts" role="listbox" aria-label="다른 자리"></div><form method="dialog"><button class="btn" value="close">닫기</button></form></dialog>
   <section aria-labelledby="hSec"><h3 class="sh" id="hSec">구간 <span class="muted small" style="font-weight:400">누르면 그 구간으로 이동해 반복합니다</span></h3><div class="secs" id="sections"></div><div class="progmore" id="secMore" hidden><button class="btn sm" type="button" id="secMoreBtn">나머지 구간 모두 보기</button><span class="muted small" id="secMoreInfo"></span></div></section>
   <section class="panel" id="arrPanel" aria-labelledby="hArr"><h3 class="sh" id="hArr">편곡 점검</h3>
     <div class="arrsum" id="arrSum" role="list" aria-label="점검 요약"></div><button type="button" class="btn sm" id="arrMore" aria-expanded="false" aria-controls="arrSum" hidden style="margin:.3rem 0">통과 보기</button>
@@ -1152,6 +1202,7 @@ details.rcp>summary{justify-content:space-between}
 <audio id="realVcr" preload="auto" hidden></audio>
 
 <script src="sing.js"></script>
+<script src="chordshape.js"></script>
 <script src="noteedit.js"></script>
 <script src="bands.js"></script>
 <script src="arrange.js"></script><script src="copy.js"></script>
@@ -1540,7 +1591,7 @@ function goalSync(){const g=el('goals');if(!g)return;const k=goalState();g.query
 function renderGoals(){const g=el('goals'),sig=song.id+'|'+goalParts().join();if(g.dataset.sig===sig){goalSync();return} /* 같은 목록이면 다시 그리지 않는다(스템을 다 받은 뒤 안내 문장이 지워지지 않게) */g.dataset.sig=sig;g.querySelectorAll('.goalb').forEach(b=>b.remove());const add=(k,t,ti)=>{const b=document.createElement('button');b.type='button';b.className='goalb';b.dataset.goal=k;b.textContent=t;b.title=ti;g.appendChild(b)};
  add('all','전체 듣기','모든 파트를 기본 상태로 켜고 솔로를 풉니다');for(const p of goalParts()){const n=pn(p,'short');add(p,n+' 빼고',pj(n,'을','를')+' 끄고 나머지와 함께 연습합니다')}el('goalMsg').textContent='';goalSync()}
 function applyGoal(k){const M_=msM(),S_=msS();for(const x of Object.keys(S_))delete S_[x];for(const p of PARTS)M_[p]=goalBase(p);if(k!=='all')M_[k]=true;syncMS();applyAllGains();draw();updExp();
- const n=k==='all'?'':pn(k,'short');el('goalMsg').textContent=k==='all'?'모든 파트를 켰어요. 먼저 전체를 들어 보세요.':`${pj(n,'을','를')} 껐어요. 나머지 소리에 맞춰 ${k==='score'||k==='vocal'?'불러':'연주해'} 보세요. 되돌리려면 「전체 듣기」.`}
+ const n=k==='all'?'':pn(k,'short');el('goalMsg').textContent=k==='all'?'모든 파트를 켰어요. 먼저 전체를 들어 보세요.':`${pj(n,'을','를')} 껐어요. 나머지 소리에 맞춰 ${k==='score'||k==='vocal'?'불러':'연주해'} 보세요. 되돌리려면 「전체 듣기」.`;if(window.cnGoal)cnGoal(k)}
 /* 이어서 하기: 곡마다 마지막 속도·구간 반복을 localStorage('pr-resume1')에 두고, 다시 열면 한 번에 되살리기를 권한다(자동 적용은 하지 않는다). 사용자 곡은 내용이 바뀌므로 제외 */
 const RS={k:'pr-resume1',last:''};
 function rsAll(){try{return JSON.parse(localStorage.getItem(RS.k)||'{}')||{}}catch(e){return {}}}
@@ -1601,7 +1652,7 @@ function draw(){const W=cv.width,H=cv.height,top=34,drumH=70,melH=H-top-drumH-8;
  if(S.loop){cx.fillStyle=css('--bg');cx.globalAlpha=.62;const l=Math.max(0,Math.min(W,x(S.a))),r=Math.max(0,Math.min(W,x(S.b)));cx.fillRect(0,0,l,H);cx.fillRect(r,0,W-r,H);cx.globalAlpha=1;cx.strokeStyle=css('--loop');cx.lineWidth=2;cx.beginPath();if(x(S.a)>=0&&x(S.a)<=W){cx.moveTo(x(S.a),0);cx.lineTo(x(S.a),H)}if(x(S.b)>=0&&x(S.b)<=W){cx.moveTo(x(S.b),0);cx.lineTo(x(S.b),H)}cx.stroke()}
  if(ne.on&&ne.layer){const cb=neCurBeat();if(cb>=v0&&cb<=v0+vb){cx.save();cx.strokeStyle=cE;cx.lineWidth=2;cx.setLineDash([5,4]);cx.beginPath();cx.moveTo(x(cb),top-4);cx.lineTo(x(cb),top+melH);cx.stroke();cx.restore()}}
  if(b>=v0&&b<=v0+vb){cx.strokeStyle=css('--accent');cx.lineWidth=2;cx.beginPath();cx.moveTo(x(b),0);cx.lineTo(x(b),H);cx.stroke()}
- const bar=Math.min(BARS-1,Math.floor(b/4)),beat=Math.floor(b%4);el('nowChord').textContent=chordAt(bar,b-bar*4);el('nowPos').textContent=`${bar+1}:${beat+1}`;el('nowPos').title=`마디 ${bar+1} · 박 ${beat+1}`;el('scrub').setAttribute('aria-valuetext',`마디 ${bar+1} 박 ${beat+1}, ${chordAt(bar,beat)}`);updScrub(b);updStrip(bar);if(window.lsHook)window.lsHook(bar,b-bar*4);document.querySelectorAll('.prog .cell').forEach((c,i)=>c.classList.toggle('cur',i===bar&&S.playing));
+ const bar=Math.min(BARS-1,Math.floor(b/4)),beat=Math.floor(b%4);el('nowChord').textContent=chordAt(bar,b-bar*4);el('nowPos').textContent=`${bar+1}:${beat+1}`;el('nowPos').title=`마디 ${bar+1} · 박 ${beat+1}`;el('scrub').setAttribute('aria-valuetext',`마디 ${bar+1} 박 ${beat+1}, ${chordAt(bar,beat)}`);updScrub(b);updStrip(bar);if(window.lsHook)window.lsHook(bar,b-bar*4);if(window.cnHook)cnHook(bar,b-bar*4);document.querySelectorAll('.prog .cell').forEach((c,i)=>c.classList.toggle('cur',i===bar&&S.playing));
  scStaffDraw();
  if(S.playing){if(S.stOn)stTick();if(mode==='real'&&!S.stOn&&S.loop&&real.currentTime>=sOf(S.b)-.02){real.currentTime=aT(S.a);stepUp()}realWatch();if(!rafId)rafId=requestAnimationFrame(()=>{rafId=0;draw()})}}
 const barAt=e=>{const r=cv.getBoundingClientRect();return Math.max(0,Math.min(BARS-1,view.start+Math.floor((e.clientX-r.left)/r.width*view.len)))};
@@ -1729,6 +1780,81 @@ function renderCed(){const w=el('ced');if(edBar<0||song.id!=='user'){w.hidden=tr
  w.innerHTML=`<b>마디 ${edBar+1} 코드 고치기</b><div class="row"><label class="chk">근음 <select id="cedRoot" aria-label="근음">${NAMES.map((_,pc)=>`<option value="${pc}"${pc===c.root?' selected':''}>${tn(pc,c.minor)}</option>`).join('')}</select></label><label class="chk">슬래시 베이스 <select id="cedBass" aria-label="슬래시 베이스(분수 코드의 아래 음)"><option value="-1"${c.bass==null?' selected':''}>없음</option>${NAMES.map((_,pc)=>pc===c.root?'':`<option value="${pc}"${pc===c.bass?' selected':''}>/${SingLab.bassName(tn(c.root,c.minor),pc+transpose,KEY+transpose)}</option>`).join('')}</select></label></div><div class="seg" id="cedQ" role="group" aria-label="코드 종류" style="flex-wrap:wrap">${Object.keys(QT).map(q=>`<button aria-pressed="${q===c.q}" data-q="${q}">${QLAB[q]}</button>`).join('')}</div><div class="row"><button class="btn sm" id="cedReset">원래대로</button><button class="btn sm" id="cedClose">닫기</button></div><span class="muted small">${sp?`이 마디는 반마디 둘(${chordFull(edBar)})로 추정됐습니다. 고치면 마디 전체가 코드 하나로 바뀝니다. `:''}고치면 이 마디의 베이스·건반만 다시 만듭니다. 채보 음은 그대로입니다.</span>`}
 function setChord(b,name){song.chords[b]=name;if(name===song.auto[b]){delete song.edits[b];song.conf[b]=song.autoConf[b];song.silent[b]=song.autoSilent[b];if(song.split)song.split[b]=song.autoSplit[b]}else{song.edits[b]=name;song.conf[b]=1;song.silent[b]=false;if(song.split)song.split[b]=null}regenBars(song,[b],song.style);afterSongEdit();persist()}
 const cedName=(root,q,bass)=>NAMES[root]+q+(bass!=null&&bass>=0&&bass!==root?'/'+NAMES[bass]:'');
+/* ---------- 코드표(가이드 탭)·지금/다음 코드 카드(연습 탭)·따라 부르기 구성음 색: 운지는 chordshape.js 가 코드 이름에서 규칙으로 계산한다(연주로 확인한 것이 아님) ---------- */
+const CDI='pr-chordinst',CDP='pr-chordpick1',CDN='pr-cnon',CDT='pr-futone',CDM=['guitar','bass','uke','keys'];
+const cd={st:{inst:'guitar',barre:false,pinned:false},eff:null,stale:true,ver:0,list:[],by:{},ptr:-1};
+try{const o=JSON.parse(localStorage.getItem(CDI)||'null');if(o&&typeof o==='object'){if(CDM.includes(o.inst))cd.st.inst=o.inst;cd.st.barre=!!o.barre;cd.st.pinned=!!o.pinned}}catch(_){}
+const cn={key:'',on:true};try{cn.on=localStorage.getItem(CDN)!=='0'}catch(_){}
+const cdInst=()=>cd.eff||cd.st.inst,cdBarre=()=>cdInst()==='guitar'&&cd.st.barre;
+const cdSave=()=>{try{localStorage.setItem(CDI,JSON.stringify(cd.st))}catch(_){}};
+const cdPicksAll=()=>{try{const o=JSON.parse(localStorage.getItem(CDP)||'{}');return o&&typeof o==='object'?o:{}}catch(_){return {}}};
+const cdPickKey=name=>name+'|'+cdInst()+'|'+(cdBarre()?1:0);
+const cdMod=n=>((n%12)+12)%12;
+/* 곡에 나온 코드를 처음 나온 순서로 한 번씩(반마디 코드 포함). ch 는 키 변경(transpose)을 반영한 코드 */
+function cdEntries(){const seen=new Set(),out=[];
+ const add=raw=>{if(!raw||seen.has(raw))return;seen.add(raw);try{const p=parseChord(raw);out.push({raw,name:fmtChord(p),ch:{root:cdMod(p.root+transpose),q:p.q,bass:p.bass==null?null:cdMod(p.bass+transpose)}})}catch(_){}};
+ for(let i=0;i<BARS;i++){const sp=song.split&&song.split[i];if(sp){add(sp.a);add(sp.b)}else add(song.chords[i])}return out}
+function cdBuild(){if(!cd.stale||!song||!window.ChordShape)return;cd.stale=false;cd.ver++;
+ const ents=cdEntries(),inst=cdInst(),barre=cdBarre(),mine=cdPicksAll()[song.id]||{},picks={};
+ ents.forEach((e,i)=>{const k=mine[cdPickKey(e.name)];if(k!=null)picks[i]=k});
+ let sh;try{const ch=ents.map(e=>e.ch);sh=inst==='keys'?ChordShape.keysPath(ch,{picks}):ChordShape.pickPath(ch,inst,{barre,picks})}catch(_){sh=ents.map(()=>null)}
+ cd.list=ents.map((e,i)=>Object.assign({},e,{shape:sh[i]||null}));cd.by={};cd.list.forEach(e=>{cd.by[e.raw]=e})}
+function cdSvg(e,o){const s=e.shape;if(!s)return '<span class="muted small">자리 없음</span>';
+ return cdInst()==='keys'?ChordShape.svgKeys(s,e.ch.root,Object.assign({name:e.name},o)):ChordShape.svg(s,Object.assign({name:e.name},o))}
+const cdNoteName=m=>['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'][cdMod(m)];
+function cdCap(s){if(!s)return '';if(s.inst==='bass')return `${s.base===0?'개방':s.base}~${s.base+3}프렛`;if(s.right)return s.right.map(cdNoteName).join(' ')+(s.left!=null?' · 왼손 '+cdNoteName(s.left):'');
+ return (s.barre&&s.barre.fret>0&&s.kind&&s.kind.startsWith('barre')?`${s.barre.fret}프렛 바레`:s.base>1?`${s.base}프렛~`:'')+(s.note?' '+s.note:'')}
+function cdRender(){const g=el('cdGrid');if(!g||!song||!window.ChordShape)return;cdBuild();const inst=cdInst();
+ for(const id of ['cdInst','cnInst'])el(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i===inst));
+ el('cdBarreL').hidden=inst!=='guitar';el('cdBarre').checked=cd.st.barre;el('cnFollow').checked=!cd.st.pinned;el('cnOn').checked=cn.on;el('cnCards').hidden=!cn.on;
+ g.innerHTML=cd.list.length?cd.list.map((e,i)=>`<div role="listitem"><button type="button" class="cdc" data-i="${i}" title="다른 자리 고르기"><b>${e.name}</b>${cdSvg(e)}<span class="cdcap">${cdCap(e.shape)}</span></button></div>`).join(''):'<p class="muted small">코드가 없습니다.</p>';
+ cn.key=''}
+function cdSetInst(i){if(!CDM.includes(i))return;cd.st.inst=i;cd.st.pinned=true;cd.eff=null;cdSave();cd.stale=true;cdRender();if(!S.playing)try{draw()}catch(_){}}
+/* 다른 자리 고르기: 현재 자리를 맨 앞에, 나머지는 점수 순으로 최대 6개 */
+function cdAlts(i){const e=cd.list[i],inst=cdInst();if(!e)return [];let l;
+ if(inst==='keys'){const pe=cd.list[i-1],pv=pe&&pe.shape?pe.shape.right:null;l=ChordShape.keysOptions(e.ch,pv).slice(0,8)}
+ else{l=ChordShape.candidates(e.ch,inst,{barre:cdBarre()});l=l.slice().sort((a,b)=>(a.score||0)-(b.score||0)||(a.key<b.key?-1:1))}
+ const cur=e.shape&&e.shape.key!=null?e.shape.key:e.shape&&e.shape.right?e.shape.right.join('-')+'/'+e.shape.left:null;
+ const k=s=>s.key;const c=l.find(s=>k(s)===cur);return (c?[c]:[]).concat(l.filter(s=>k(s)!==cur)).slice(0,6)}
+function cdOpen(i){const e=cd.list[i];if(!e)return;cd.ptr=i;const alts=cdAlts(i),cur=alts[0]&&alts[0].key;
+ el('cdDlgT').textContent=`${e.name} · ${INST_KO0[cdInst()]} 자리 고르기`;
+ el('cdAlts').innerHTML=alts.map((s,j)=>`<button type="button" role="option" class="cdalt" data-k="${s.key}" aria-selected="${j===0}">${cdInst()==='keys'?ChordShape.svgKeys(s,e.ch.root,{name:e.name}):ChordShape.svg(s,{name:e.name})}<span class="cdcap">${cdCap(s)}</span></button>`).join('');
+ const d=el('cdDlg');if(!d.open)d.showModal();const f=el('cdAlts').querySelector('button');if(f)f.focus()}
+const INST_KO0={guitar:'기타',bass:'베이스',uke:'우쿨렐레',keys:'건반'};
+function cdPick(key){const e=cd.list[cd.ptr];if(!e)return;const all=cdPicksAll(),id=song.id,m=all[id]||{};delete all[id];m[cdPickKey(e.name)]=key;all[id]=m;
+ const ids=Object.keys(all);while(ids.length>50)delete all[ids.shift()];try{localStorage.setItem(CDP,JSON.stringify(all))}catch(_){}
+ cd.stale=true;cdRender();if(!S.playing)try{draw()}catch(_){}}
+el('cdInst').addEventListener('click',e=>{const b=e.target.closest('button');if(b)cdSetInst(b.dataset.i)});
+el('cnInst').addEventListener('click',e=>{const b=e.target.closest('button');if(b)cdSetInst(b.dataset.i)});
+el('cdBarre').onchange=()=>{cd.st.barre=el('cdBarre').checked;cdSave();cd.stale=true;cdRender();if(!S.playing)try{draw()}catch(_){}};
+el('cdGrid').addEventListener('click',e=>{const b=e.target.closest('.cdc');if(b)cdOpen(+b.dataset.i)});
+el('cdAlts').addEventListener('click',e=>{const b=e.target.closest('.cdalt');if(!b)return;cdPick(b.dataset.k);el('cdDlg').close()});
+el('cnOn').onchange=()=>{cn.on=el('cnOn').checked;try{localStorage.setItem(CDN,cn.on?'1':'0')}catch(_){}el('cnCards').hidden=!cn.on;cn.key='';if(!S.playing)try{draw()}catch(_){}};
+el('cnFollow').onchange=()=>{cd.st.pinned=!el('cnFollow').checked;if(!cd.st.pinned)cd.eff=null;cdSave();cd.stale=true;cdRender();if(!S.playing)try{draw()}catch(_){}};
+/* 파트 빼기에 맞추기: 「베이스 빼고」→ 베이스, 「기타 빼고」→ 기타, 「건반 빼고」→ 건반(저장값은 그대로, 사용자가 악기를 직접 고른 뒤에는 바꾸지 않음) */
+function cnGoal(k){const m={bass:'bass',guitar:'guitar',keys:'keys'};if(cd.st.pinned||!m[k]||cd.eff===m[k])return;cd.eff=m[k];cd.stale=true;cdRender();if(!S.playing)try{draw()}catch(_){}}
+/* 마디 안 위치(0..3 박)로 지금·다음 코드 이름(원래 키, song.chords 철자)을 찾는다. 다음 = 이 반마디 뒤 처음 바뀌는 코드 */
+const cnHalf=h=>{const b=h>>1,sp=song.split&&song.split[b];return sp?(h&1?sp.b:sp.a):song.chords[b]};
+function cnNextRaw(bar,bp){const h0=bar*2+(bp>=2?1:0),cur=cnHalf(h0);for(let h=h0+1;h<BARS*2;h++){const r=cnHalf(h);if(r!==cur)return r}return null}
+function cnCard(lab,raw){const e=raw==null?null:cd.by[raw];if(!e)return `<span class="cnl">${lab}</span><b>–</b><span class="cdcap">${raw==null?'끝':''}</span>`;
+ return `<span class="cnl">${lab}</span><b>${e.name}</b>${cdSvg(e)}<span class="cdcap">${cdCap(e.shape)}</span>`}
+function cnHook(bar,bp){if(!cn.on||!song||!window.ChordShape)return;if(cd.stale)cdRender();const h=bar*2+(bp>=2?1:0),k=song.id+'|'+h+'|'+cd.ver;if(k===cn.key)return;cn.key=k;
+ el('cnNow').innerHTML=cnCard('지금',cnHalf(h));el('cnNext').innerHTML=cnCard('다음',cnNextRaw(bar,bp))}
+window.cnHook=cnHook;window.cnGoal=cnGoal;window.cdRender=cdRender;
+/* 따라 부르기: 지금 박의 코드 구성음에 ±50 cent 안이면 맞은 음(옥타브 무시). 결과표 범위(멜로디 목표가 있는 마디)만 센다 */
+const cdToneOn=()=>{const t=el('fuTone');return !!(t&&t.checked&&window.ChordShape&&song)};
+function cdChordAt(b){const bar=Math.max(0,Math.min(BARS-1,Math.floor(b/4))),sp=song.split&&song.split[bar];return parseChord(sp?(b-bar*4>=2?sp.b:sp.a):song.chords[bar])}
+function cdToneClass(f){const bar=Math.max(0,Math.min(BARS-1,Math.floor(f[0]/4)));if(song.silent&&song.silent[bar])return 'out';return ChordShape.toneOf(f[1],cdChordAt(f[0])).inChord?'in':'out'}
+function cdTone(o,m,b){if(!cdToneOn())return;if(cdTone.ref!==fu.tot){cdTone.ref=fu.tot;window.fuToneStat={in:0,out:0}}const bar=Math.max(0,Math.min(BARS-1,Math.floor(b/4)));if(song.silent&&song.silent[bar])return;
+ const t=ChordShape.toneOf(m,cdChordAt(b));o.cn=(o.cn||0)+1;if(t.inChord){o.ck=(o.ck||0)+1;window.fuToneStat.in++}else window.fuToneStat.out++}
+function cdToneTxt(m){if(!cdToneOn()||fu.last<0)return '';const b=fu.last-(sing.lat||0)/S.spb;if(b<0||b>=TOTAL)return '';const bar=Math.floor(b/4);if(song.silent&&song.silent[bar])return '';
+ const t=ChordShape.toneOf(m-transpose,cdChordAt(b));return t.inChord?` · ${ChordShape.degKo(t.deg)}(구성음)`:' · 구성음 아님'}
+window.cdTone=cdTone;window.cdToneTxt=cdToneTxt;window.cdToneOn=cdToneOn;window.cdToneClass=cdToneClass;
+try{el('fuTone').checked=localStorage.getItem(CDT)==='1'}catch(_){}
+el('fuToneLg').hidden=!el('fuTone').checked;
+el('fuTone').onchange=()=>{try{localStorage.setItem(CDT,el('fuTone').checked?'1':'0')}catch(_){}el('fuToneLg').hidden=!el('fuTone').checked;window.fuToneStat={in:0,out:0};cdTone.ref=fu.tot;if(!S.playing)draw()};
+/* 곡·키·코드가 바뀌는 곳은 모두 renderProg 를 부른다: 그 뒤에 코드표를 다시 그린다(renderProg 줄은 고치지 않고 감싼다) */
+renderProg=(f=>function(){const r=f.apply(this,arguments);cd.stale=true;try{cdRender()}catch(_){}return r})(renderProg);
 function afterSongEdit(){prep();if(song.id==='user'){song.inventory=userInv(song);el('inventory').textContent=song.inventory}if(S.playing&&mode==='synth')seekIdx(nowBeat());el('transVal').textContent=tvLabel();renderProg();renderCed();renderRoles();renderTips();renderArr();renderBar();updExp();draw()}
 el('progMoreBtn').onclick=()=>{progLim=Math.min(BARS,progLim+PROG_STEP);renderProg()};el('progAllBtn').onclick=()=>{progLim=BARS;renderProg()};
 el('prog').addEventListener('click',e=>{const c=e.target.closest('.cell');if(!c)return;if(song.id!=='user'){el('cedNote').textContent='코드 고치기는 내 곡을 올린 뒤에 쓸 수 있습니다. 데모와 연습곡은 코드가 고정돼 있습니다.';return}openCed(+c.dataset.i)});
@@ -2422,17 +2548,19 @@ function fuFrame(f){if(!fu.on)return;const m=f[1],vo=m!=null&&f[2]>=.5;let b=nul
  if(S.playing&&(mode==='synth'?ctx.currentTime>=S.anchorT:(S.stOn||!real.paused))){const nb=nowBeat();if(fu.last<0)fu.ps=nb;else if(nb<fu.last-.5){fu.fr=[];fu.ps=nb}fu.last=nb;b=nb-(sing.lat||0)/S.spb;if(b<fu.ps||b>TOTAL)b=null;else tn=fuTarget(b)}
  let c=null,tp=null;if(vo){if(tn){tp=tn[2]+transpose;c=m-tp;if(el('fuFold').checked)c-=12*Math.round(c/12)}else c=m-Math.round(m);c*=100;
   if(b!=null){const nr=tn||fuNear(b);fu.fr.push([b,m-transpose,nr?nr[2]:null]);if(fu.fr.length>8000)fu.fr.shift();
-   if(tn&&b>=tn[0]+tn[1]*.15&&b<=tn[0]+tn[1]*.9){const bar=Math.min(BARS-1,Math.floor(b/4)),o=fu.st[bar]||(fu.st[bar]={n:0,k:0,sum:0});o.n++;o.sum+=c;fu.tot.n++;if(Math.abs(c)<=50){o.k++;fu.tot.k++}}}}
+   if(tn&&b>=tn[0]+tn[1]*.15&&b<=tn[0]+tn[1]*.9){const bar=Math.min(BARS-1,Math.floor(b/4)),o=fu.st[bar]||(fu.st[bar]={n:0,k:0,sum:0});o.n++;o.sum+=c;fu.tot.n++;if(Math.abs(c)<=50){o.k++;fu.tot.k++}if(window.cdTone)cdTone(o,m-transpose,b)}}}
  else if(b!=null)fu.fr.push(null);
  const t=performance.now();if(t-fu.ui<60)return;fu.ui=t;fuUi(vo?m:null,c,tp)}
 function fuUi(m,c,tp){const nt=el('tuNote'),nd=el('tuNeedle'),tx=el('tuTxt'),pc=fu.tot.n?` · 맞은 비율 ${Math.round(100*fu.tot.k/fu.tot.n)}% (${fu.tot.n}프레임)`:'';
  if(m==null){nt.textContent='–';nd.style.left='50%';nd.className='';tx.textContent='소리가 없거나 음높이를 잡지 못했습니다'+pc;return}
  nt.textContent=fuNm(m);nd.style.left=(50+Math.max(-100,Math.min(100,c))/2)+'%';nd.className=Math.abs(c)<=50?'ok':'bad';
- tx.textContent=`${tp!=null?'목표 '+fuNm(tp)+' 기준 ':'가장 가까운 반음 기준 '}${c>0?'+':''}${Math.round(c)} cent${pc}`}
-function fuLine(x,y,rh){const g=cx,fold=el('fuFold').checked,c0=(lo+hi)/2;let seg=[],prev=null;const flush=()=>{if(seg.length>1){for(const [w,col] of [[5,css('--bg')],[3,css('--loop')]]){g.strokeStyle=col;g.lineWidth=w;g.lineJoin='round';g.lineCap='round';g.beginPath();seg.forEach(([px,py],i)=>i?g.lineTo(px,py):g.moveTo(px,py));g.stroke()}}else if(seg.length){g.fillStyle=css('--loop');g.beginPath();g.arc(seg[0][0],seg[0][1],2,0,7);g.fill()}seg=[]};
- for(const f of fu.fr){if(!f||(prev&&f[0]-prev[0]>.5)){flush();prev=null;if(!f)continue}let p=f[1];if(fold)p-=12*Math.round((p-(f[2]!=null?f[2]:c0))/12);seg.push([x(f[0]),y(p)]);prev=f}flush()}
-function fuSumm(){const bs=Object.keys(fu.st).map(Number).sort((a,b)=>a-b),T=fu.tot;
- el('fuSumm').innerHTML=bs.length?`<table class="stt"><caption class="note" style="text-align:left;caption-side:top;margin:0">마디별 결과 (±50 cent 안 비율${el('fuFold').checked?', 옥타브 무시':''}) · 전체 <b>${Math.round(100*T.k/T.n)}%</b></caption><tr><th scope="col">마디</th><th scope="col">맞은 비율</th><th scope="col">평균 편차(cent)</th><th scope="col">프레임</th></tr>${bs.map(b=>{const o=fu.st[b];return `<tr><td class="n">${b+1}</td><td class="n">${Math.round(100*o.k/o.n)}%</td><td class="n">${o.sum/o.n>0?'+':''}${Math.round(o.sum/o.n)}</td><td class="n">${o.n}</td></tr>`}).join('')}</table>`:''}
+ tx.textContent=`${tp!=null?'목표 '+fuNm(tp)+' 기준 ':'가장 가까운 반음 기준 '}${c>0?'+':''}${Math.round(c)} cent${pc}${window.cdToneTxt?cdToneTxt(m):''}`}
+function fuLine(x,y,rh){const g=cx,fold=el('fuFold').checked,c0=(lo+hi)/2,tone=!!(window.cdToneOn&&cdToneOn());let seg=[],prev=null,cl=null;const flush=()=>{const col=cl==='in'?css('--ok'):cl==='out'?css('--text-muted'):css('--loop'),lw=cl==='out'?2:3;if(seg.length>1){for(const [w,c] of [[lw+2,css('--bg')],[lw,col]]){g.strokeStyle=c;g.lineWidth=w;g.lineJoin='round';g.lineCap='round';g.beginPath();seg.forEach(([px,py],i)=>i?g.lineTo(px,py):g.moveTo(px,py));g.stroke()}}else if(seg.length){g.fillStyle=col;g.beginPath();g.arc(seg[0][0],seg[0][1],2,0,7);g.fill()}seg=[]};
+ for(const f of fu.fr){if(!f||(prev&&f[0]-prev[0]>.5)){flush();prev=null;if(!f)continue}let p=f[1];if(fold)p-=12*Math.round((p-(f[2]!=null?f[2]:c0))/12);
+  if(tone){const k=cdToneClass(f);if(k!==cl){const last=seg.length?seg[seg.length-1]:null;flush();cl=k;if(last)seg.push(last)}}
+  seg.push([x(f[0]),y(p)]);prev=f}flush()}
+function fuSumm(){const bs=Object.keys(fu.st).map(Number).sort((a,b)=>a-b),T=fu.tot,tc=!!(window.cdToneOn&&cdToneOn()&&bs.some(b=>fu.st[b].cn));
+ el('fuSumm').innerHTML=bs.length?`<table class="stt"><caption class="note" style="text-align:left;caption-side:top;margin:0">마디별 결과 (±50 cent 안 비율${el('fuFold').checked?', 옥타브 무시':''}) · 전체 <b>${Math.round(100*T.k/T.n)}%</b></caption><tr><th scope="col">마디</th><th scope="col">맞은 비율</th><th scope="col">평균 편차(cent)</th><th scope="col">프레임</th>${tc?'<th scope="col">코드 구성음 비율</th>':''}</tr>${bs.map(b=>{const o=fu.st[b];return `<tr><td class="n">${b+1}</td><td class="n">${Math.round(100*o.k/o.n)}%</td><td class="n">${o.sum/o.n>0?'+':''}${Math.round(o.sum/o.n)}</td><td class="n">${o.n}</td>${tc?`<td class="n">${o.cn?Math.round(100*o.ck/o.cn)+'%':'–'}</td>`:''}</tr>`}).join('')}</table>`:''}
 async function fuStart(){if(fu.on||fu.busy)return;const msg=el('fuMsg');if(!window.SingLab){el('fuOn').checked=false;msg.textContent='시창 모듈(sing.js)을 불러오지 못했습니다.';return}
  fu.busy=true;ensureCtx();let tr;
  try{if(ctx.state==='suspended')await ctx.resume();tr=await micTracker('follow',fuFrame,()=>{fuStop();el('fuMsg').textContent='마이크가 꺼졌습니다.'})}catch(e){fu.busy=false;el('fuOn').checked=false;const n=e&&e.name;
