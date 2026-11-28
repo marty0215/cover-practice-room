@@ -470,6 +470,9 @@ footer{padding-block:1.6rem;color:var(--text-muted);font-size:.85rem;border-top:
 .fu{margin-top:.8rem;display:grid;gap:.6rem}
 .tuner{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.2rem 1rem;align-items:center}
 .tuner .tn{font:500 2rem var(--mono);min-width:3.6ch;line-height:1.1}
+.pubox .pupad{min-width:7rem;min-height:56px;font-weight:700;touch-action:manipulation}
+.pubox .pupad.hit{background:var(--accent-soft);border-color:var(--accent)}
+.pubox #puPos{color:var(--text-muted)}
 .tuner .tc{font-variant-numeric:tabular-nums;font-size:.9rem;color:var(--text-muted);grid-column:1/-1}
 .tbar{position:relative;height:14px;border-radius:7px;border:1px solid var(--control-border);background:linear-gradient(to right,transparent 25%,var(--accent-soft) 25% 75%,transparent 75%)}
 .tbar::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:var(--text-muted)}
@@ -868,6 +871,15 @@ details.rcp>summary{justify-content:space-between}
     <p class="empty" id="takesEmpty">아직 녹음이 없습니다. 「녹음 켜기」를 누르고 재생하면 카운트인 뒤부터 내 노래가 여기에 쌓입니다.</p>
     <p class="note" id="recMsg" role="status">녹음은 이 브라우저의 메모리에만 두고 어디로도 보내지 않습니다(최대 5개).</p>
     <details class="help"><summary>도움말</summary><p>켜 두고 재생하면 카운트인 뒤부터 마이크로 내 노래를 녹음하고, 정지하면 끝납니다. 페이지를 닫거나 새로 고치면 사라지니 남기려면 「받기」를 누르세요. 이어폰을 쓰면 반주가 같이 녹음되지 않습니다.</p></details></section>
+  <section class="sec wide pubox" id="puBox" aria-labelledby="hPu"><h3 class="sh" id="hPu">박 지키기</h3>
+    <div class="row"><label class="small">클릭 <select id="puGap" aria-label="클릭이 들리는 마디"><option value="0">매 마디</option><option value="2-2">2마디 듣고 2마디 쉼</option><option value="1-1">1마디 듣고 1마디 쉼</option><option value="4-4">4마디 듣고 4마디 쉼</option></select></label>
+     <label class="chk"><input type="checkbox" id="puFade"><span>반복마다 반주 줄이기</span></label>
+     <select id="puStep" aria-label="한 바퀴마다 끄는 파트 수"><option value="1">1파트씩</option><option value="2">2파트씩</option></select></div>
+    <p class="note" id="puWhy" role="status" hidden></p>
+    <div class="row"><label class="chk"><input type="checkbox" id="puTap"><span>탭 채점</span></label><button class="btn pupad" type="button" id="puPad" disabled>탭 (J)</button><span class="mono small" id="puPos"></span></div>
+    <p class="note" id="puMsg" role="status"></p><div id="puRes" style="overflow-x:auto"></div>
+    <details class="help"><summary>도움말</summary><p>메트로놈(클릭)은 파트별 소리를 속도 100%로 재생할 때 원곡의 박(박 지도 추정)을 따라 소리와 같은 시계로 울립니다. 한 파일로 재생할 때(속도를 바꿨거나 올린 곡)는 소리와 박을 정확히 맞출 수 없어 켜지 않습니다. 「반복마다 반주 줄이기」는 구간 반복이 한 바퀴 돌 때마다 파트를 하나씩 더 꺼서(건반·기타·멜로디·베이스·드럼 순) 클릭만 남기고, 정지하면 원래대로 켭니다. 「탭 채점」은 소리가 나온 시각과 탭 시각을 비교한 신호 기반 추정이며, 블루투스 등 기기 지연은 따로 재지 않았습니다. 청취 평가는 아닙니다.</p></details>
+  </section>
   <section class="sec wide" id="styleRow" hidden aria-labelledby="hStyle"><h3 class="sh" id="hStyle">반주 스타일 (내 곡)</h3><div class="seg" id="styleSel" role="group" aria-label="반주 스타일"><button aria-pressed="true" data-st="auto">자동</button><button aria-pressed="false" data-st="copy">원곡 카피</button><button aria-pressed="false" data-st="ballad">발라드</button><button aria-pressed="false" data-st="pop">팝</button><button aria-pressed="false" data-st="rock">록</button><button aria-pressed="false" data-st="acoustic">어쿠스틱</button></div><p class="muted small" id="arrWhy"></p><div id="judge" hidden aria-labelledby="hJudge" style="border:1px solid var(--control-border);border-radius:8px;padding:.6rem .8rem;margin:.4rem 0"><h4 id="hJudge" style="margin:0 0 .3rem">이 곡 판단 (추정)</h4><ul id="jList" class="small" style="margin:.2rem 0 .5rem;padding-left:1.1rem"></ul><div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center"><span class="small">화음 악기 소리</span><div class="seg" id="instSel" role="group" aria-label="화음 악기 소리"><button type="button" aria-pressed="false" data-in="guitar">기타</button><button type="button" aria-pressed="false" data-in="keys">건반</button></div><button type="button" class="btn sm" id="keyRec" hidden></button></div></div><p class="muted small">「자동」은 원곡 대역 신호로 마디마다 드럼·베이스·화음 악기가 있는지 보고 「원곡 카피」로 만듭니다(추정). 「원곡 카피」는 원곡에서 채보한 음과 치는 자리를 그대로 씁니다. 다른 스타일은 코드로 만든 정해진 반주 패턴입니다. 어쿠스틱은 통기타 스트럼, 록은 파워 코드 기타를 넣고, 발라드·팝은 기타 없이 만듭니다. 보컬이 부르는 동안은 건반·기타를 보컬 아래 음역으로 비우고, 원곡이 작아지는 마디는 반주도 성기게 만듭니다.</p></section>
   <details class="panel bandpanel mtpanel wide" id="mtPanel"><summary class="sh" id="hMt">메트로놈 · 구간마다 빠르기가 바뀌는 곡</summary>
    <div class="mtbody">
@@ -1210,6 +1222,7 @@ details.rcp>summary{justify-content:space-between}
     <tr><td><kbd>[</kbd> <kbd>]</kbd></td><td>속도 −5% / +5%</td></tr>
     <tr><td><kbd>L</kbd></td><td>구간 반복 켜기/끄기</td></tr>
     <tr><td><kbd>M</kbd></td><td>메트로놈 켜기/끄기</td></tr>
+    <tr><td><kbd>J</kbd></td><td>(연습 탭 「박 지키기」에서 탭 채점을 켰을 때) 박 탭</td></tr>
     <tr><td><kbd>1</kbd>–<kbd>4</kbd></td><td id="kbParts">베이스·건반·드럼·기타 끄기/켜기</td></tr>
     <tr><td><kbd>Shift</kbd>+<kbd>1</kbd>–<kbd>4</kbd></td><td>그 파트만 듣기(솔로)</td></tr>
     <tr><td><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> <kbd>Delete</kbd></td><td>(채보 탭 「음 고치기」를 켜고 롤에 초점이 있을 때, 음을 고른 뒤) 반음·16분 이동, 지우기. <kbd>Ctrl</kbd>+<kbd>Z</kbd> 되돌리기</td></tr>
@@ -1229,6 +1242,7 @@ details.rcp>summary{justify-content:space-between}
 <script src="noteedit.js"></script>
 <script src="bands.js"></script>
 <script src="arrange.js"></script><script src="copy.js"></script>
+<script src="pulse.js"></script>
 <script src="sections.js"></script>
 <script src="tempomap.js"></script>
 <script>
@@ -1462,7 +1476,9 @@ function drum(t,pitch,vel){if(!drumOn[pitch])return;if(SAMP.on&&sampDrum(t,pitch
  if(pitch===36){const o=ctx.createOscillator();o.frequency.setValueAtTime(160,t);o.frequency.exponentialRampToValueAtTime(42,t+.11);const g=ctx.createGain();g.gain.setValueAtTime(.9*v,t);g.gain.exponentialRampToValueAtTime(.001,t+.32);o.connect(g).connect(out);o.start(t);o.stop(t+.35)}
  else if(pitch===38){const n=ctx.createBufferSource();n.buffer=noise;const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1900;bp.Q.value=.7;const g=ctx.createGain();g.gain.setValueAtTime(.5*v,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);n.connect(bp).connect(g).connect(out);n.start(t);n.stop(t+.2);const o=ctx.createOscillator();o.type='triangle';o.frequency.setValueAtTime(230,t);o.frequency.exponentialRampToValueAtTime(150,t+.08);const g2=ctx.createGain();g2.gain.setValueAtTime(.35*v,t);g2.gain.exponentialRampToValueAtTime(.001,t+.1);o.connect(g2).connect(out);o.start(t);o.stop(t+.12)}
  else{const n=ctx.createBufferSource();n.buffer=noise;const hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=7500;const g=ctx.createGain();g.gain.setValueAtTime(.22*v,t);g.gain.exponentialRampToValueAtTime(.001,t+.06);n.connect(hp).connect(g).connect(out);n.start(t);n.stop(t+.07)}}
-function clickAt(t,accent){const o=ctx.createOscillator();S.cl.push(o);if(S.cl.length>64)S.cl.shift();o.frequency.value=accent?1600:1100;const g=ctx.createGain();g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.04);o.connect(g).connect(master);o.start(t);o.stop(t+.05)}
+/* 클릭은 합성 반주 압축기(master)를 거치지 않고 자기 버스로: 반주를 줄이거나 파트를 꺼도 클릭 세기는 그대로 */
+let clickBus=null;
+function clickAt(t,accent){if(!clickBus||clickBus.context!==ctx){clickBus=ctx.createGain();clickBus.gain.value=.8;clickBus.connect(ctx.destination)}const o=ctx.createOscillator();S.cl.push(o);if(S.cl.length>64)S.cl.shift();o.frequency.value=accent?1600:1100;const g=ctx.createGain();g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.04);o.connect(g).connect(clickBus);o._t=t;o.start(t);o.stop(t+.05);return o}
 
 /* ---------- transport ---------- */
 const S={playing:false,anchorT:0,anchorB:0,spb:.5,idx:{},click:0,timer:null,loop:false,a:0,b:16,pending:null,cl:[]};
@@ -1488,7 +1504,7 @@ function stNote(){const nm=audioName('src');
  if(ST.fail&&ST.song===song.id)return `파트별 소리를 불러오지 못해 ${nm}을 한 파일로 재생합니다. 파트 끄기는 합성 반주에서 됩니다. 템포는 음정을 유지한 채 바뀝니다.`;
  if(!(ST.ready&&ST.song===song.id))return ST.loading&&ST.song===song.id?`파트별 소리를 불러오는 중입니다. 그동안은 ${nm}을 한 파일로 재생합니다.`:`파트별 소리는 재생을 누르면 불러옵니다(데이터 절약 모드이거나 첫 화면을 먼저 띄우는 중입니다). 그동안은 ${nm}을 한 파일로 재생합니다.`;
  if(rate()!==1)return `속도가 100%가 아니라서 ${nm}을 한 파일로 재생합니다(음정 유지). 파트 끄기·솔로·볼륨은 속도 100%에서만 됩니다.`;
- return `${nm}을 파트별로 나눈 소리를 같이 재생합니다(같은 렌더를 나눈 것이라 모두 켜면 한 파일과 같습니다). 파트 끄기·솔로·볼륨은 이 소리에 적용되고, 속도를 100%에서 바꾸면 한 파일 재생으로 바뀌어 파트 끄기가 잠깁니다. 키 변경·메트로놈은 합성 반주에서만 됩니다.`}
+ return `${nm}을 파트별로 나눈 소리를 같이 재생합니다(같은 렌더를 나눈 것이라 모두 켜면 한 파일과 같습니다). 파트 끄기·솔로·볼륨은 이 소리에 적용되고, 속도를 100%에서 바꾸면 한 파일 재생으로 바뀌어 파트 끄기가 잠깁니다. 키 변경은 합성 반주에서만 됩니다. 메트로놈은 이 파트별 소리(속도 100%)에서 원곡 박(추정)을 따라갑니다.`}
 /* 파트 줄이 잠긴 상태(.off): 마우스뿐 아니라 키보드 초점·스크린리더에서도 빠지게 inert */const stOff=o=>{const w=el('stems');w.classList.toggle('off',o);w.inert=!!o};
 /* 파트 줄이 잠겼을 때 줄 바로 위에 이유와 풀 방법을 보여 준다(이유는 아래 「소리와 음색」 안내에만 있어 안 보였다) */
 function stLockUi(){const b=el('stLock');let t='',btn=false;if(mode==='real'&&song.stems){if(ST.song===song.id&&ST.fail)t='파트별 소리를 불러오지 못해 지금은 한 파일로 재생합니다. 파트 끄기는 쓸 수 없어요.';else if(!(ST.ready&&ST.song===song.id))t='파트별 소리를 불러오는 중이에요. 끝나면 파트 끄기·솔로를 쓸 수 있어요.';else if(rate()!==1){const any=Object.values(ST.m).some(Boolean)||Object.values(ST.s).some(Boolean);t=`속도가 ${el('tempo').value}%라서 파트 끄기·솔로·볼륨이 잠겼어요(지금은 전체 소리 한 파일).`+(any?' 눌러 둔 끄기·솔로는 그대로 두었다가 100%로 돌아가면 다시 적용돼요.':'');btn=true}}b.hidden=!t;el('stLockTx').textContent=t;el('stLockBtn').hidden=!btn}
@@ -1508,7 +1524,7 @@ async function stLoad(force,sg0){if(!sg0&&!stWant()&&!(force==='dict'&&song.stem
  catch(e){if(tk===ST.tok)ST.fail=true}
  finally{if(tk===ST.tok){ST.loading=false;const fg=ST.fg;ST.fg=false;stUi();if(ST.ready&&S.playing)stEngine();if(window.lsRender)lsRender();if(fg&&ST.song!==song.id&&document.body.dataset.tab==='practice'&&stWant())stLater()}}}
 function stGraph(){if(!ctx||ST.gc===ctx)return;ST.gc=ctx;ST.bus=ctx.createGain();ST.bus.gain.value=masterLevel();ST.bus.connect(ctx.destination);ST.gn={};for(const p of ORDER){const g=ctx.createGain();g.gain.value=stEff(p);g.connect(ST.bus);ST.gn[p]=g}}
-function stHalt(){ST.run=0;for(const x of ST.srcs){try{x.onended=null;x.stop()}catch(_){}try{x.disconnect()}catch(_){}}ST.srcs=[]}
+function stHalt(){if(window.PU)puReset();ST.run=0;for(const x of ST.srcs){try{x.onended=null;x.stop()}catch(_){}try{x.disconnect()}catch(_){}}ST.srcs=[]}
 function stStart(off,when){stHalt();const a=aT(S.a),e=Math.min(aT(S.b),ST.dur),lp=!!S.loop&&e>a;if(lp&&(off<a||off>=e))off=a;
  ST.la=a;ST.lb=e;ST.lp=lp;ST.off=off;ST.t0=when;ST.w=0;const my=ST.run=++ST.seq;let first=true;
  for(const p of PARTS){const bf=ST.buf[p];if(!bf)continue;const x=ctx.createBufferSource();x.buffer=bf;if(lp){x.loop=true;x.loopStart=a;x.loopEnd=e}x.connect(ST.gn[p]);
@@ -1517,7 +1533,7 @@ function stStart(off,when){stHalt();const a=aT(S.a),e=Math.min(aT(S.b),ST.dur),l
 function stPos(){const p=ST.off+Math.max(0,ctx.currentTime-ST.t0);return ST.lp&&p>=ST.lb?ST.la+((p-ST.la)%(ST.lb-ST.la)):p}
 function stTick(){if(!ctx)return;const a=aT(S.a),e=Math.min(aT(S.b),ST.dur),lp=!!S.loop&&e>a,t=ctx.currentTime;
  if(lp!==ST.lp||(lp&&(a!==ST.la||e!==ST.lb))){const p=stPos();
-  if(lp&&(p<a||p>=e))stStart(a,t+.02);else{ST.off=p;ST.t0=t;ST.la=a;ST.lb=e;ST.lp=lp;ST.w=0;for(const x of ST.srcs){x.loop=lp;if(lp){x.loopStart=a;x.loopEnd=e}}}}
+  if(lp&&(p<a||p>=e))stStart(a,t+.02);else{if(window.PU)puReset();ST.off=p;ST.t0=t;ST.la=a;ST.lb=e;ST.lp=lp;ST.w=0;for(const x of ST.srcs){x.loop=lp;if(lp){x.loopStart=a;x.loopEnd=e}}}}
  const raw=ST.off+Math.max(0,t-ST.t0),w=ST.lp&&raw>=ST.lb?1+Math.floor((raw-ST.lb)/(ST.lb-ST.la)):0;
  if(w>ST.w){const n=w-ST.w;ST.w=w;for(let i=0;i<n;i++)stepUp();stEngine()}} /* 반복이 한 바퀴 돌 때마다 단계 연습(stepUp)이 한 번 */
 /* <audio> 재생. pause() 로 play() 약속이 끊기는 AbortError(스템↔한 파일을 빠르게 오갈 때)는 재생 실패가 아니라 정상이라 멈추지 않는다 */
@@ -1539,7 +1555,7 @@ const bT=b=>S.anchorT+(sOf(b)-sOf(S.anchorB))*S.spb/spb0();
 function tick(){const horizon=ctx.currentTime+.18;let guard=0;
  while(guard++<8){const hB=bOf(sOf(S.anchorB)+(horizon-S.anchorT)*spb0()/S.spb);const end=S.loop?S.b:TOTAL;const lim=Math.min(hB,end);
   for(const p of PARTS){const n=song.parts[p];let i=S.idx[p];while(i<n.length&&n[i][0]<lim){const [s,d,pitch,vel]=n[i];const t=bT(s);if(t>=ctx.currentTime-.02){p==='drums'?drum(t,pitch,vel):tone(p,t,Math.max(.05,(sOf(s+d)-sOf(s))*S.spb/spb0()),pitch,vel)}i++}S.idx[p]=i}
-  if(el('click').checked){while(S.click<lim){clickAt(bT(S.click),S.click%4===0);S.click++}}else S.click=Math.ceil(lim);
+  {const ck=el('click').checked;while(S.click<lim){const tt=bT(S.click);puBeat(tt,S.click);if(ck&&puGapOk(S.click))clickAt(tt,S.click%4===0);S.click++}}
   if(hB>=end){if(S.loop){S.anchorT=bT(end);S.anchorB=S.a;stepUp();seekIdx(S.a);if(S.withAudio){const wrapAt=S.anchorT;setTimeout(()=>{if(S.playing)real.currentTime=aT(S.a)},Math.max(0,(wrapAt-ctx.currentTime)*1000))}continue}if(ctx.currentTime>=bT(end)+.3){stop();S.anchorB=0}}break}}
 function play(o){if(sing&&sing.busy)return;sdStop();mpStop();/* 받아쓰기 원곡 구간 재생이 공유 real 요소를 쥔 채 남으면 낡은 timeupdate·타이머가 연습 재생을 멈춘다 */pmDroneStop();/* 「기준음 듣기」 반주가 재생 위에 겹치지 않게 */ensureCtx();if(ctx.state!=='running')ctx.resume();SAMP.hat=null;if(mode!=='real')loadSamples(PARTS);S.spb=spb0()/rate();let start=S.anchorB;if(S.loop&&(start<S.a||start>=S.b))start=S.a;if(start>=TOTAL-1e-6)start=0;const now=ctx.currentTime+.05;const ci=o&&o.noCount?0:el('countIn').checked?4:0;for(let i=0;i<ci;i++)clickAt(now+i*S.spb,i===0);
  S.anchorT=now+ci*S.spb;S.anchorB=start;S.startB=start;S.playing=true;el('play').textContent='■';el('play').setAttribute('aria-label','정지');
@@ -1550,6 +1566,71 @@ function play(o){if(sing&&sing.busy)return;sdStop();mpStop();/* 받아쓰기 원
  recBegin();applyBack();draw()}
 function stop(){const b=nowBeat();S.playing=false;stHalt();S.stOn=false;sampStopAll();for(const o of S.cl)try{o.stop(0)}catch(_){}S.cl=[];clearInterval(S.timer);clearTimeout(S.pending);S.pending=null;real.pause();S.anchorB=Math.min(TOTAL,Math.max(0,b));el('play').textContent='▶';el('play').setAttribute('aria-label','재생');fuStop();recStop();draw()}
 real.addEventListener('ended',()=>{if(S.playing&&mode==='real'){stop();S.anchorB=0;draw()}});
+/* ---------- 박 지키기(pulse.js): 원곡(파트별 소리, 속도 100%) 위 박 클릭 · 클릭이 들릴 마디 · 반복마다 반주 줄이기(파트 끄기) · 탭 채점.
+   시각은 모두 ctx 시간 한 기준. 한 파일(<audio>) 재생은 소리와 박을 샘플 단위로 맞출 수 없어 클릭·채점을 하지 않는다(이유를 화면에 보여 준다) ---------- */
+const PU={q:[],beats:[],taps:[],lastT:-1,sig:'',run:false,pass:0,base:null,baseMap:null,endT:0,pos:''};window.PU=PU;
+const PU_ORDER=['keys','guitar','score','bass','drums']; /* 반주 줄이기에서 끄는 순서: 화음·선율 먼저, 박을 잡아 주는 베이스·드럼은 마지막 */
+const puBar0=()=>S.loop?Math.floor(S.a/4):0;
+const puGapOk=b=>{const g=Pulse.parseGap(el('puGap').value);return Pulse.gapOn(Math.floor(b/4)-puBar0(),g.on,g.off)};
+/* 원곡 위 클릭은 파트별 소리·속도 100% 에서만. 아니면 메트로놈 칸을 끄고 이유를 보여 준다 */
+function puClickUi(){if(!song)return;const c=Pulse.clickState({mode,hasStems:!!song.stems,stReady:ST.ready&&ST.song===song.id,stFail:ST.fail&&ST.song===song.id,rate:rate()});
+ const cl=el('click');if(cl.disabled!==!c.ok)cl.disabled=!c.ok;const w=el('puWhy');if(w.textContent!==c.why){w.textContent=c.why;w.hidden=!c.why}const L=el('clickL'),t=c.ok?'메트로놈 (M)':c.why;if(L.title!==t)L.title=t}
+/* 아직 소리 나지 않은 예약(클릭·기록한 박)을 취소하고 새로 시작. 탐색·반복 범위·속도·스템↔한 파일·정지에서 불린다(stHalt·stTick) */
+function puReset(){const now=ctx?ctx.currentTime:0;for(const o of PU.q)if(o._t>now){try{o.stop(0)}catch(_){}try{o.disconnect()}catch(_){}}PU.q=PU.q.filter(o=>o._t<=now&&o._t>now-.2);PU.beats=PU.beats.filter(x=>x.t<=now);PU.sig='';PU.lastT=now-.06}
+function puEnsureRun(){if(PU.run)return;PU.run=true;PU.beats=[];PU.taps=[];PU.lastT=-1;PU.pass=0;PU.endT=0;PU.sig='';el('puRes').textContent='';el('puMsg').textContent=''}
+function puBeat(t,b){puEnsureRun();PU.beats.push({t,b});if(PU.beats.length>4000)PU.beats.shift()}
+function puClick(t,b){PU.q.push(clickAt(t,b%4===0))}
+/* 메트로놈을 끄면 이미 예약한 것까지 모두 취소한다(합성·원곡 모두) */
+el('click').addEventListener('change',()=>{if(el('click').checked||!ctx)return;const now=ctx.currentTime;for(const o of PU.q.concat(S.cl))if(o._t>now){try{o.stop(0)}catch(_){}}PU.q=[]});
+/* 원곡 박 예약(25 ms 마다) */
+function puTick(){if(!song)return;puClickUi();
+ if(!(S.playing&&ctx)){if(PU.run)puEnd();return}
+ puEnsureRun();
+ if(mode==='real'&&S.stOn&&ST.buf){const st={t0:ST.t0,off:ST.off,la:ST.la,lb:ST.lb,lp:ST.lp,end:ST.dur},ck=el('click').checked&&!el('click').disabled;
+  const sig=Pulse.gridSig(st,{rate:rate(),on:ck,stOn:true});if(sig!==PU.sig){puReset();PU.sig=sig}
+  const now=ctx.currentTime,la=document.hidden?1:.15;
+  for(const x of Pulse.audioBeatTimes(st,sOf,bOf,now,now+la)){if(x.t<=PU.lastT+.05)continue;PU.lastT=x.t;puBeat(x.t,x.b);if(ck&&puGapOk(x.b))puClick(x.t,x.b)}}
+ else if(PU.sig!=='stem-off'&&mode==='real'){puReset();PU.sig='stem-off'}
+ puPos();
+ if(PU.q.length>32)PU.q=PU.q.filter(o=>o._t>ctx.currentTime-.2)}
+/* 클릭이 쉬는 마디에도 박을 셀 수 있게 지금 마디·박과 클릭 들림/쉼을 보여 준다 */
+function puPos(){const b=nowBeat(),bar=Math.floor(b/4+1e-6),bt=Math.floor(b-bar*4+1e-6),on=!el('click').checked?'클릭 꺼짐':puGapOk(bar*4)?'클릭 들림':'클릭 쉼',t=`마디 ${bar+1} · 박 ${bt+1} · ${on}`;if(t!==PU.pos){PU.pos=t;el('puPos').textContent=t}}
+setInterval(puTick,25);
+/* 반복이 한 바퀴 돌 때마다(stepUp 첫 문장) 끌 파트를 늘린다. 기존 파트 끄기(msM)만 쓰고 음량은 건드리지 않는다. 바뀌는 시점 = 바퀴 경계의 실제 시각 */
+function puOrder(){return PU_ORDER.filter(p=>PARTS.includes(p)&&!(PU.base&&PU.base[p]))}
+function puGainAt(p,t){if(gains[p])gains[p].gain.setTargetAtTime(eff(p),t,.01);if(ST.gn[p])ST.gn[p].gain.setTargetAtTime(stEff(p),t,.01)}
+function puApplyFade(at){const M_=msM();if(!PU.baseMap){PU.baseMap=M_;PU.base=Object.assign({},M_)}if(M_!==PU.baseMap)return;
+ const order=puOrder(),off=new Set(Pulse.fadeMuted(PU.pass,{step:+el('puStep').value||1,order}));for(const p of PARTS)M_[p]=!!PU.base[p]||off.has(p);
+ syncMS();for(const p of ORDER)puGainAt(p,at);
+ el('puMsg').textContent=!order.length?'끌 수 있는 파트가 없어요.':off.size>=order.length?'반주가 모두 꺼졌어요. 클릭과 내 박만으로 이어 가세요.':off.size?`반주 ${order.length}개 중 ${off.size}개 끔(${[...off].map(p=>pn(p,'short')).join('·')}) · 클릭은 그대로`:'지금은 반주를 모두 켠 상태예요.'}
+function puRestore(){if(!PU.baseMap)return;const M_=PU.baseMap;for(const p of PARTS)M_[p]=!!PU.base[p];PU.baseMap=PU.base=null;syncMS();if(ctx)applyAllGains()}
+function puWrap(){if(!el('puFade').checked||!S.playing||!S.loop||!ctx)return;let at;
+ if(S.stOn&&ST.w>=1)at=ST.t0+(ST.lb-ST.off)+(ST.w-1)*(ST.lb-ST.la);else if(mode==='synth')at=S.anchorT;else return; /* 한 파일 재생은 파트를 끌 수 없다 */
+ PU.pass++;puApplyFade(Math.max(ctx.currentTime,at))}
+window.puWrap=puWrap;
+el('puFade').onchange=()=>{const on=el('puFade').checked;el('puStep').disabled=!on;PU.pass=0;if(!on){puRestore();el('puMsg').textContent=''}else el('puMsg').textContent=S.loop?'':'구간 반복을 켜야 바퀴마다 줄어듭니다.'};
+el('puStep').disabled=true;
+/* 탭 채점: 입력 시각을 「들린 시각」 ctx 축으로 바꿔(출력 지연은 한 번만) 박 시각과 그대로 비교한다 */
+const puScorable=()=>S.playing&&!!ctx&&(mode==='synth'||S.stOn);
+function puTapAt(t){if(!el('puTap').checked||!S.playing)return false;if(!puScorable()){el('puMsg').textContent='한 파일 재생에서는 박 시각을 정확히 알 수 없어 탭을 채점하지 않아요. 합성 반주나 파트별 소리(속도 100%)에서 해 보세요.';return false}
+ puEnsureRun();PU.taps.push(t);const d=Pulse.nearestDev(PU.beats.filter(x=>x.t<=t+.3),t);if(d)el('puMsg').textContent=`마지막 탭 ${d.dev>0?'+':''}${d.dev} ms (${Math.abs(d.dev)<=15?'고름':d.dev>0?'늦음':'빠름'})`;return true}
+function puTapPerf(perfMs){let stamp=null;try{stamp=ctx.getOutputTimestamp()}catch(_){}return puTapAt(Pulse.tapCtxTime(perfMs,{stamp,ctxNow:ctx.currentTime,perfNow:performance.now(),lat:ctx.outputLatency||ctx.baseLatency||0}))}
+window.puTapAt=puTapAt;window.puTapPerf=puTapPerf;
+const puHit=e=>{if(!ctx)return;const p=el('puPad');p.classList.add('hit');setTimeout(()=>p.classList.remove('hit'),90);puTapPerf(e&&e.timeStamp>0?e.timeStamp:performance.now())};
+el('puPad').addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();puHit(e)});
+el('puPad').addEventListener('click',e=>{if(e.detail===0)puHit(e)}); /* 키보드(Enter)로 누른 경우 */
+el('puTap').onchange=()=>{el('puPad').disabled=!el('puTap').checked;if(el('puTap').checked)el('puMsg').textContent=S.playing?'':'재생을 시작하면 박에 맞춰 탭(또는 J 키)을 세어요.'};
+document.addEventListener('keydown',e=>{if(e.code!=='KeyJ'||e.repeat||e.ctrlKey||e.metaKey||e.altKey||typing(e.target)||el('keysheet').open||inMd(e.target)||document.body.dataset.tab!=='practice'||!el('puTap').checked)return;e.preventDefault();puHit(e)});
+/* 정지하면 반주 줄이기를 되돌리고 탭 결과를 낸다 */
+function puEnd(){PU.run=false;PU.endT=ctx?ctx.currentTime:0;const tp=PU.taps.slice(),bt=PU.beats.filter(x=>x.t<=PU.endT);puReset();const had=!!PU.baseMap;puRestore();PU.pass=0;if(had&&!(el('puTap').checked&&tp.length))el('puMsg').textContent='반주를 다시 모두 켰어요.';
+ if(!(el('puTap').checked&&tp.length&&bt.length))return;
+ const sg=song.sections&&song.sections.segs&&song.sections.segs.length>1?song.sections.segs:Pulse.barGroups(BARS,4),
+  r=Pulse.tapReport(bt.map(x=>x.t),tp,(tg,ps,o)=>SingLab.scoreTaps(tg,ps,o),{tolMs:50,sections:sg,beatOf:bt.map(x=>x.b),from:tp[0]-.3,to:PU.endT});
+ window.puReport=r;const A=r.all,sgn=v=>v==null?'—':(v>0?'+':'')+v;
+ el('puMsg').textContent=A.matched?`전체 ${A.score}점 · 평균 ${r.tendency||'—'} ${sgn(A.meanSigned)} ms · 맞춘 박 ${A.matched}/${A.n} (소리가 나온 시각 기준 추정, 기기·블루투스 지연은 따로 재지 않음)`:`맞춘 박이 없어요(박 ${A.n}개, 탭 ${tp.length}번).`;
+ const tb=document.createElement('table');tb.className='stt';tb.setAttribute('aria-label','구간별 탭 결과(+늦음 / −빠름)');tb.innerHTML='<thead><tr><th scope="col">구간</th><th scope="col">맞춘 박</th><th scope="col">평균(ms)</th><th scope="col">평균 절대(ms)</th><th scope="col">점수</th></tr></thead>';
+ const bd=document.createElement('tbody');for(const s of r.bySec){const tr=document.createElement('tr');for(const [v,c] of [[s.label,''],[`${s.matched}/${s.n}`,'n'],[s.matched?`${sgn(s.meanSigned)} ${s.tendency}`:'—','n'],[s.meanAbs==null?'—':s.meanAbs,'n'],[s.score,'n']]){const td=document.createElement('td');td.className=c;td.textContent=v;tr.appendChild(td)}bd.appendChild(tr)}
+ tb.appendChild(bd);const R=el('puRes');R.textContent='';R.appendChild(tb)}
 /* 모바일에서 백그라운드로 갔다 오면 AudioContext 가 멈춘 채일 수 있다(재생 중으로 보이는데 소리 없음). 돌아오면 다시 깨운다 */
 const ctxWake=()=>{if(!document.hidden&&S.playing&&ctx&&ctx.state!=='running'&&ctx.state!=='closed'){try{ctx.resume().catch(()=>{})}catch(_){}}};document.addEventListener('visibilitychange',ctxWake);addEventListener('pageshow',ctxWake);
 el('master').oninput=()=>{el('masterVal').textContent=el('master').value+'%';applyBack()};
@@ -1568,7 +1649,7 @@ const TR={from:60,to:100,step:5,reps:1,cnt:0};
 try{Object.assign(TR,JSON.parse(localStorage.getItem('pr-trainer'))||{})}catch(e){}
 function trFix(){const c=(v,a,b,d)=>{v=Math.round(+v);return isFinite(v)?Math.max(a,Math.min(b,v)):d};TR.from=c(TR.from,25,110,60);TR.to=Math.max(TR.from,c(TR.to,25,110,100));TR.step=c(TR.step,1,25,5);TR.reps=c(TR.reps,1,16,1)}
 function trUi(){for(const k of ['From','To','Step','Reps'])el('tr'+k).value=TR[k.toLowerCase()];const t=`반복이 ${TR.reps}번 돌 때마다 속도 +${TR.step}%p, ${TR.from}%에서 ${TR.to}%까지`;el('stepLab').title=t;el('trNote').textContent=t+'. 구간 반복이 켜져 있을 때만 올라갑니다.';el('stepInd').hidden=!(el('stepOn').checked&&+el('tempo').value<TR.to)}
-function stepUp(){if(!el('stepOn').checked)return;if(+el('tempo').value<TR.to&&++TR.cnt>=TR.reps){TR.cnt=0;el('tempo').value=Math.min(TR.to,+el('tempo').value+TR.step);updateTempoLabel();S.spb=spb0()/rate();real.playbackRate=rate()}trUi();stEngine()} /* 단계 연습으로 100%에 닿으면 한 파일에서 스템으로 돌아온다 */
+function stepUp(){if(window.puWrap)puWrap();if(!el('stepOn').checked)return;if(+el('tempo').value<TR.to&&++TR.cnt>=TR.reps){TR.cnt=0;el('tempo').value=Math.min(TR.to,+el('tempo').value+TR.step);updateTempoLabel();S.spb=spb0()/rate();real.playbackRate=rate()}trUi();stEngine()} /* 단계 연습으로 100%에 닿으면 한 파일에서 스템으로 돌아온다 */
 trFix();
 el('stepOn').onchange=()=>{TR.cnt=0;if(el('stepOn').checked)setTempo(TR.from);trUi()};
 el('stepMenu').addEventListener('change',e=>{if(!e.target.id||!e.target.id.startsWith('tr'))return;TR.from=el('trFrom').value;TR.to=el('trTo').value;TR.step=el('trStep').value;TR.reps=el('trReps').value;trFix();TR.cnt=0;try{localStorage.setItem('pr-trainer',JSON.stringify({from:TR.from,to:TR.to,step:TR.step,reps:TR.reps}))}catch(_){}trUi()});
@@ -1601,7 +1682,7 @@ document.addEventListener('keyup',e=>{if(e.code==='Space'&&!typing(e.target)&&!e
 
 /* mode + stems */
 el('modesel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.m===mode)return;if(S.playing)stop();if(AB.on)abOff();mode=b.dataset.m;document.querySelectorAll('#modesel button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m===mode));applyMode();if(lsReady&&LS.on)lsRender()});
-function applyMode(){const r=mode==='real';stLockUi();el('origVol').closest('.ch').hidden=r||!song.audio; /* 파트별 소리·한 파일 재생 중에는 이 슬라이더가 안 듣기므로 숨긴다 */document.querySelector('#modesel [data-m=real]').disabled=!song.audio;if(stView()!==ST.vw)buildStems();stOff(r&&!(song.stems&&stUsable()));el('transpose').disabled=r;el('keyDn').disabled=r;el('timbre').disabled=r;el('lowcut').disabled=r;el('timbreWhy').hidden=!r; /* 데모 음원 모드에선 음색·저음 셸프가 듣지 않으므로 끈 모양으로(감사 6 #7) */el('keyUp').disabled=r;el('click').disabled=r;el('origVol').disabled=r||!song.audio||AB.on;const nm=audioName('src');applyAudioNames();el('modeNote').textContent=r&&song.stems?stNote():r?`${nm}은 한 파일이라 파트 끄기·키 변경·메트로놈은 합성 반주에서만 됩니다. 템포는 음정을 유지한 채 바뀝니다.`:`합성 반주는 채보 데이터를 즉석에서 소리로 만든 것입니다(음색은 아래에서 샘플 또는 합성으로 고릅니다). 파트·키·메트로놈을 자유롭게 바꿀 수 있고, "${nm} 볼륨"을 올리면 ${nm}이 함께 재생됩니다(키 변경은 ${nm}에 적용되지 않습니다).`;stLater()}
+function applyMode(){const r=mode==='real';stLockUi();el('origVol').closest('.ch').hidden=r||!song.audio; /* 파트별 소리·한 파일 재생 중에는 이 슬라이더가 안 듣기므로 숨긴다 */document.querySelector('#modesel [data-m=real]').disabled=!song.audio;if(stView()!==ST.vw)buildStems();stOff(r&&!(song.stems&&stUsable()));el('transpose').disabled=r;el('keyDn').disabled=r;el('timbre').disabled=r;el('lowcut').disabled=r;el('timbreWhy').hidden=!r; /* 데모 음원 모드에선 음색·저음 셸프가 듣지 않으므로 끈 모양으로(감사 6 #7) */el('keyUp').disabled=r;if(window.PU)puClickUi();else el('click').disabled=r;el('origVol').disabled=r||!song.audio||AB.on;const nm=audioName('src');applyAudioNames();el('modeNote').textContent=r&&song.stems?stNote():r?`${nm}은 한 파일이라 파트 끄기·키 변경·메트로놈은 합성 반주에서만 됩니다. 템포는 음정을 유지한 채 바뀝니다.`:`합성 반주는 채보 데이터를 즉석에서 소리로 만든 것입니다(음색은 아래에서 샘플 또는 합성으로 고릅니다). 파트·키·메트로놈을 자유롭게 바꿀 수 있고, "${nm} 볼륨"을 올리면 ${nm}이 함께 재생됩니다(키 변경은 ${nm}에 적용되지 않습니다).`;stLater()}
 function buildStems(){queueMicrotask(renderGoals); /* 보기(스템/합성)가 바뀌면 기본 켬/끔과 칩 목록도 달라진다 */const w=el('stems');w.innerHTML='';ST.vw=stView();const M_=msM(),S_=msS(),V_=msV();for(const p of PARTS){const d=document.createElement('div');d.className='ch';d.style.setProperty('--c',`var(--${p})`);const nm=pn(p);
  d.innerHTML=`<span class="name">${nm}</span><span class="ms"><button class="mute" type="button" aria-pressed="${!!M_[p]}" data-p="${p}" title="${nm} 끄기">M</button><button class="solo" type="button" aria-pressed="${!!S_[p]}" data-p="${p}" title="${nm}만 듣기">S</button></span><input type="range" min="0" max="100" value="${Math.round((V_[p]??1)*100)}" aria-label="${nm} 볼륨" data-v="${p}"><span class="val" data-val="${p}">${Math.round((V_[p]??1)*100)}%</span>`+(p==='drums'?`<div class="sub"><label class="chk"><input type="checkbox" ${drumOn[36]?'checked':''} data-d="36"> 킥</label><label class="chk"><input type="checkbox" ${drumOn[38]?'checked':''} data-d="38"> 스네어</label><label class="chk"><input type="checkbox" ${drumOn[42]?'checked':''} data-d="42"> 하이햇</label></div>`:`<div class="sub hint">${partHint(p)}</div>`);w.appendChild(d)}if(ST.vw)w.querySelectorAll('[data-d]').forEach(c=>{c.disabled=true;c.title='파트별 소리에서는 드럼을 킥·스네어·하이햇으로 나눠 끄지 못합니다'})}
 function syncMS(){const M_=msM(),S_=msS();document.querySelectorAll('#stems .mute').forEach(b=>b.setAttribute('aria-pressed',!!M_[b.dataset.p]));document.querySelectorAll('#stems .solo').forEach(b=>b.setAttribute('aria-pressed',!!S_[b.dataset.p]));goalSync()}
