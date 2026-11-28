@@ -278,6 +278,40 @@ canvas{display:block;width:100%;height:auto}
 .secard .pc{display:flex;gap:.3rem;flex-wrap:wrap}
 .secard .pc span{font-size:.72rem;border:1px solid var(--c);border-radius:999px;padding:0 .5rem;color:var(--text)}
 .secard .pc span::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--c);margin-right:.25rem}
+/* 구간 템포 카드(연습 탭) · 메트로놈 패널 */
+.stm{margin-top:var(--s3);display:grid;gap:var(--s2);min-width:0}
+.stmcards{display:grid;gap:.5rem;grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}
+.stmc{text-align:left;border:1px solid var(--control-border);background:var(--surface);color:var(--text);border-radius:10px;padding:.5rem .7rem;display:grid;gap:.1rem;min-height:var(--hit);font:inherit;cursor:pointer;min-width:0}
+.stmc:hover{background:var(--surface-2)}.stmc:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.stmc.cur{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--accent-soft)}
+.stmc b{font-size:.92rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.stmc .bp{font-size:1.4rem;line-height:1.15}.stmc .mu{font-size:.74rem;color:var(--text-muted)}
+.mtpanel .mtbody{display:grid;gap:var(--s3);min-width:0}
+.mtstage{border:1px solid var(--border);background:var(--surface-2);border-radius:12px;padding:var(--s3);display:grid;gap:var(--s2);justify-items:center;text-align:center;min-width:0}
+.mtstage .row{justify-content:center}
+.mtbig{display:flex;align-items:baseline;gap:.5rem;flex-wrap:wrap;justify-content:center}
+.mtbpm{font-size:clamp(3rem,14vw,5.5rem);font-weight:500;line-height:1;background:transparent;border:0;border-bottom:2px dashed var(--control-border);color:var(--text);cursor:pointer;min-height:var(--hit);padding:0 .3rem;border-radius:0}
+.mtbpm:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.mtbig .u{font-size:1.1rem;color:var(--text-muted)}
+.mtring{width:min(160px,46vw);aspect-ratio:1}
+.mt-dot{fill:var(--surface);stroke:var(--control-border);stroke-width:2}.mt-dot.grp{stroke:var(--text-muted)}.mt-dot.acc{stroke:var(--loop)}
+.mt-dot.on{fill:var(--accent);stroke:var(--accent)}.mt-dot.acc.on{fill:var(--loop);stroke:var(--loop)}
+.mtpos{display:flex;gap:.4rem 1rem;flex-wrap:wrap;justify-content:center;font-family:var(--mono);font-size:.85rem;color:var(--text-muted)}
+.mtstage.full{position:fixed;inset:0;z-index:100;border-radius:0;border:0;background:var(--bg);align-content:center;overflow:auto;padding:var(--s4)}
+.mtstage.full .mtbpm{font-size:clamp(4rem,22vw,12rem)}.mtstage.full .mtbig .u{font-size:clamp(1.2rem,4vw,2.4rem)}
+.mtstage.full .mtring{width:min(62vw,46vh,420px)}.mtstage.full .mtpos{font-size:clamp(1rem,3vw,1.6rem)}.mtstage.full .mtx,.mtstage.full .sh{display:none}
+.mtsecs{display:grid;gap:.5rem;min-width:0}
+.mtsec{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:.4rem;align-items:end;border:1px solid var(--border);border-radius:10px;padding:.5rem;background:var(--surface);min-width:0}
+.mtsec.cur{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.mtsec label{display:grid;gap:.15rem;font-size:.72rem;color:var(--text-muted);min-width:0}
+.mtsec input,.mtsec select{width:100%;min-width:0;box-sizing:border-box}
+.mtsec .acts{display:flex;gap:.3rem;flex-wrap:wrap;grid-column:1/-1}
+.mtsec .mt-now{font-size:.85rem;color:var(--accent);min-height:1.2em}
+.mt-ch{grid-column:1/-1;overflow-x:auto;white-space:nowrap;font-size:.8rem;color:var(--text-muted);padding:.2rem 0}
+.mtitems{display:grid;gap:.4rem;padding:0;margin:.5rem 0;list-style:none;counter-reset:mi}
+.mtitems li{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap;border:1px solid var(--border);border-radius:10px;padding:.3rem .5rem;background:var(--surface);counter-increment:mi}
+.mtitems li::before{content:counter(mi);font-family:var(--mono);color:var(--text-muted);min-width:1.4em}
+.mtitems li.cur{border-color:var(--accent);background:var(--accent-soft)}.mtitems .mt-it{flex:1 1 8em;min-width:0;overflow-wrap:anywhere}
+.mtpanel .row>input[type=text],.mtpanel .row>select{min-width:0;flex:1 1 9em;max-width:100%}
 .prog{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem;padding-right:.2rem}
 .progmore{margin-top:.5rem;display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
 .prog .cell{border:1px solid var(--border);border-radius:8px;padding:.5rem .55rem;display:grid;gap:.1rem;min-width:0;cursor:default}
@@ -803,6 +837,14 @@ details.rcp>summary{justify-content:space-between}
           <div class="stepcfg"><label for="trFrom">시작 속도 (%)</label><input type="number" id="trFrom" min="25" max="110" inputmode="numeric"><label for="trTo">목표 속도 (%)</label><input type="number" id="trTo" min="25" max="110" inputmode="numeric"><label for="trStep">한 단계 (%p)</label><input type="number" id="trStep" min="1" max="25" inputmode="numeric"><label for="trReps">단계당 반복 횟수</label><input type="number" id="trReps" min="1" max="16" inputmode="numeric"></div>
           <p class="note" style="margin:0" id="trNote"></p></div></details></div>
     <div id="secPanel" hidden><div class="secstrip" id="secStrip" role="group" aria-label="곡 구간 추정. 누르면 그 구간 반복"></div><p class="note" id="secNote">반복 구조 추정(A·B는 같은 소리끼리 묶은 이름, 절·후렴 판정 아님). 누르면 그 구간을 반복합니다.</p></div>
+    <div id="stmPanel" class="stm" hidden>
+      <div class="stmcards" id="stmCards" role="group" aria-label="구간별 템포(추정). 누르면 그 구간 반복"></div>
+      <div class="row"><label class="small">목표 BPM <input type="number" class="numin" id="stmTarget" min="20" max="300" step="0.1" inputmode="decimal"></label>
+        <select id="stmAnchor" aria-label="목표 BPM을 맞출 구간"></select>
+        <button class="btn sm primary" type="button" id="stmApply">이 빠르기로</button>
+        <button class="btn sm" type="button" id="stmReset">원래 빠르기</button>
+        <button class="btn sm" type="button" id="stmToMetro">메트로놈에 담기</button></div>
+      <p class="note" id="stmNote"></p><p class="note" id="stmMsg" role="status"></p></div>
     <details class="help"><summary>도움말</summary><p>코드 띠를 길게 눌러 끌거나(터치), 끌어서(마우스) 구간을 정합니다. 띠 양 끝의 손잡이로 길이를 고치고, 빈 곳을 누르거나 「반복 해제」로 풉니다.</p></details>
   </section>
   <section class="panel lsn wide" id="lessonEntry" aria-labelledby="lsnT" hidden><h3 class="sh lsn-t" id="lsnT">샘플로 배우는 5분 수업</h3><p class="muted small" id="lsnTx">이 샘플로 전체 듣기, 베이스 솔로, 코드 띠 읽기, 빠진 파트 찾기, 받아쓰기를 5단계로 해 봅니다. 끝내면 바꾼 설정은 원래대로 돌아옵니다.</p><button class="btn primary" type="button" id="lsnGo">수업 시작</button></section>
@@ -827,6 +869,37 @@ details.rcp>summary{justify-content:space-between}
     <p class="note" id="recMsg" role="status">녹음은 이 브라우저의 메모리에만 두고 어디로도 보내지 않습니다(최대 5개).</p>
     <details class="help"><summary>도움말</summary><p>켜 두고 재생하면 카운트인 뒤부터 마이크로 내 노래를 녹음하고, 정지하면 끝납니다. 페이지를 닫거나 새로 고치면 사라지니 남기려면 「받기」를 누르세요. 이어폰을 쓰면 반주가 같이 녹음되지 않습니다.</p></details></section>
   <section class="sec wide" id="styleRow" hidden aria-labelledby="hStyle"><h3 class="sh" id="hStyle">반주 스타일 (내 곡)</h3><div class="seg" id="styleSel" role="group" aria-label="반주 스타일"><button aria-pressed="true" data-st="auto">자동</button><button aria-pressed="false" data-st="copy">원곡 카피</button><button aria-pressed="false" data-st="ballad">발라드</button><button aria-pressed="false" data-st="pop">팝</button><button aria-pressed="false" data-st="rock">록</button><button aria-pressed="false" data-st="acoustic">어쿠스틱</button></div><p class="muted small" id="arrWhy"></p><div id="judge" hidden aria-labelledby="hJudge" style="border:1px solid var(--control-border);border-radius:8px;padding:.6rem .8rem;margin:.4rem 0"><h4 id="hJudge" style="margin:0 0 .3rem">이 곡 판단 (추정)</h4><ul id="jList" class="small" style="margin:.2rem 0 .5rem;padding-left:1.1rem"></ul><div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center"><span class="small">화음 악기 소리</span><div class="seg" id="instSel" role="group" aria-label="화음 악기 소리"><button type="button" aria-pressed="false" data-in="guitar">기타</button><button type="button" aria-pressed="false" data-in="keys">건반</button></div><button type="button" class="btn sm" id="keyRec" hidden></button></div></div><p class="muted small">「자동」은 원곡 대역 신호로 마디마다 드럼·베이스·화음 악기가 있는지 보고 「원곡 카피」로 만듭니다(추정). 「원곡 카피」는 원곡에서 채보한 음과 치는 자리를 그대로 씁니다. 다른 스타일은 코드로 만든 정해진 반주 패턴입니다. 어쿠스틱은 통기타 스트럼, 록은 파워 코드 기타를 넣고, 발라드·팝은 기타 없이 만듭니다. 보컬이 부르는 동안은 건반·기타를 보컬 아래 음역으로 비우고, 원곡이 작아지는 마디는 반주도 성기게 만듭니다.</p></section>
+  <details class="panel bandpanel mtpanel wide" id="mtPanel"><summary class="sh" id="hMt">메트로놈 · 구간마다 빠르기가 바뀌는 곡</summary>
+   <div class="mtbody">
+   <p class="muted small">곡 없이 구간별 BPM·박자·마디 수로 클릭을 만듭니다. 어느 구간이든 BPM을 넣으면 모든 구간이 같은 비율로 바뀌고, 「원래대로」로 정확히 돌아옵니다. 박 단위(4분·점4분·8분)는 구간마다 고릅니다. 기록은 이 기기에만 저장됩니다.</p>
+   <div class="mtstage" id="mtStage" role="group" aria-labelledby="hMtNow">
+    <h4 class="sh" id="hMtNow">지금</h4>
+    <div class="mtbig"><button class="mtbpm mono" type="button" id="mtBpm" aria-label="지금 구간 BPM 바꾸기">120</button><span class="u" id="mtUnit">♩ BPM</span><span class="muted mono" id="mtRatio">×1.00</span></div>
+    <input type="number" id="mtBpmIn" class="numin" min="20" max="300" step="0.1" inputmode="decimal" aria-label="지금 구간 목표 BPM (Enter로 적용)" hidden>
+    <div class="mtring" id="mtRing" aria-hidden="true"></div>
+    <div class="mtpos"><span id="mtSecPos">구간 1/4</span><span id="mtBarPos">마디 1/8</span><span id="mtNext">다음 —</span></div>
+    <div class="row"><button class="play" type="button" id="mtPlay" aria-label="메트로놈 시작" aria-pressed="false">▶</button>
+     <button class="ibtn" type="button" id="mtDn" aria-label="BPM 1 내리기">−</button><button class="ibtn" type="button" id="mtUp" aria-label="BPM 1 올리기">+</button>
+     <button class="btn sm mtx" type="button" id="mtTap">탭으로 정하기</button><button class="btn sm mtx" type="button" id="mtOrig">원래대로</button>
+     <label class="tgl mtx"><input type="checkbox" id="mtCount" checked><span>카운트인</span></label>
+     <label class="tgl mtx"><input type="checkbox" id="mtLoop"><span>이 구간 반복</span></label>
+     <button class="btn sm" type="button" id="mtFull" aria-pressed="false">크게 보기</button></div>
+   </div>
+   <section aria-labelledby="hMtSec"><h4 class="sh" id="hMtSec">곡과 구간</h4>
+    <div class="row"><select id="mtSong" aria-label="메트로놈 곡"></select><input type="text" id="mtTitle" maxlength="40" aria-label="곡 이름">
+     <button class="btn sm" type="button" id="mtNew">새 곡</button><button class="btn sm" type="button" id="mtDel">곡 지우기</button></div>
+    <div class="mtsecs" id="mtSecs" style="margin:.5rem 0"></div>
+    <div class="row"><button class="btn sm" type="button" id="mtAddSec">구간 추가</button><label class="small">곡 키 메모 <input type="text" id="mtKey" maxlength="8" size="6"></label></div>
+   </section>
+   <section aria-labelledby="hMtList"><h4 class="sh" id="hMtList">내 셋리스트</h4>
+    <div class="row"><select id="mtList" aria-label="셋리스트"></select><input type="text" id="mtListTitle" maxlength="40" aria-label="셋리스트 이름"><button class="btn sm" type="button" id="mtListNew">새 셋리스트</button><button class="btn sm" type="button" id="mtListAdd">지금 곡 넣기</button><button class="btn sm" type="button" id="mtListDel">셋리스트 지우기</button></div>
+    <ol class="mtitems" id="mtItems" aria-label="셋리스트 곡 순서"></ol>
+    <div class="row"><button class="btn sm" type="button" id="mtPrevSong">이전 곡</button><button class="btn sm" type="button" id="mtNextSong">다음 곡</button>
+     <label class="tgl"><input type="checkbox" id="mtAuto"><span>끝나면 다음 곡</span></label><label class="small">곡 사이 쉼 <input type="number" class="numin" id="mtGap" min="0" max="30" value="4" inputmode="numeric" aria-label="곡 사이 쉬는 초"> 초</label></div>
+    <div class="row" style="margin-top:.5rem"><button class="btn sm" type="button" id="mtExport">파일로 받기</button><button class="btn sm" type="button" id="mtImport">파일 불러오기</button><input type="file" id="mtFile" accept="application/json,.json" hidden aria-label="메트로놈 기록 파일"></div>
+   </section>
+   <p class="note" id="mtMsg" role="status"></p>
+   </div></details>
   </div>
 </div></div>
 
@@ -1142,6 +1215,7 @@ details.rcp>summary{justify-content:space-between}
     <tr><td><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> <kbd>Delete</kbd></td><td>(채보 탭 「음 고치기」를 켜고 롤에 초점이 있을 때, 음을 고른 뒤) 반음·16분 이동, 지우기. <kbd>Ctrl</kbd>+<kbd>Z</kbd> 되돌리기</td></tr>
     <tr><td><kbd>1</kbd>–<kbd>6</kbd> <kbd>A</kbd>–<kbd>G</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>Ctrl</kbd>/<kbd>Cmd</kbd>+<kbd>↑</kbd><kbd>↓</kbd> <kbd>Backspace</kbd></td><td>(채보 탭 「음 고치기」 스텝 입력, 롤에 초점이 있을 때만) 길이 16분·8분·4분·2분·점2분·온음표 선택, 그 글자의 음 넣기, 반음, 옥타브, 지우기. 이때 숫자 1–6 은 파트 끄기(1–4)보다 앞섭니다</td></tr>
     <tr><td><kbd>?</kbd></td><td>이 창 열기 (<kbd>Esc</kbd>로 닫기)</td></tr>
+    <tr><td><kbd>Space</kbd></td><td>메트로놈 패널 안에서(또는 크게 보기에서) 메트로놈 시작·정지</td></tr>
     <tr><td><kbd>Space</kbd></td><td>(리듬 따라 치기에서) 시작 · 박자에 맞춰 치기. 받아쓰기에서는 다시 듣기</td></tr>
   </table>
   <p class="muted small">입력칸·선택칸·슬라이더에 포커스가 있으면 단축키는 꺼집니다. 코드 띠: 누르면 이동, 끌면(터치는 길게 누른 뒤 끌면) 구간 반복, 양 끝 손잡이로 길이 조절, 빈 곳을 누르면 해제. 채보 그림: 드래그 = 구간 반복, 더블클릭 = 해제.</p>
@@ -1156,6 +1230,7 @@ details.rcp>summary{justify-content:space-between}
 <script src="bands.js"></script>
 <script src="arrange.js"></script><script src="copy.js"></script>
 <script src="sections.js"></script>
+<script src="tempomap.js"></script>
 <script>
 /* 업로드 분석에만 필요한 스크립트(TF.js·Basic Pitch·보컬 추정)는 필요할 때 한 번만 불러온다. 실패하면 다음 시도에서 다시 불러온다 */
 const LIBS={tf:{src:'https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@3.21.0/dist/tf.min.js',ok:()=>!!window.tf,ms:60000},bp:{src:'vendor/basicpitch.js',ok:()=>!!window.BasicPitchLib,ms:20000},vocal:{src:'vocal.js',ok:()=>!!window.VocalLine,ms:20000},vreduce:{src:'vreduce.js',ok:()=>!!window.VocalReduce,ms:20000},staff:{src:'staff.js',ok:()=>!!window.Staff,ms:20000},musicxml:{src:'musicxml.js',ok:()=>!!window.MusicXML,ms:20000}};
@@ -2064,6 +2139,199 @@ const SECC=['--bass','--drums','--keys','--guitar','--vocal','--edit','--score']
 function renderSecStrip(){const pn=el('secPanel'),sc=song&&song.sections;if(!sc||!sc.segs||sc.segs.length<2||song.id!=='user'){pn.hidden=true;el('secStrip').innerHTML='';return}pn.hidden=false;const lt=[...new Set(sc.segs.map(s=>s.l))];
  el('secStrip').innerHTML=sc.segs.map(s=>{const n=s.b-s.a,c=SECC[lt.indexOf(s.l)%SECC.length];return `<button class="secb" type="button" data-a="${s.a}" data-b="${s.b}" style="flex-grow:${n};--c:var(${c})" aria-label="${s.l} 구간 ${s.a+1}~${s.b}마디 반복"><b>${s.l}</b><span>${s.a+1}–${s.b}마디</span></button>`}).join('')}
 el('secStrip').addEventListener('click',e=>{const c=e.target.closest('.secb');if(!c)return;const a=+c.dataset.a,b=+c.dataset.b;setLoopBars(a+1,b);seekTo(a*4)});
+/* ===== 곡 구간 템포 카드 · 구간 메트로놈 · 곡에서 메트로놈으로 담기 (순수 계산은 tempomap.js) ===== */
+const TM=window.TempoMap,mtEsc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),fmtB=x=>Number.isInteger(x)?String(x):x.toFixed(1);
+/* ---- 곡 구간 템포 카드: 구간 목록은 박 지도·구간 추정에서 바로 계산(다시 분석하면 버전 번호가 올라 다시 그린다) ---- */
+const STM={ver:0,key:'',secs:[],cur:-1};
+function stmSecs(){try{return TM.sectionsFromSong({bpm:song.bpm,bm:song.bm||null,aOff:song.aOff||0,bars:BARS,segs:song.sections&&song.sections.segs||null,chords:song.chords,split:song.split||null})}catch(e){return []}}
+const stmName=s=>/^\d+$/.test(s.name)?'구간 '+s.name:s.name||'구간';
+function stmRender(){const pn=el('stmPanel');if(!song||!BARS){pn.hidden=true;return}
+ const secs=stmSecs(),pct=Math.round(rate()*100);STM.secs=secs;pn.hidden=!secs.length;if(!secs.length)return;
+ let a=0;el('stmCards').innerHTML=secs.map((s,i)=>{const a0=a;a+=s.bars;const bpm=TM.songBpm(s.bpm,pct);
+  return `<button type="button" class="stmc" data-s="${i}" data-a="${a0}" data-b="${a}" aria-label="${mtEsc(stmName(s))} ${a0+1}에서 ${a}마디, ${fmtB(bpm)} BPM(추정). 누르면 이 구간 반복"><b>${mtEsc(stmName(s))}</b><span class="bp mono">${fmtB(bpm)}</span><span class="mu">${a0+1}–${a}마디 · 4/4 · ${s.bars}마디</span></button>`}).join('');
+ const an=el('stmAnchor'),keep=an.value;an.innerHTML=secs.map((s,i)=>`<option value="${i}">${mtEsc(stmName(s))} · ${fmtB(TM.songBpm(s.bpm,pct))} BPM</option>`).join('');an.value=+keep<secs.length?keep:'0';
+ const tg=el('stmTarget');if(document.activeElement!==tg)tg.value=fmtB(TM.songBpm((secs[+an.value]||secs[0]).bpm,pct));
+ el('stmNote').textContent=song.bm?'구간 BPM은 박 지도에서 잰 추정입니다. 원곡이 구간마다 빠르기가 달라도 속도 %는 모든 구간에 같이 적용됩니다.':'이 곡은 고정 박이라 모든 구간이 같은 BPM입니다(올린 곡의 BPM은 추정).';STM.cur=-2}
+function stmIndexOf(bar){let a=0;for(let i=0;i<STM.secs.length;i++){a+=STM.secs[i].bars;if(bar<a)return i}return STM.secs.length-1}
+function stmMark(){document.querySelectorAll('#stmCards .stmc').forEach((b,i)=>b.classList.toggle('cur',i===STM.cur))}
+function stmPoll(){const key=[STM.ver,song&&song.id,song&&rate()].join('|');if(key!==STM.key){STM.key=key;stmRender()}
+ const i=S.playing&&STM.secs.length?stmIndexOf(Math.floor(nowBeat()/4+1e-6)):-1;if(i!==STM.cur){STM.cur=i;stmMark()}}
+{const _ls=loadSong;loadSong=function(){const r=_ls.apply(this,arguments);STM.ver++;try{stmPoll()}catch(e){}return r};const _iu=installUser;installUser=function(){const r=_iu.apply(this,arguments);STM.ver++;return r}}
+setInterval(stmPoll,250);window.stmPoll=stmPoll;window.STM=STM;
+el('stmCards').addEventListener('click',e=>{const c=e.target.closest('.stmc');if(!c)return;const a=+c.dataset.a,b=+c.dataset.b;setLoopBars(a+1,b);seekTo(a*4)});
+el('stmAnchor').onchange=()=>{const s=STM.secs[+el('stmAnchor').value];if(s)el('stmTarget').value=fmtB(TM.songBpm(s.bpm,Math.round(rate()*100)))};
+el('stmApply').onclick=()=>{const s=STM.secs[+el('stmAnchor').value],t=+el('stmTarget').value,m=el('stmMsg');if(!s||!(t>=20&&t<=300)){m.textContent='목표 BPM은 20~300 사이로 넣어 주세요.';return}
+ const r=TM.songRate(s.bpm,t);setTempo(r.pct);m.textContent=`목표 ${fmtB(t)} BPM → 속도 ${r.pct}% (실제 ${fmtB(r.bpm)} BPM)`+(r.clamped?` 속도는 25~110%만 됩니다. ${r.pct}%로 맞췄어요.`:'')};
+el('stmReset').onclick=()=>{setTempo(100);el('stmMsg').textContent='원래 빠르기(100%)로 돌렸어요.'};
+
+/* ---- 구간 메트로놈. 클릭은 AudioBufferSource.start(시각)으로 예약(샘플 단위), 구간 시작 시각은 곱셈으로 계산해 오차가 쌓이지 않는다 ---- */
+const MTK='pr-metro1',MT={on:false,t0:0,plan:null,lap:null,k:0,tm:0,srcs:[],log:[],segs:[],raf:0,wake:null,sel:0,loopIdx:-1,waiting:false,waitTm:0,waitUntil:0,out:null,outCtx:null,bufs:null,store:null,fs:false,tap:[],pos:null,warned:false,delArm:0,ui:{}};
+const MT_METERS=['2/4','3/4','4/4','5/4','6/8','7/8','9/8','12/8'];
+function mtExample(){return {id:TM.newId('m',Date.now(),Math.random),title:'예시: 4구간',key:'',ratio:1,src:null,at:Date.now(),sections:[{name:'도입',bpm:96,num:4,den:4,bars:4},{name:'절',bpm:104,num:4,den:4,bars:8},{name:'다리',bpm:112,num:3,den:4,bars:4},{name:'끝',bpm:96,num:4,den:4,bars:4}]}}
+function mtLoad(){let o=null,raw0=null;try{raw0=localStorage.getItem(MTK);o=JSON.parse(raw0)}catch(e){}MT.store=TM.normStore(o);if(raw0===null&&!MT.store.songs.length)MT.store=TM.normStore({songs:[mtExample()]})}
+function mtSave(){try{localStorage.setItem(MTK,JSON.stringify(MT.store))}catch(e){if(!MT.warned){MT.warned=true;mtMsg('이 브라우저가 저장을 막고 있어요. 이번 방문 동안만 기억합니다.')}}}
+const mtMsg=t=>{el('mtMsg').textContent=t||''};
+const mtCur=()=>{const s=MT.store;return s.songs.find(x=>x.id===s.cur.song)||null};
+const mtList=()=>{const s=MT.store;return s.lists.find(x=>x.id===s.cur.list)||null};
+const mtBpms=sg=>TM.applyRatio(sg.sections.map(x=>x.bpm),sg.ratio);
+const mtSecIdx=sg=>Math.max(0,Math.min(sg.sections.length-1,MT.sel));
+/* 지금 맞춰 줄 구간: 재생 중이면 소리 나는 구간, 아니면 고른 구간 */
+const mtAnchor=sg=>MT.on&&MT.pos&&MT.pos.s>=0?Math.min(MT.pos.s,sg.sections.length-1):mtSecIdx(sg);
+function mtAudio(){ensureCtx();if(MT.outCtx!==ctx){MT.outCtx=ctx;MT.out=ctx.createGain();MT.out.gain.value=.9;MT.out.connect(ctx.destination);
+ const sr=ctx.sampleRate,mk=f=>{const n=Math.round(.05*sr),b=ctx.createBuffer(1,n,sr),d=b.getChannelData(0);for(let i=0;i<n;i++){const t=i/sr;d[i]=Math.sin(2*Math.PI*f*t)*Math.exp(-t*80)*.8}return b};MT.bufs=[mk(990),mk(1320),mk(1760)]}}
+function mtClickAt(T,ev){const src=ctx.createBufferSource();src.buffer=MT.bufs[ev.acc];src.connect(MT.out);
+ src.onended=()=>{const i=MT.srcs.indexOf(src);if(i>=0)MT.srcs.splice(i,1);try{src.disconnect()}catch(_){}};MT.srcs.push(src);src.start(T);
+ MT.log.push({t:T,s:ev.s,bar:ev.bar,beat:ev.beat,acc:ev.acc});if(MT.log.length>4000)MT.log.splice(0,1000)}
+/* 앞 예약 루프(25 ms). 늦은 박(이미 지난 시각)은 건너뛰고, 한 바퀴가 끝나면 「한 바퀴 전체 계획」으로 이어 붙인다(남은 계획으로 반복하지 않음) */
+function mtTick(){if(!MT.on)return;if(S.playing){mtStop('곡 재생을 시작해서 메트로놈을 멈췄어요.');return}
+ const LA=document.hidden?1.5:.12,now=ctx.currentTime;let guard=0;
+ while(guard++<20000){const p=MT.plan;
+  if(MT.k>=p.ev.length){if(MT.waiting)return;
+   if(MT.loopIdx>=0){MT.t0+=p.end;MT.plan=MT.lap;MT.k=0;MT.segs.push({t0:MT.t0,plan:MT.plan});if(MT.segs.length>6)MT.segs.shift();continue}
+   if(now>MT.t0+p.end+.05)mtFinish();return}
+  const ev=p.ev[MT.k],T=MT.t0+ev.t;if(T>=now+LA)return;if(T>=now-.005)mtClickAt(T,ev);MT.k++}}
+function mtFinish(){const L=mtList();
+ if(L&&L.auto){const nx=mtNextId(L);if(nx){MT.waiting=true;MT.waitUntil=performance.now()+L.gap*1000;MT.waitTm=setTimeout(()=>{MT.waitTm=0;MT.waiting=false;mtSelectSong(nx,true);mtStart()},L.gap*1000);return}}
+ mtStop()}
+function mtNextId(L,d=1){const sg=mtCur();if(!L||!sg)return null;const i=L.items.indexOf(sg.id);return i<0?null:L.items[i+d]||null}
+/* 재생 중 비율·구간 BPM 바뀜: 이미 예약한 박은 그대로, 아직 예약 안 한 첫 박부터 새 계획(박 시각이 뒤로 가거나 겹치지 않는다) */
+function mtReplanNow(){if(!MT.on||MT.waiting)return;const sg=mtCur();if(!sg)return;const o={only:MT.loopIdx,repeat:MT.loopIdx>=0},r=TM.replan(sg.sections,MT.plan,MT.k,sg.ratio,o);
+ MT.t0+=r.at;MT.plan=r.plan;MT.k=0;MT.lap=TM.buildPlan(sg.sections,sg.ratio,{only:MT.loopIdx});MT.segs.push({t0:MT.t0,plan:MT.plan});if(MT.segs.length>6)MT.segs.shift()}
+function mtHalt(){clearInterval(MT.tm);MT.tm=0;clearTimeout(MT.waitTm);MT.waitTm=0;MT.waiting=false;if(MT.raf){cancelAnimationFrame(MT.raf);MT.raf=0}
+ for(const s of MT.srcs.slice()){try{s.stop(0)}catch(_){}try{s.disconnect()}catch(_){}}MT.srcs=[];MT.on=false;mtWake()}
+function mtStop(msg){const was=MT.on;mtHalt();if(was)mtSave();mtPlayUi();mtRenderStage();if(msg)mtMsg(msg)}
+function mtStart(){const sg=mtCur();if(!sg||!sg.sections.length){mtMsg('구간이 없어요. 「구간 추가」를 눌러 주세요.');return}
+ if(S.playing)stop();mtAudio();try{if(ctx.state!=='running')ctx.resume().catch(()=>{})}catch(_){}mtHalt();
+ MT.sel=mtSecIdx(sg);MT.loopIdx=el('mtLoop').checked?MT.sel:-1;
+ MT.plan=TM.buildPlan(sg.sections,sg.ratio,{countIn:el('mtCount').checked,only:MT.loopIdx});MT.lap=TM.buildPlan(sg.sections,sg.ratio,{only:MT.loopIdx});
+ MT.t0=ctx.currentTime+.08;MT.k=0;MT.segs=[{t0:MT.t0,plan:MT.plan}];MT.log=[];MT.on=true;MT.pos=null;mtMsg('');
+ MT.tm=setInterval(mtTick,25);mtTick();mtPlayUi();mtWake();MT.raf=requestAnimationFrame(mtDraw)}
+const mtToggle=()=>MT.on?mtStop():mtStart();
+function mtPlayUi(){const b=el('mtPlay');b.textContent=MT.on?'■':'▶';b.setAttribute('aria-label',MT.on?'메트로놈 정지':'메트로놈 시작');b.setAttribute('aria-pressed',MT.on)}
+/* 화면: 소리와 맞추려고 출력 지연만큼 늦춰 본다 */
+function mtRingBuild(nb,acc){let h='<svg viewBox="0 0 120 120" width="100%" height="100%" focusable="false">';for(let k=0;k<nb;k++){const a=-Math.PI/2+2*Math.PI*k/nb,x=60+46*Math.cos(a),y=60+46*Math.sin(a),r=acc[k]===2?11:acc[k]===1?9:7;h+=`<circle class="mt-dot${acc[k]===2?' acc':acc[k]===1?' grp':''}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}"/>`}return h+'</svg>'}
+function mtShow(sg,si,beat,txt){const sec=sg.sections[si]||sg.sections[0],nb=TM.beatsPerBar(sec.num,sec.den,sec.unit),acc=TM.accOf(sec.groups,nb),k=nb+'|'+acc.join(''),U=MT.ui;
+ if(U.ring!==k){U.ring=k;el('mtRing').innerHTML=mtRingBuild(nb,acc);U.dot=-1}
+ if(U.dot!==beat){const ds=el('mtRing').querySelectorAll('.mt-dot');ds.forEach((d,i)=>d.classList.toggle('on',i===beat));U.dot=beat}
+ const set=(id,v)=>{if(U[id]!==v){U[id]=v;el(id).textContent=v}};set('mtBpm',fmtB(mtBpms(sg)[si]));set('mtUnit',TM.UNIT_SYM[sec.unit]+' BPM');set('mtRatio','×'+sg.ratio.toFixed(2));
+ set('mtSecPos',txt.sec);set('mtBarPos',txt.bar);set('mtNext',txt.next);
+ if(U.row!==si){U.row=si;document.querySelectorAll('#mtSecs .mtsec').forEach((r,i)=>r.classList.toggle('cur',i===si))}}
+function mtRenderStage(){const sg=mtCur(),pl=el('mtPlay');pl.disabled=!sg||!sg.sections.length;MT.ui={};
+ if(!sg||!sg.sections.length){el('mtRing').innerHTML='';for(const id of ['mtBpm'])el(id).textContent='—';el('mtSecPos').textContent='구간 없음';el('mtBarPos').textContent='';el('mtNext').textContent='';el('mtRatio').textContent='×1.00';return}
+ const i=mtSecIdx(sg),sec=sg.sections[i],bp=mtBpms(sg);mtShow(sg,i,-1,{sec:`구간 ${i+1}/${sg.sections.length}`,bar:`${sec.bars}마디 · ${sec.num}/${sec.den}`,next:i+1<sg.sections.length?`다음 ${fmtB(bp[i+1])} BPM`:'다음 끝'})}
+function mtDraw(){MT.raf=0;if(!MT.on)return;const sg=mtCur();if(!sg)return;
+ const now=ctx.currentTime-(ctx.outputLatency||ctx.baseLatency||0);let seg=MT.segs[0];for(const g of MT.segs)if(g.t0<=now)seg=g;
+ while(MT.segs.length>3&&MT.segs[1].t0<=now-1)MT.segs.shift();
+ const p=TM.posAt(seg.plan,now-seg.t0),bp=mtBpms(sg),cnt=p.s<0,si=cnt?(MT.loopIdx>=0?MT.loopIdx:0):Math.min(p.s,sg.sections.length-1),sec=sg.sections[si],before=p.i<0;
+ MT.pos={s:p.s,bar:p.bar,beat:p.beat,i:p.i};
+ let nx;if(MT.waiting)nx=`다음 곡 ${Math.max(0,Math.ceil((MT.waitUntil-performance.now())/1000))}초`;else if(MT.loopIdx>=0)nx='이 구간 반복';else nx=p.next?`다음 ${fmtB(bp[p.next.s])} BPM`:'다음 끝';
+ mtShow(sg,si,MT.waiting||before?-1:p.beat,{sec:MT.waiting?'곡 사이 쉬는 중':cnt?'카운트인':`구간 ${si+1}/${sg.sections.length}`,bar:cnt||MT.waiting?'':`마디 ${p.bar+1}/${sec.bars} · 박 ${p.beat+1}/${TM.beatsPerBar(sec.num,sec.den,sec.unit)}`,next:nx});
+ MT.raf=requestAnimationFrame(mtDraw)}
+/* 비율: 모든 구간에 같은 비율. 기준 구간에 BPM 을 넣으면 나머지가 따라가고, 모든 구간이 30~300 BPM 안에 들도록 비율을 제한한다 */
+function mtApplyTarget(target,note){const sg=mtCur();if(!sg)return;const a=mtAnchor(sg),r=TM.scaleTempos(sg.sections.map(x=>x.bpm),a,target);sg.ratio=r.ratio;
+ mtMsg((note?note+' · ':'')+(r.clamped?`모든 구간이 ${TM.BPM_MIN}~${TM.BPM_MAX} BPM 안에 들도록 비율을 맞췄어요(${a+1}번 구간 ${fmtB(r.bpms[a])} BPM).`:''));mtSave();mtAfterRatio()}
+function mtAfterRatio(){mtReplanNow();mtRenderStage();mtNowTexts();if(MT.on&&!MT.raf)MT.raf=requestAnimationFrame(mtDraw)}
+function mtNowTexts(){const sg=mtCur();if(!sg)return;const bp=mtBpms(sg);document.querySelectorAll('#mtSecs .mtsec').forEach((r,i)=>{const n=r.querySelector('.mt-now');if(n)n.textContent=sg.ratio===1||bp[i]==null?'':`→ ${fmtB(bp[i])} BPM`})}
+function mtTapHit(t=performance.now()/1000){const L=MT.tap;if(L.length&&t-L[L.length-1]>2)L.length=0;L.push(t);if(L.length>12)L.shift();const r=SingLab.tapBpm(L);
+ if(!r){mtMsg(`탭 ${L.length}번 · 3번 이상 누르면 BPM이 나옵니다.`);return null}mtApplyTarget(r.bpm,`탭 ${r.n}번 기준 약 ${fmtB(r.bpm)} BPM(추정)`);return r.bpm}
+/* ---- 곡·구간 편집 화면 ---- */
+function mtRenderSongs(){const sg=mtCur(),s=el('mtSong');s.innerHTML=MT.store.songs.map(x=>`<option value="${mtEsc(x.id)}">${mtEsc(x.title)}</option>`).join('')||'<option value="">곡 없음</option>';s.value=sg?sg.id:'';
+ el('mtTitle').value=sg?sg.title:'';el('mtTitle').disabled=!sg;el('mtKey').value=sg?sg.key:'';el('mtKey').disabled=!sg;el('mtDel').disabled=!sg;el('mtAddSec').disabled=!sg;el('mtListAdd').disabled=!sg;el('mtDel').textContent='곡 지우기'}
+function mtRowHtml(sg,s,i){const mt=s.num+'/'+s.den,ms=MT_METERS.includes(mt)?MT_METERS:[...MT_METERS,mt],nb=TM.beatsPerBar(s.num,s.den,s.unit),n=i+1;
+ return `<div class="mtsec" data-i="${i}"><label>이름<input type="text" class="mt-name" maxlength="12" value="${mtEsc(s.name)}" aria-label="${n}번 구간 이름"></label>
+ <label>BPM<input type="number" class="mt-bpm numin" min="${TM.BPM_MIN}" max="${TM.BPM_MAX}" step="0.1" inputmode="decimal" value="${s.bpm}" aria-label="${n}번 구간 BPM(원래 값)"></label>
+ <label>박자<select class="mt-meter" aria-label="${n}번 구간 박자">${ms.map(m=>`<option${m===mt?' selected':''}>${m}</option>`).join('')}</select></label>
+ <label>박 단위<select class="mt-unit" aria-label="${n}번 구간 박 단위">${TM.unitsFor(s.num,s.den).map(u=>`<option value="${u}"${u===s.unit?' selected':''}>${TM.UNIT_SYM[u]} ${TM.UNIT_KO[u]}</option>`).join('')}</select></label>
+ <label>마디 수<input type="number" class="mt-bars numin" min="1" max="999" step="1" inputmode="numeric" value="${s.bars}" aria-label="${n}번 구간 마디 수"></label>
+ <label>묶음<input type="text" class="mt-groups" maxlength="20" value="${s.groups.join('+')}" placeholder="예 2+2+3" aria-label="${n}번 구간 박 묶음(합 ${nb}박)"></label>
+ <span class="mt-now mono" aria-live="off"></span>
+ <div class="acts"><button type="button" class="btn sm mt-pick" aria-label="${n}번 구간 고르기">고르기</button><button type="button" class="ibtn mt-up" aria-label="${n}번 구간 위로"${i?'':' disabled'}>↑</button><button type="button" class="ibtn mt-dn" aria-label="${n}번 구간 아래로"${i<sg.sections.length-1?'':' disabled'}>↓</button><button type="button" class="ibtn mt-rm" aria-label="${n}번 구간 지우기">✕</button></div>
+ ${s.chords?`<div class="mt-ch mono" tabindex="0" role="region" aria-label="${n}번 구간 코드(추정)">${s.chords.map(mtEsc).join(' ')}</div>`:''}</div>`}
+function mtRenderSecs(){const sg=mtCur(),w=el('mtSecs');if(!sg){w.innerHTML='<p class="empty">곡이 없어요. 「새 곡」을 눌러 만드세요.</p>';return}
+ if(!sg.sections.length)w.innerHTML='<p class="empty">구간이 없어요. 「구간 추가」를 눌러 주세요.</p>';else w.innerHTML=sg.sections.map((s,i)=>mtRowHtml(sg,s,i)).join('');MT.ui.row=-1;mtNowTexts()}
+function mtRenderLists(){const s=MT.store,L=mtList(),sl=el('mtList');sl.innerHTML='<option value="">셋리스트 없음</option>'+s.lists.map(l=>`<option value="${mtEsc(l.id)}">${mtEsc(l.title)}</option>`).join('');sl.value=L?L.id:'';
+ el('mtListTitle').value=L?L.title:'';el('mtListTitle').disabled=!L;el('mtListDel').disabled=!L;el('mtAuto').checked=!!(L&&L.auto);el('mtAuto').disabled=!L;el('mtGap').value=L?L.gap:4;el('mtGap').disabled=!L;
+ const cur=mtCur(),it=el('mtItems');it.innerHTML=L?L.items.map((id,i)=>{const x=s.songs.find(y=>y.id===id);return x?`<li data-i="${i}"${cur&&x.id===cur.id?' class="cur" aria-current="true"':''}><span class="mt-it">${mtEsc(x.title)} <span class="muted small">${x.sections.length}구간</span></span><button type="button" class="btn sm mt-go" aria-label="${mtEsc(x.title)} 고르기">고르기</button><button type="button" class="ibtn mt-iu" aria-label="${i+1}번 곡 위로"${i?'':' disabled'}>↑</button><button type="button" class="ibtn mt-id" aria-label="${i+1}번 곡 아래로"${i<L.items.length-1?'':' disabled'}>↓</button><button type="button" class="ibtn mt-ir" aria-label="${i+1}번 곡 빼기">✕</button></li>`:''}).join(''):'';
+ el('mtPrevSong').disabled=!mtNextId(L,-1);el('mtNextSong').disabled=!mtNextId(L,1)}
+function mtRenderAll(){mtRenderSongs();mtRenderSecs();mtRenderLists();mtRenderStage();mtPlayUi()}
+function mtSelectSong(id,keep){const s=MT.store;if(!s.songs.some(x=>x.id===id))return;if(MT.on&&!keep)mtStop();s.cur.song=id;MT.sel=0;mtSave();mtRenderAll()}
+el('mtSong').onchange=()=>mtSelectSong(el('mtSong').value);
+el('mtTitle').onchange=()=>{const sg=mtCur();if(!sg)return;sg.title=el('mtTitle').value.slice(0,40).trim()||'이름 없음';mtSave();mtRenderSongs();mtRenderLists()};
+el('mtKey').onchange=()=>{const sg=mtCur();if(!sg)return;sg.key=el('mtKey').value.slice(0,8);mtSave()};
+el('mtNew').onclick=()=>{const s=MT.store;if(s.songs.length>=TM.LIM.songs){mtMsg(`곡은 ${TM.LIM.songs}개까지 둘 수 있어요.`);return}if(MT.on)mtStop();
+ const x=TM.normStore({songs:[{id:TM.newId('m',Date.now(),Math.random),title:'새 곡',sections:[{name:'1',bpm:100,bars:4}]}]}).songs[0];x.at=Date.now();s.songs.push(x);s.cur.song=x.id;MT.sel=0;mtSave();mtRenderAll();el('mtTitle').focus();el('mtTitle').select()};
+el('mtDel').onclick=()=>{const sg=mtCur();if(!sg)return;if(!MT.delArm){MT.delArm=setTimeout(()=>{MT.delArm=0;el('mtDel').textContent='곡 지우기'},3000);el('mtDel').textContent='한 번 더 누르면 지웁니다';return}
+ clearTimeout(MT.delArm);MT.delArm=0;if(MT.on)mtStop();MT.store=TM.removeSong(MT.store,sg.id);MT.sel=0;mtSave();mtRenderAll();mtMsg(`「${sg.title}」을(를) 지웠어요.`)};
+function mtEditSec(i,patch,bpmOnly){const sg=mtCur();if(!sg||!sg.sections[i])return false;const ns=TM.normSection({...sg.sections[i],...patch});
+ if(!ns){mtMsg('값이 올바르지 않아 바꾸지 않았어요.');mtRenderSecs();return false}
+ if(patch.chords===undefined&&sg.sections[i].chords&&ns.bars!==sg.sections[i].bars)delete ns.chords;
+ sg.sections[i]=ns;const r=TM.clampRatio(sg.sections.map(x=>x.bpm),sg.ratio);if(r.ratio!==sg.ratio){sg.ratio=r.ratio;mtMsg('비율이 모든 구간 30~300 BPM 안에 들도록 조정됐어요.')}
+ mtSave();if(MT.on){if(bpmOnly)mtReplanNow();else mtStop('구간 구성을 바꿔서 메트로놈을 멈췄어요. 다시 시작해 주세요.')}return true}
+el('mtSecs').addEventListener('change',e=>{const r=e.target.closest('.mtsec');if(!r)return;const i=+r.dataset.i,sg=mtCur(),c=e.target.classList,s=sg.sections[i];
+ if(c.contains('mt-name')){mtEditSec(i,{name:e.target.value},true);return}
+ if(c.contains('mt-bpm')){const v=+e.target.value;if(!(v>=TM.BPM_MIN&&v<=TM.BPM_MAX)){mtMsg(`BPM은 ${TM.BPM_MIN}~${TM.BPM_MAX} 사이로 넣어 주세요.`);e.target.value=s.bpm;return}if(mtEditSec(i,{bpm:v},true)){e.target.value=sg.sections[i].bpm;mtRenderStage();mtNowTexts()}return}
+ if(c.contains('mt-bars')){if(mtEditSec(i,{bars:+e.target.value,chords:undefined})){mtRenderSecs();mtRenderStage()}return}
+ if(c.contains('mt-meter')){const [n,d]=e.target.value.split('/').map(Number);if(mtEditSec(i,{num:n,den:d,unit:null,groups:null,chords:undefined})){mtRenderSecs();mtRenderStage()}return}
+ if(c.contains('mt-unit')){if(mtEditSec(i,{unit:e.target.value,groups:null})){mtRenderSecs();mtRenderStage()}return}
+ if(c.contains('mt-groups')){const nb=TM.beatsPerBar(s.num,s.den,s.unit),g=e.target.value.trim()===''?null:TM.parseGroups(e.target.value,nb);if(e.target.value.trim()!==''&&!g){mtMsg(`묶음은 합이 ${nb}박이어야 해요(예 2+2+3).`);e.target.value=s.groups.join('+');return}if(mtEditSec(i,{groups:g}))mtRenderSecs()}});
+el('mtSecs').addEventListener('click',e=>{const r=e.target.closest('.mtsec'),b=e.target.closest('button');if(!r||!b)return;const i=+r.dataset.i,sg=mtCur(),c=b.classList;
+ if(c.contains('mt-pick')){MT.sel=i;if(MT.on&&el('mtLoop').checked){MT.loopIdx=i;mtReplanNow()}mtRenderStage();return}
+ const mv=(j)=>{if(MT.on)mtStop('구간 순서를 바꿔서 메트로놈을 멈췄어요.');const a=sg.sections;[a[i],a[j]]=[a[j],a[i]];MT.sel=j;mtSave();mtRenderSecs();mtRenderStage()};
+ if(c.contains('mt-up')&&i>0)mv(i-1);else if(c.contains('mt-dn')&&i<sg.sections.length-1)mv(i+1);
+ else if(c.contains('mt-rm')){if(MT.on)mtStop('구간을 지워서 메트로놈을 멈췄어요.');sg.sections.splice(i,1);MT.sel=Math.max(0,Math.min(MT.sel,sg.sections.length-1));const r2=TM.clampRatio(sg.sections.map(x=>x.bpm),sg.ratio);sg.ratio=r2.ratio;mtSave();mtRenderSecs();mtRenderStage()}});
+el('mtAddSec').onclick=()=>{const sg=mtCur();if(!sg)return;if(sg.sections.length>=TM.LIM.secs){mtMsg(`구간은 ${TM.LIM.secs}개까지 둘 수 있어요.`);return}if(MT.on)mtStop('구간을 더해서 메트로놈을 멈췄어요.');
+ const l=sg.sections[sg.sections.length-1],n=TM.normSection({name:String(sg.sections.length+1),bpm:l?l.bpm:100,num:l?l.num:4,den:l?l.den:4,unit:l&&l.unit,bars:4});sg.sections.push(n);MT.sel=sg.sections.length-1;mtSave();mtRenderSecs();mtRenderStage()};
+/* 재생 줄 단추 */
+el('mtPlay').onclick=mtToggle;
+el('mtBpm').onclick=()=>{const sg=mtCur();if(!sg)return;const i=el('mtBpmIn');i.hidden=false;i.value=fmtB(mtBpms(sg)[mtAnchor(sg)]);i.focus();i.select()};
+{const i=el('mtBpmIn'),commit=()=>{if(i.hidden)return;i.hidden=true;const v=+i.value,sg=mtCur();if(sg&&i.value!==''&&v>=20&&v<=300)mtApplyTarget(v)};
+ i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();commit();el('mtBpm').focus()}else if(e.key==='Escape'){e.stopPropagation();i.hidden=true;el('mtBpm').focus()}};i.onblur=commit}
+const mtStep=d=>{const sg=mtCur();if(!sg)return;mtApplyTarget(TM.round1(mtBpms(sg)[mtAnchor(sg)]+d))};
+el('mtDn').onclick=()=>mtStep(-1);el('mtUp').onclick=()=>mtStep(1);
+el('mtOrig').onclick=()=>{const sg=mtCur();if(!sg)return;sg.ratio=1;mtMsg('원래 BPM으로 돌렸어요.');mtSave();mtAfterRatio()};
+el('mtTap').onclick=()=>mtTapHit();
+el('mtLoop').onchange=()=>{if(!MT.on||MT.waiting)return;const sg=mtCur(),e=MT.plan.ev[MT.k],cur=e&&e.s>=0?e.s:MT.pos&&MT.pos.s>=0?MT.pos.s:MT.sel;if(el('mtLoop').checked){MT.sel=Math.min(cur,sg.sections.length-1);MT.loopIdx=MT.sel}else MT.loopIdx=-1;mtReplanNow()};
+/* 크게 보기: 전체 화면 덮개(전체 화면 API는 쓰지 않음). 켜져 있고 소리가 나는 동안 화면 꺼짐 방지를 요청한다(없거나 실패해도 조용히 넘어감) */
+async function mtWake(){try{if(MT.fs&&MT.on&&navigator.wakeLock&&!MT.wake){const w=await navigator.wakeLock.request('screen');MT.wake=w;w.addEventListener('release',()=>{if(MT.wake===w)MT.wake=null})}
+ else if(!(MT.fs&&MT.on)&&MT.wake){const w=MT.wake;MT.wake=null;await w.release()}}catch(e){MT.wake=null}}
+function mtFull(on){MT.fs=!!on;const st=el('mtStage'),b=el('mtFull');st.classList.toggle('full',MT.fs);b.setAttribute('aria-pressed',MT.fs);b.textContent=MT.fs?'크게 보기 끄기':'크게 보기';
+ if(MT.fs){st.setAttribute('role','dialog');st.setAttribute('aria-modal','true');st.removeAttribute('aria-labelledby');st.setAttribute('aria-label','메트로놈 크게 보기. Esc 로 닫기')}else{st.setAttribute('role','group');st.removeAttribute('aria-modal');st.removeAttribute('aria-label');st.setAttribute('aria-labelledby','hMtNow')}
+ mtWake();b.focus()}
+el('mtFull').onclick=()=>mtFull(!MT.fs);
+/* 단축키: 메트로놈 패널 안(또는 크게 보기)에서 Space = 시작/정지. 전역 처리기 줄은 고치지 않고 캡처 단계에서 가로챈다 */
+{const scope=t=>MT.fs||!!(t&&t.closest&&t.closest('#mtPanel')),skip=e=>e.ctrlKey||e.metaKey||e.altKey||typing(e.target)||el('keysheet').open||!scope(e.target);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&MT.fs&&!el('keysheet').open){e.preventDefault();e.stopImmediatePropagation();mtFull(false);return}
+  if(e.code!=='Space'||skip(e))return;if(e.target.tagName==='SUMMARY'){e.stopImmediatePropagation();return}e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)mtToggle()},true);
+ document.addEventListener('keyup',e=>{if(e.code!=='Space'||skip(e))return;e.stopImmediatePropagation();if(e.target.tagName!=='SUMMARY')e.preventDefault()},true)}
+/* 숨김·복귀: 숨겨진 탭은 타이머가 느려지므로 앞 예약을 길게(1.5초). 복귀 때 오디오가 멈춰 있으면 깨우고, 못 깨우면 멈추고 안내 */
+document.addEventListener('visibilitychange',()=>{if(!MT.on)return;if(document.hidden)return;try{if(ctx.state!=='running')ctx.resume().catch(()=>{})}catch(_){}mtWake();mtTick();
+ setTimeout(()=>{if(MT.on&&ctx.state!=='running')mtStop('화면을 다시 켜면 메트로놈을 처음부터 다시 눌러 주세요.')},700)});
+addEventListener('pagehide',()=>{if(MT.on)mtHalt()});
+/* 셋리스트 */
+function mtListEdit(fn){const L=mtList();if(!L)return;fn(L);mtSave();mtRenderLists()}
+el('mtList').onchange=()=>{MT.store.cur.list=el('mtList').value||null;mtSave();mtRenderLists()};
+el('mtListNew').onclick=()=>{const s=MT.store;if(s.lists.length>=TM.LIM.lists){mtMsg(`셋리스트는 ${TM.LIM.lists}개까지 둘 수 있어요.`);return}const l={id:TM.newId('l',Date.now(),Math.random),title:'셋리스트 '+(s.lists.length+1),items:[],gap:4,auto:false};s.lists.push(l);s.cur.list=l.id;mtSave();mtRenderLists();el('mtListTitle').focus();el('mtListTitle').select()};
+el('mtListTitle').onchange=()=>mtListEdit(L=>{L.title=el('mtListTitle').value.slice(0,40).trim()||'셋리스트'});
+el('mtListDel').onclick=()=>{const L=mtList();if(!L)return;MT.store.lists=MT.store.lists.filter(x=>x!==L);MT.store.cur.list=null;mtSave();mtRenderLists();mtMsg(`셋리스트 「${L.title}」을(를) 지웠어요(곡은 그대로).`)};
+el('mtListAdd').onclick=()=>{const sg=mtCur();if(!sg)return;let L=mtList();if(!L){el('mtListNew').click();L=mtList();if(!L)return}if(L.items.length>=TM.LIM.items){mtMsg('셋리스트가 가득 찼어요.');return}L.items.push(sg.id);mtSave();mtRenderLists();mtMsg(`「${sg.title}」을(를) 「${L.title}」에 넣었어요.`)};
+el('mtItems').addEventListener('click',e=>{const li=e.target.closest('li'),b=e.target.closest('button');if(!li||!b)return;const i=+li.dataset.i,c=b.classList;
+ if(c.contains('mt-go'))mtSelectSong(mtList().items[i]);
+ else mtListEdit(L=>{if(c.contains('mt-iu')&&i>0)[L.items[i-1],L.items[i]]=[L.items[i],L.items[i-1]];else if(c.contains('mt-id')&&i<L.items.length-1)[L.items[i+1],L.items[i]]=[L.items[i],L.items[i+1]];else if(c.contains('mt-ir'))L.items.splice(i,1)})});
+const mtGo=d=>{const nx=mtNextId(mtList(),d);if(!nx)return;const was=MT.on;mtSelectSong(nx);if(was)mtStart()};
+el('mtPrevSong').onclick=()=>mtGo(-1);el('mtNextSong').onclick=()=>mtGo(1);
+el('mtAuto').onchange=()=>mtListEdit(L=>{L.auto=el('mtAuto').checked});
+el('mtGap').onchange=()=>mtListEdit(L=>{const g=Math.round(+el('mtGap').value);L.gap=g>=0&&g<=30?g:4;el('mtGap').value=L.gap});
+/* 파일로 받기 / 불러오기(메트로놈 기록만. 불러온 곡·셋리스트는 새 번호를 받아 기존 것을 덮지 않는다) */
+el('mtExport').onclick=()=>{const d=new Date(),ymd=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');dl(JSON.stringify(TM.normStore(MT.store),null,1),'application/json',`metronome_${ymd}.json`);mtMsg('메트로놈 곡·셋리스트를 파일로 받았어요.')};
+el('mtImport').onclick=()=>el('mtFile').click();
+el('mtFile').onchange=async()=>{const f=el('mtFile').files[0];el('mtFile').value='';if(!f)return;if(f.size>2e6){mtMsg('파일이 너무 커서 불러오지 않았어요.');return}
+ try{const o=JSON.parse(await f.text()),r=TM.mergeStore(MT.store,o);if(MT.on)mtStop();MT.store=r.store;mtSave();mtRenderAll();mtMsg(r.addedSongs||r.addedLists?`곡 ${r.addedSongs}개·셋리스트 ${r.addedLists}개를 가져왔어요(새 번호로 더함, 기존 것은 그대로).`:'가져올 곡이 없었어요.')}catch(e){mtMsg('이 파일은 메트로놈 기록으로 읽을 수 없어요.')}};
+/* 곡 -> 메트로놈: 박 지도·구간·코드 추정의 숫자만 담는다(원본 음원은 담지 않음) */
+el('stmToMetro').onclick=()=>{const secs=STM.secs,m=el('stmMsg');if(!secs.length)return;const s=MT.store;if(s.songs.length>=TM.LIM.songs){m.textContent=`메트로놈 곡이 ${TM.LIM.songs}개로 가득 찼어요.`;return}
+ const x=TM.normStore({songs:[{id:TM.newId('m',Date.now(),Math.random),title:song.title||'곡',ratio:1,src:song.id==='user'?{kind:'upload',name:song.title}:{kind:'sample',id:song.id},sections:secs}]}).songs[0];if(!x){m.textContent='담을 구간이 없어요.';return}x.at=Date.now();
+ if(MT.on)mtStop();s.songs.push(x);s.cur.song=x.id;MT.sel=0;mtSave();mtRenderAll();el('mtPanel').open=true;el('mtPanel').scrollIntoView({block:'nearest'});
+ const tri=song.arr&&song.arr.meter&&song.arr.meter.triple>=.5;mtMsg(`구간 ${secs.length}개를 담았습니다(박 지도·구간·코드 추정. 4/4로 가정했어요).`+(tri?' 3박 계열일 수 있어요. 구간 박자를 확인해 주세요.':''));m.textContent=`메트로놈에 ${secs.length}개 구간을 담았어요.`};
+mtLoad();mtRenderAll();window.MT=MT;window.mtTick=mtTick;window.mtTapHit=mtTapHit;window.mtStart=mtStart;window.mtStop=mtStop;
 /* 마디별 소리 대역 활동 히트맵(채보 탭). 값은 곡 안 0~1, 악기 이름은 붙이지 않는다. 마디 번호·칸을 누르면 그 마디 반복 */
 function renderBands(){const pn=el('bandPanel'),br=song&&song.bandRows;if(!br||!br.rows.length){pn.hidden=true;el('bandGrid').innerHTML='';return}pn.hidden=false;const B=br.bars,g=el('bandGrid');g.style.gridTemplateColumns=`minmax(9.5em,auto) repeat(${B},minmax(24px,1fr))`;
  let h='<span class="bl"></span>';for(let b=0;b<B;b++)h+=`<button class="bn" type="button" data-b="${b}" aria-label="${b+1}마디 반복${br.rows.map(r=>` · ${r.label.replace(/\(.*\)/,'')} ${r.v[b]}`).join('')}">${b+1}</button>`;
