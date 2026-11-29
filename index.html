@@ -833,6 +833,7 @@ body[data-tab=practice][data-acc="0"] :is(#home,.now,.scrub),body[data-tab=pract
 @media(prefers-reduced-motion:no-preference){.sheet[open]{animation:sheetUp .18s ease-out}}
 /* 녹음 탭 */
 #tab-rec #recSong{margin:0 0 var(--s3)}
+.bardetail{overflow-x:auto;max-width:100%} /* 320px 에서 마디 상세 표가 화면 밖으로 나가던 것(개편 전부터) */
 </style>
 </head>
 <body>
@@ -1249,7 +1250,7 @@ body[data-tab=practice][data-acc="0"] :is(#home,.now,.scrub),body[data-tab=pract
           <details class="help"><summary>도움말 · 박자 고치기</summary><p>박자 추정이 틀리면 BPM(절반·두 배도 확인)과 첫 박 위치를 고치고 다시 맞추세요. 「탭 템포」는 노래를 들으며 박마다 눌러 BPM을 재는 도구입니다(최근 9번, 2초 쉬면 새로 시작). 채보 모델은 다시 돌지 않습니다. 박자를 다시 맞추면 고친 코드는 초기화됩니다.</p></details>
           <span class="muted" style="font-size:.78rem" id="saveNote"></span>
           <label class="btn sm" id="relinkLab" for="relink" hidden>원곡 파일 다시 고르기(재생용)<input type="file" id="relink" accept="audio/*" hidden></label>
-          <div class="row"><a class="btn primary sm" href="#practice" id="openDemo">연습실에서 열기</a><a class="btn sm" href="#score">채보 보기</a><a class="btn sm" href="#guide">편곡 가이드</a></div></div>
+          <div class="row"><a class="btn primary sm" href="#metro" data-acc="1" id="openDemo">연습실에서 열기</a><a class="btn sm" href="#song/analysis">분석 보기</a><a class="btn sm" href="#chord">코드 보기</a></div></div>
         <div class="notice warn" id="err" hidden style="margin-top:.8rem" role="alert"></div>
       </div>
     </div>
@@ -1280,7 +1281,7 @@ body[data-tab=practice][data-acc="0"] :is(#home,.now,.scrub),body[data-tab=pract
     <p class="note" id="fuMsg" role="status" style="margin:0">멜로디(채보 윗선)에 맞춰 부르면 내 음높이가 롤 위에 선으로 그려집니다.</p>
     <details class="help"><summary>도움말</summary><p>이어폰을 쓰면 반주가 마이크로 새어 들어가지 않아 더 정확합니다. 마이크 소리는 브라우저 안에서만 처리하고 저장하거나 보내지 않습니다. 정지하면 마이크가 꺼지고 마디별 결과가 나옵니다.</p></details>
     <div id="fuSumm" style="overflow-x:auto"></div></div></details>
-  <div class="panel bardetail" id="bardetail"></div>
+  <div class="panel bardetail" id="bardetail" tabindex="0" role="region" aria-label="마디 상세 (가로로 스크롤)"></div>
   <details class="panel bandpanel" id="bandPanel" hidden open><summary class="sh">마디별 소리 대역 활동 (올린 곡)</summary>
     <p class="note" style="margin:.4rem 0">마디마다 어느 소리 대역에 에너지가 있는지를 곡 안에서 0~1로 바꿔 보여 줍니다(진할수록 그 곡에서 큼). <b>신호 대역 추정, 악기 판정 아님</b>. 마디 번호나 칸을 누르면 그 마디를 반복합니다.</p>
     <div class="bandwrap" tabindex="0" role="region" aria-label="마디별 소리 대역 활동 (가로로 스크롤)"><div id="bandGrid"></div></div>
@@ -2474,7 +2475,7 @@ function stmRender(){const pn=el('stmPanel');if(!song||!BARS){pn.hidden=true;ret
  const secs=stmSecs(),pct=Math.round(rate()*100);STM.secs=secs;pn.hidden=!secs.length;if(!secs.length)return;
  let a=0;el('stmCards').innerHTML=secs.map((s,i)=>{const a0=a;a+=s.bars;const bpm=TM.songBpm(s.bpm,pct);
   return `<button type="button" class="stmc" data-s="${i}" data-a="${a0}" data-b="${a}" aria-label="${mtEsc(stmName(s))} ${a0+1}에서 ${a}마디, ${fmtB(bpm)} BPM(추정). 누르면 이 구간 반복"><b>${mtEsc(stmName(s))}</b><span class="bp mono">${fmtB(bpm)}</span><span class="mu">${a0+1}–${a}마디 · 4/4 · ${s.bars}마디</span></button>`}).join('');
- const an=el('stmAnchor'),keep=an.value;an.innerHTML=secs.map((s,i)=>`<option value="${i}">${mtEsc(stmName(s))} · ${fmtB(TM.songBpm(s.bpm,pct))} BPM</option>`).join('');an.value=+keep<secs.length?keep:'0';
+ const an=el('stmAnchor'),keep=an.value;an.innerHTML=secs.map((s,i)=>`<option value="${i}">${mtEsc(stmName(s))} · ${fmtB(TM.songBpm(s.bpm,pct))} BPM</option>`).join('');an.value=keep!==''&&+keep<secs.length?keep:'0'; /* 처음엔 keep 이 빈 값이라 선택이 비어 보였다 */
  const tg=el('stmTarget');if(document.activeElement!==tg)tg.value=fmtB(TM.songBpm((secs[+an.value]||secs[0]).bpm,pct));
  el('stmNote').textContent=song.bm?'구간 BPM은 박 지도에서 잰 추정입니다. 원곡이 구간마다 빠르기가 달라도 속도 %는 모든 구간에 같이 적용됩니다.':'이 곡은 고정 박이라 모든 구간이 같은 BPM입니다(올린 곡의 BPM은 추정).';STM.cur=-2}
 function stmIndexOf(bar){let a=0;for(let i=0;i<STM.secs.length;i++){a+=STM.secs[i].bars;if(bar<a)return i}return STM.secs.length-1}
