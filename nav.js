@@ -31,8 +31,8 @@ function resolve(hash,o){
 function hashOf(tab,sub){const h=HASH[tab]||'metro';return sub&&((tab==='upload'&&SONG_SUBS.includes(sub))||(tab==='sing'&&EAR_SUBS.includes(sub)))?h+'/'+sub:h}
 /* 박 막대 칸: acc 는 TempoMap.accOf 결과(2=마디 첫 박, 1=묶음 첫 박, 0=그 밖). beat<0 이면 모두 꺼짐 */
 function beatCells(nb,acc,beat){const out=[];for(let i=0;i<nb;i++){const v=acc&&acc[i];out.push({k:v===2?'a2':v===1?'a1':'n',on:i===beat})}return out}
-/* 테마: 지금 값(cur)을 뒤집은 값이 기기 설정(sys)과 같으면 저장을 지우고(null) 기기를 따른다 */
-function nextTheme(cur,sys){const t=cur==='dark'?'light':'dark';return {set:t===sys?null:t}}
+/* 테마(결정 1 B): 기본은 다크이고 기기 설정은 따르지 않는다. 다크에서 누르면 저장할 값 'light', 라이트에서 누르면 null(저장을 지우고 기본 다크로). sys 는 받아도 쓰지 않는다 */
+function nextTheme(cur){return {set:cur==='light'?null:'light'}}
 /* 곡 모드 ±1 BPM: 화면에 보이는 BPM(소수 한 자리)에 d 를 더한 값에 가장 가까운 속도 %. 반올림해도 같으면 pct+d, 25~110 으로 자른다 */
 function bpmStepPct(base,pct,d,o){const mn=(o&&o.min)||25,mx=(o&&o.max)||110,r1=x=>Math.round(x*10)/10;
  let np=Math.round(100*(r1(base*pct/100)+d)/base);if(np===pct)np=pct+d;return Math.max(mn,Math.min(mx,np))}

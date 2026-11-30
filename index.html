@@ -4,8 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>커버 연습실</title>
-<meta name="theme-color" content="#EEE9DA" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#1C1610" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#111318">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -25,40 +24,41 @@
 <meta name="twitter:title" content="커버 연습실">
 <meta name="twitter:description" content="연습용 반주 플레이어, 채보, 편곡 가이드, 시창·청음을 브라우저에서. 올린 파일은 브라우저 밖으로 나가지 않습니다.">
 <meta name="twitter:image" content="https://marty0215.github.io/cover-practice-room/icons/og-image.png">
-<script>try{var t=localStorage.getItem('pr-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800&family=Inter+Tight:wght@600;800&family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800&family=Inter+Tight:wght@600;800&family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap"></noscript>
+<script>try{var t=localStorage.getItem('pr-theme');if(t==='light'){document.documentElement.setAttribute('data-theme','light');var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content','#F6F7F9')}}catch(e){}</script>
 <style>
-/* 연습 도구형 앱 화면: 상단 바 · 짧은 히어로 · 코드 띠(고정) · 탭 · 하단 고정 트랜스포트. 토큰은 :root(라이트) / 다크(시스템·수동). 파트 색은 모든 화면에서 같다 */
+/* 토큰(P3 디자인 시스템): 다크가 기본이며 기기 설정(prefers-color-scheme)은 따르지 않는다. 라이트는 #themeBtn 으로 직접 고른 [data-theme="light"] 만. 예전 변수 이름은 새 토큰의 별칭으로 남긴다(다른 코드·캔버스 css() 가 읽음) */
 :root{
-  --grain-light:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .12 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E"); --grain-dark:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .93 0 0 0 0 .86 0 0 0 0 .66 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E"); --grain-url:var(--grain-light); --grain-blend:multiply;
-  --bg:#EEE9DA; --surface:#FAF7EE; --surface-2:#E5DFCB; --border:#D4CCB2; --control-border:#7A7257;
-  --text:#23280B; --text-muted:#585741; --accent:#465016; --on-accent:#F3F0E2; --loop:#8A3B12;
-  --accent-soft:rgba(70,80,22,.10); --loop-soft:rgba(138,59,18,.12);
-  --ticket:#465016; --ticket-ink:#E9E6D3; --grain:.07;
-  --bass:#2A52B8; --drums:#A2360A; --keys:#6A2DD2; --guitar:#09663F; --score:#575C6E; --vocal:#A31D69; --edit:#0A666E;
-  --ok:#176536; --warn:#854C06;
-  --display:"Archivo","Noto Sans KR",system-ui,sans-serif;
-  --body:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
-  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
-  --hit:36px; --s1:.25rem; --s2:.5rem; --s3:.75rem; --s4:1rem; --s5:1.5rem; --s6:2rem; color-scheme:light }
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
-  --bg:#1C1610; --surface:#261E16; --surface-2:#30261C; --border:#45392B; --control-border:#8E8268;
-  --text:#ECE7D3; --text-muted:#B4AB91; --accent:#BCC873; --on-accent:#1C2008; --loop:#F0A85A;
-  --accent-soft:rgba(188,200,115,.14); --loop-soft:rgba(240,168,90,.16);
-  --ticket:#333A10; --ticket-ink:#E9E6D3; --grain:.05; --grain-url:var(--grain-dark); --grain-blend:screen;
-  --bass:#5B8CFF; --drums:#FF8A4C; --keys:#B48CFF; --guitar:#4ED6A0; --score:#A7ADC2; --vocal:#FF7AC2; --edit:#5FE0E8;
-  --ok:#4FC77F; --warn:#E0A24A; color-scheme:dark } }
-:root[data-theme="dark"]{
-  --bg:#1C1610; --surface:#261E16; --surface-2:#30261C; --border:#45392B; --control-border:#8E8268;
-  --text:#ECE7D3; --text-muted:#B4AB91; --accent:#BCC873; --on-accent:#1C2008; --loop:#F0A85A;
-  --accent-soft:rgba(188,200,115,.14); --loop-soft:rgba(240,168,90,.16);
-  --ticket:#333A10; --ticket-ink:#E9E6D3; --grain:.05; --grain-url:var(--grain-dark); --grain-blend:screen;
-  --bass:#5B8CFF; --drums:#FF8A4C; --keys:#B48CFF; --guitar:#4ED6A0; --score:#A7ADC2; --vocal:#FF7AC2; --edit:#5FE0E8;
-  --ok:#4FC77F; --warn:#E0A24A; color-scheme:dark }
-@media(max-width:700px){:root{--hit:44px}}
+  color-scheme:dark;
+  --bg:#111318; --side:#191C22; --panel:#222630; --raised:#2A2F3A; --press:#323846;
+  --line:#303640; --line-strong:#707A8C;
+  --text:#F4F5F7; --text-2:#929BAD; --text-dis:#5B6372;
+  --accent:#9AA9EF; --on-accent:#111318; --accent-hover:#AEBBF3; --accent-press:#8797E4; --accent-soft:rgba(154,169,239,.16);
+  --vocal:#77D7BD; --rec:#EF7880; --rec-soft:rgba(239,120,128,.16); --warn:#E5B567; --edit:#8FD3E8;
+  --tr-guitar:#D9A86C; --tr-keys:#C99BD6; --tr-bass:#6FB3E0; --tr-drums:#B5C27A; --tr-melody:#B8C2CC; --tr-take:var(--vocal); --tr-score:var(--text-2);
+  --font-ui:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard Variable",Pretendard,"Malgun Gothic","Noto Sans KR","Segoe UI",system-ui,sans-serif;
+  --font-mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --r-xs:3px; --r-sm:6px; --r-md:8px; --r-lg:10px; --ctl-h:32px;
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px; --sp-6:32px;
+  --dur-1:80ms; --dur-2:140ms; --dur-3:200ms; --ease:cubic-bezier(.2,0,0,1);
+  --shadow-pop:0 8px 24px rgba(0,0,0,.40);
+  /* 별칭(P3 8절) */
+  --surface:var(--panel); --surface-2:var(--raised); --border:var(--line); --control-border:var(--line-strong); --text-muted:var(--text-2);
+  --loop:var(--accent); --loop-soft:rgba(154,169,239,.12);
+  --bass:var(--tr-bass); --keys:var(--tr-keys); --guitar:var(--tr-guitar); --drums:var(--tr-drums); --score:var(--tr-score); --ok:var(--vocal);
+  --display:var(--font-ui); --body:var(--font-ui); --mono:var(--font-ui);
+  --hit:var(--ctl-h); --s1:var(--sp-1); --s2:var(--sp-2); --s3:var(--sp-3); --s4:var(--sp-4); --s5:var(--sp-5); --s6:var(--sp-6);
+  --sh:var(--shadow-pop) }
+:root[data-theme="light"]{
+  color-scheme:light;
+  --bg:#F6F7F9; --side:#EEF0F3; --panel:#FFFFFF; --raised:#EEF0F4; --press:#E2E6EC;
+  --line:#D9DDE3; --line-strong:#7D8595;
+  --text:#14171D; --text-2:#5A6272; --text-dis:#8B93A3;
+  --accent:#4453B8; --on-accent:#FFFFFF; --accent-hover:#3745A0; --accent-press:#2E3A8C; --accent-soft:rgba(68,83,184,.10);
+  --vocal:#17725C; --rec:#B4323D; --rec-soft:rgba(180,50,61,.10); --warn:#7A5200; --edit:#1F6C86;
+  --tr-guitar:#8A5A1F; --tr-keys:#7D4A92; --tr-bass:#25638F; --tr-drums:#586626; --tr-melody:#4F5965;
+  --loop-soft:rgba(68,83,184,.10);
+  --shadow-pop:0 8px 24px rgba(0,0,0,.16) }
+@media (max-width:767px),(pointer:coarse){:root{--ctl-h:44px}}
 .upd{border-color:var(--accent);color:var(--accent);cursor:pointer;font:inherit;font-size:.78rem;font-weight:700}
 .swnote{margin-left:.6rem;color:var(--ok);font-size:.82rem}
 
@@ -82,7 +82,7 @@ button:disabled{cursor:not-allowed;opacity:.45}
 .muted{color:var(--text-muted)}
 .small{font-size:.85rem}
 .in{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-kbd,.kbd{font-family:var(--mono);font-size:.78rem;border:1px solid var(--control-border);border-radius:4px;padding:0 .35rem;background:var(--surface)}
+kbd,.kbd,code{font-family:var(--font-mono);font-size:.78rem;border:1px solid var(--control-border);border-radius:4px;padding:0 .35rem;background:var(--surface)}
 
 /* 공통 컨트롤 */
 .btn,.ibtn{font:inherit;min-height:var(--hit);min-width:var(--hit);border:1px solid var(--control-border);background:var(--surface);color:var(--text);border-radius:8px;padding:0 .9rem;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:.4rem;text-decoration:none;line-height:1.2;cursor:pointer}
@@ -297,7 +297,7 @@ canvas{display:block;width:100%;height:auto}
 .mb.on{background:var(--accent);border-color:var(--accent)}
 .mtpos{display:flex;gap:.4rem 1rem;flex-wrap:wrap;justify-content:center;font-family:var(--mono);font-size:.85rem;color:var(--text-muted)}
 .mtstage.full{position:fixed;inset:0;z-index:100;border-radius:0;border:0;background:var(--bg);align-content:center;overflow:auto;padding:var(--s4);color-scheme:dark;color:var(--text);
- --bg:#0A0A0B;--surface:#141416;--surface-2:#1C1C1F;--border:rgba(255,255,255,.09);--control-border:#7C7C85;--text:#F2F1EE;--text-muted:#A3A3AB;--accent:#FF5A45;--on-accent:#0A0A0B;--loop:#FF9A5C;--accent-soft:rgba(255,90,69,.13);--loop-soft:rgba(255,154,92,.14)} /* 크게 보기는 기기 테마와 상관없이 늘 어둡다 */
+ --bg:#111318;--surface:#222630;--surface-2:#2A2F3A;--border:#303640;--control-border:#707A8C;--text:#F4F5F7;--text-muted:#929BAD;--accent:#9AA9EF;--on-accent:#111318;--loop:#9AA9EF;--accent-soft:rgba(154,169,239,.16);--loop-soft:rgba(154,169,239,.12)} /* 크게 보기는 기기 테마와 상관없이 늘 어둡다 */
 .mtstage.full .mtbpm{font-size:clamp(4rem,22vw,12rem)}.mtstage.full .mtbig .u{font-size:clamp(1.2rem,4vw,2.4rem)}
 .mtstage.full .mtbeat{height:min(22vh,150px);width:min(86vw,720px);gap:min(1.4vw,14px)}.mtstage.full .mb{max-width:none}.mtstage.full .mb.a1{height:72%}.mtstage.full .mb.a2{height:100%}.mtstage.full .mb:not(.a1):not(.a2){height:50%}.mtstage.full .mtpos{font-size:clamp(1rem,3vw,1.6rem)}.mtstage.full .mtx,.mtstage.full .sh{display:none}
 .mtsecs{display:grid;gap:.5rem;min-width:0}
@@ -379,16 +379,16 @@ details.rcp[open]>summary{margin-bottom:var(--s2)}
 .rcp-try h4{margin:0 0 .35rem;font-size:.92rem}
 #recipeBody>.rcp-ok{margin:var(--s3) 0 0;max-width:44em}
 /* 샘플로 배우는 5분 수업: 연습 탭 입구 카드, 탭을 옮겨도 남는 진행 막대, 사이드바의 작은 입구 */
-.lsn{border-left:4px solid var(--ticket)}
+.lsn{border-left:4px solid var(--accent)}
 .lsn .lsn-t{margin:0 0 var(--s1)}
 .lsn p{margin:0 0 var(--s2);max-width:44em}
-.lbar{margin-top:var(--s3);border-left:4px solid var(--ticket)}
+.lbar{margin-top:var(--s3);border-left:4px solid var(--accent)}
 .lbar .lb-h{display:flex;align-items:center;gap:var(--s2);margin-bottom:var(--s2)}
 .lbar .lb-h .sh{margin:0;flex:1 1 0;min-width:0}
 .lbar .lb-h .btn,.lbar .lb-h .chip{flex:none}
 .lbar ol{list-style:none;display:flex;gap:var(--s1);flex-wrap:wrap;margin:0 0 var(--s2);padding:0}
 .lbar ol li{min-width:1.9rem;height:1.9rem;border:1px solid var(--control-border);border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-size:.8rem;color:var(--text-muted);background:var(--surface)}
-.lbar ol li.cur{background:var(--ticket);color:var(--ticket-ink);border-color:var(--ticket);font-weight:700}
+.lbar ol li.cur{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:700}
 .lbar ol li.done::after{content:"✓";margin-left:.15rem;font-size:.7em}
 .lbar ol li.skp{border-style:dashed}
 .lbar .lb-ti{margin:0 0 var(--s1);font-weight:700}
@@ -432,7 +432,7 @@ form.wait input{flex:1 1 220px}
 footer{padding-block:1.6rem;color:var(--text-muted);font-size:.85rem;border-top:1px solid var(--border)}
 
 /* 하단 고정 트랜스포트 */
-.tp{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--surface-2);border-top:1px solid var(--control-border);padding-bottom:env(safe-area-inset-bottom,0px)}
+.tp{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--side);border-top:1px solid var(--control-border);padding-bottom:env(safe-area-inset-bottom,0px)}
 .tp-in{grid-template-columns:minmax(0,1fr);max-width:1180px;margin:0 auto;padding:.4rem max(16px,env(safe-area-inset-right,0px)) .4rem max(16px,env(safe-area-inset-left,0px));display:grid;gap:.2rem}
 .tp-r1{display:flex;align-items:center;gap:.6rem}
 .play{width:56px;height:56px;border-radius:50%;background:var(--accent);color:var(--on-accent);border:0;font-size:1.35rem;flex:none;display:grid;place-items:center;padding:0}
@@ -614,10 +614,9 @@ details.flow[open]>summary{margin-bottom:var(--s2)}
 .onb .num{width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font-size:.8rem;font-weight:700;flex:none}
 @media(max-width:700px){.onb-in{display:grid;grid-template-columns:1fr auto;gap:var(--s1) var(--s2);padding-block:var(--s2)}.onb-steps{grid-column:1/-1;flex-direction:column;gap:var(--s1)}.onb-steps li>div{flex-wrap:nowrap;justify-content:space-between;flex:1}.onb-steps li>div .btn{min-height:36px}.onb-steps li>div b{font-size:.88rem}.onb .btn.ghost{grid-row:1;grid-column:2}}
 
-/* ── 디자인: 빈티지 티켓·종이 결 (올리브·크림·갈색) ── */
-body{background-image:var(--grain-url);background-blend-mode:var(--grain-blend)}
+/* ── 디자인(P3): 장식 없는 다크 스튜디오 ── */
 .brand{display:flex;align-items:center;gap:.5rem;letter-spacing:-.01em}
-.brand::before{content:"";width:22px;height:16px;border-radius:3px;background:var(--accent);-webkit-mask:radial-gradient(4px at 0 50%,#0000 96%,#000) left/51% 100% no-repeat,radial-gradient(4px at 100% 50%,#0000 96%,#000) right/51% 100% no-repeat;mask:radial-gradient(4px at 0 50%,#0000 96%,#000) left/51% 100% no-repeat,radial-gradient(4px at 100% 50%,#0000 96%,#000) right/51% 100% no-repeat}
+.brand::before{content:"";width:12px;height:12px;border-radius:3px;background:var(--accent);flex:none}
 .sh{letter-spacing:-.005em;display:flex;align-items:center;gap:.45rem}
 .sec>.sh::before,.panel>.sh::before,.panel>summary.sh::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--accent);flex:none}
 .tabpanel>.in>.head h2{font-size:1.3rem}
@@ -628,7 +627,7 @@ body{background-image:var(--grain-url);background-blend-mode:var(--grain-blend)}
  :root{--tbH:48px}
  body{padding-bottom:calc(var(--tpH,150px) + var(--tbH) + 20px)}
  html{scroll-padding-bottom:calc(var(--tpH,150px) + var(--tbH) + 8px)} /* 키보드 초점이 하단 탭바·재생바 밑에 숨지 않게 */
- .tabs{position:fixed;left:0;right:0;bottom:var(--tpH,110px);z-index:29;height:var(--tbH);background:var(--surface);border-top:1px solid var(--control-border)}
+ .tabs{position:fixed;left:0;right:0;bottom:var(--tpH,110px);z-index:29;height:var(--tbH);background:var(--side);border-top:1px solid var(--control-border)}
  .tab{flex:1 1 0;min-width:0;height:100%;min-height:44px;padding:0 .1rem;font-size:clamp(.7rem,3.3vw,.86rem);line-height:1.2;border-top:3px solid transparent;display:flex;align-items:center;justify-content:center}
  .tab[aria-selected=true]{border-top-color:var(--accent);background:var(--surface-2)}
  .quick .btn{flex:none;min-height:var(--hit)}
@@ -642,7 +641,7 @@ body{background-image:var(--grain-url);background-blend-mode:var(--grain-blend)}
  html{scroll-padding-bottom:calc(var(--tpH,150px) + 8px)}
  .app{display:grid;grid-template-columns:var(--sbW) minmax(0,1fr);align-items:start}
  .content{min-width:0;padding-bottom:calc(var(--tpH,150px) + 20px)} /* 바닥 여백은 사이드바(sticky)가 끝까지 붙어 있도록 .app 안쪽에 둔다 */
- .side{position:sticky;top:0;height:calc(100vh - var(--tpH,110px));height:calc(100dvh - var(--tpH,110px));display:flex;flex-direction:column;overflow:hidden;border-bottom:0;border-right:1px solid var(--border);background:var(--bg)}
+ .side{position:sticky;top:0;height:calc(100vh - var(--tpH,110px));height:calc(100dvh - var(--tpH,110px));display:flex;flex-direction:column;overflow:hidden;border-bottom:0;border-right:1px solid var(--border);background:var(--side)}
  .sbscroll{display:flex;flex-direction:column;gap:var(--s3);flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:var(--s3) var(--s3) var(--s2)}
  .top{display:grid;gap:var(--s2);padding:0;align-items:start}
  .brand{font-size:1.15rem}
@@ -692,90 +691,34 @@ body:not([data-tab=practice]) #onb{display:none}
  .quick .pk-m{display:none} /* 곡 정보(BPM)는 위 칩에 있고, 사이드바 폭에서는 곡 이름이 잘린다 */
  .quick .btn.lsk{min-height:36px}
 }
-/* ══ 시안 B 스킨(2026-11-16): 검은 바탕·빨간 점, 떠 있는 알약 메뉴, 큰 곡 제목, 앱 창, 떠 있는 재생바. 기능·id 는 그대로 ══ */
-:root{--bg:#F4F4F2;--surface:#FFFFFF;--surface-2:#EDEDEA;--border:rgba(10,10,12,.12);--control-border:#76767E;--text:#0B0B0C;--text-muted:#56565E;
- --accent:#C8250F;--on-accent:#FFFFFF;--loop:#B4420A;--accent-soft:rgba(200,37,15,.08);--loop-soft:rgba(180,66,10,.10);--ticket:#0B0B0C;--ticket-ink:#F4F4F2;--grain:0;
- --bass:#1F62D0;--drums:#C8250F;--keys:#94540A;--score:#5B57D6;--display:"Inter Tight","Noto Sans KR",system-ui,sans-serif;
- --pill:#FFFFFF;--pill-line:rgba(10,10,12,.10);--glow-a:rgba(229,50,31,.14);--glow-b:rgba(120,70,255,.12);--sh:0 1px 2px rgba(0,0,0,.05),0 8px 30px rgba(0,0,0,.07)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0A0A0B;--surface:#141416;--surface-2:#1C1C1F;--border:rgba(255,255,255,.09);--control-border:#7C7C85;--text:#F2F1EE;--text-muted:#A3A3AB;
- --accent:#FF5A45;--on-accent:#0A0A0B;--loop:#FF9A5C;--accent-soft:rgba(255,90,69,.13);--loop-soft:rgba(255,154,92,.14);--ticket:#F2F1EE;--ticket-ink:#0A0A0B;
- --bass:#5AA2FF;--drums:#FF5A45;--keys:#F2B04A;--score:#9C98FF;--pill:#161618;--pill-line:rgba(255,255,255,.10);--glow-a:rgba(229,50,31,.28);--glow-b:rgba(110,60,255,.38);--sh:0 1px 0 rgba(255,255,255,.04) inset,0 10px 40px rgba(0,0,0,.55)}}
-:root[data-theme="dark"]{--bg:#0A0A0B;--surface:#141416;--surface-2:#1C1C1F;--border:rgba(255,255,255,.09);--control-border:#7C7C85;--text:#F2F1EE;--text-muted:#A3A3AB;
- --accent:#FF5A45;--on-accent:#0A0A0B;--loop:#FF9A5C;--accent-soft:rgba(255,90,69,.13);--loop-soft:rgba(255,154,92,.14);--ticket:#F2F1EE;--ticket-ink:#0A0A0B;
- --bass:#5AA2FF;--drums:#FF5A45;--keys:#F2B04A;--score:#9C98FF;--pill:#161618;--pill-line:rgba(255,255,255,.10);--glow-a:rgba(229,50,31,.28);--glow-b:rgba(110,60,255,.38);--sh:0 1px 0 rgba(255,255,255,.04) inset,0 10px 40px rgba(0,0,0,.55)}
-body{background:var(--bg)}
-body::after{content:"";position:fixed;left:-20%;right:-20%;bottom:-45%;height:80vh;z-index:-1;pointer-events:none;background:radial-gradient(50% 60% at 30% 70%,var(--glow-b),transparent 70%),radial-gradient(40% 50% at 72% 80%,var(--glow-a),transparent 70%)}
-.brand::before{content:"";display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);flex:none;-webkit-mask:none;mask:none}
-.panel,.sec,.card{border-radius:18px}
-.btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
-/* 히어로 */
-.stage{text-align:center;padding:clamp(28px,6vw,80px) max(16px,env(safe-area-inset-right,0px)) clamp(18px,3vw,36px) max(16px,env(safe-area-inset-left,0px))}
-.h-eye{display:inline-flex;align-items:center;gap:8px;margin:0 0 14px;font-size:.85rem;color:var(--text-muted)}
-.h-eye b{font-size:.75rem;color:var(--text);padding:2px 9px;border-radius:999px;border:1px solid var(--control-border)}
-.h-title{margin:0;font:800 clamp(52px,11vw,150px)/.86 var(--display);letter-spacing:-.055em;text-transform:uppercase;text-wrap:balance;overflow-wrap:anywhere}
-.h-lede{max-width:34rem;margin:18px auto 0;color:var(--text-muted);font-size:1rem}
-.h-tags,.h-songs{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:18px}
-.h-tags .chips{display:flex;gap:8px;margin:0}
-.h-tags .chip{height:32px;display:inline-flex;align-items:center;padding:0 12px;border-radius:999px;background:var(--surface);border:1px solid var(--border);font-size:.82rem}
-.h-songs #songsel{display:flex;gap:6px;border:0;background:none;flex-wrap:wrap;justify-content:center}
-.h-songs #songsel button{min-height:36px;padding:0 15px;border-radius:999px;border:1px solid var(--control-border);background:none;font:600 .86rem var(--display);color:var(--text-muted)}
+/* ══ 4-A(2026-11-30): 뒤쪽 「시안 B 스킨」(알약 메뉴·앱 창·떠 있는 재생바·빛번짐·대형 곡 제목)을 걷어 냈다. 넓은 화면은 1단계 앞쪽 배치(왼쪽 사이드바)이고 셸은 4-C 에서 바꾼다 ══ */
+/* 히어로(곡 이름·곡 고르기): 곡 탭에서만 보이는 얌전한 머리 줄. 넓은 화면에서 layoutSide 가 곡 단추·칩을 여기로 옮긴다 */
+.stage{padding:var(--s3) max(16px,env(safe-area-inset-right,0px)) var(--s2) max(16px,env(safe-area-inset-left,0px))}
+.h-eye{display:inline-flex;align-items:center;gap:var(--s2);margin:0 0 var(--s1);font-size:.85rem;color:var(--text-muted)}
+.h-eye b{font-size:.75rem;font-weight:500;color:var(--text);padding:2px 9px;border-radius:var(--r-sm);border:1px solid var(--control-border)}
+.h-title{margin:0;font-size:1.25rem;line-height:1.3;font-weight:600;text-wrap:balance;overflow-wrap:anywhere}
+.h-lede{margin:var(--s1) 0 0;max-width:34rem;color:var(--text-muted);font-size:.92rem}
+.h-tags,.h-songs{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s2)}
+.h-tags .chips{display:flex;gap:var(--s2);margin:0}
+.h-tags .chip{display:inline-flex;align-items:center;height:28px;padding:0 .65rem;border-radius:var(--r-sm);background:var(--surface);border:1px solid var(--border);font-size:.82rem}
+.h-songs #songsel{display:flex;gap:6px;border:0;background:none;flex-wrap:wrap;overflow:visible}
+.h-songs #songsel button{min-height:var(--hit);padding:0 .8rem;border-radius:var(--r-sm);border:1px solid var(--control-border);background:none;font-size:.86rem;font-weight:500;color:var(--text-muted)}
 .h-songs #songsel button+button{border-left:1px solid var(--control-border)}
-.h-songs #songsel button[aria-pressed=true]{background:var(--text);color:var(--bg);border-color:var(--text)}
-.h-songs .songmore{min-height:36px;border-radius:999px;border:1px dashed var(--control-border);background:var(--bg);padding:0 12px;width:auto;max-width:12rem;font-weight:600}
-body:not([data-tab=practice]) .h-title{font-size:clamp(40px,6vw,72px)}
-@media(max-width:899px){.stage{padding-top:22px;padding-bottom:10px}.h-title{font-size:clamp(46px,17vw,96px)}.h-lede{font-size:.9rem;margin-top:12px}.h-tags,.h-songs{display:none}}
-body:not([data-tab=upload]) .stage{display:none} /* 히어로(곡 이름·곡 고르기)는 곡 탭에서만. 첫 화면의 큰 글씨는 메트로놈의 큰 BPM */
-@media(max-width:899px){body[data-tab=upload]:not([data-sub=pick]) .stage{display:none}} /* 좁은 화면은 올리기·분석 보기에서 히어로를 접어 파일 칸·롤이 첫 화면에 들어오게 */
-/* 넓은 화면: 사이드바 대신 떠 있는 알약 메뉴 + 가운데 정렬 작업 영역 + 앱 창 + 떠 있는 재생바 */
-@media(min-width:900px){
- .app{display:block}
- .side{position:sticky;top:calc(12px + env(safe-area-inset-top,0px));z-index:40;height:auto;display:flex;flex-direction:row;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;overflow:visible;border:0;background:none;margin:12px auto 0;padding:0 16px;pointer-events:none}
- .side>*{pointer-events:auto}
- .sbscroll{display:contents}
- .top,.tabs,.sbfoot{display:flex;align-items:center;gap:6px;height:46px;padding:0 6px;border-radius:999px;background:var(--pill);border:1px solid var(--pill-line);box-shadow:var(--sh);backdrop-filter:blur(14px)}
- .top{padding-left:14px}
- .brand{font-size:.95rem;white-space:nowrap}
- .top .ibtn,.sbfoot .ibtn{min-height:34px;min-width:34px;border-radius:999px;border:0;background:none}
- .top .ibtn .tl{display:none}
- .tabs{display:flex;gap:2px}
- .tab{width:auto;min-height:34px;padding:0 14px;border:0;border-radius:999px;font-size:.9rem;color:var(--text-muted)}
- .tab:hover{background:var(--accent-soft)}
- .tab[aria-selected=true]{background:var(--text);color:var(--bg);border:0}
- .sb-note{display:none!important}
- .onb .dir::after{content:"▼"} /* 곡 단추는 안내 아래 히어로에 있다 */
- .sbfoot{gap:4px;border-top:1px solid var(--pill-line)}
- .sbfoot>a.small{padding:0 8px;font-size:.88rem;color:var(--text-muted);text-decoration:none}
- .nav-up{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 14px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-weight:700;font-size:.88rem;text-decoration:none;white-space:nowrap}
- .nav-up small{font-size:.7rem;font-weight:500}
- .content{max-width:1180px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right,0px)) calc(var(--tpH,110px) + 40px) max(16px,env(safe-area-inset-left,0px))}
- #work{background:var(--surface);border:1px solid var(--border);border-radius:22px;box-shadow:var(--sh);position:relative}
- #work::before{content:"";display:block;height:42px;border-bottom:1px solid var(--border);border-radius:22px 22px 0 0;background:radial-gradient(circle at 22px 21px,var(--control-border) 5px,transparent 5.5px),radial-gradient(circle at 42px 21px,var(--control-border) 5px,transparent 5.5px),radial-gradient(circle at 62px 21px,var(--control-border) 5px,transparent 5.5px);opacity:.7}
- .dock{top:calc(72px + env(safe-area-inset-top,0px));background:var(--surface);border-bottom:1px solid var(--border)}
- .dockbar{padding-inline:20px}
- #work .in{max-width:none}
- .tp{left:50%;right:auto;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(1120px,calc(100% - 32px));border:1px solid var(--pill-line);border-radius:28px;background:var(--pill);box-shadow:var(--sh);backdrop-filter:blur(14px);padding-bottom:0}
- .tp-in{padding:.45rem 1rem}
- footer{margin-top:28px}
-}
+.h-songs #songsel button[aria-pressed=true]{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.h-songs .songmore{border-radius:var(--r-sm);width:auto;max-width:12rem}
 .h-songs .lg{display:none}.h-songs .sm{display:inline}
+body:not([data-tab=upload]) .stage{display:none} /* 히어로(곡 이름·곡 고르기)는 곡 탭에서만 */
+@media(max-width:899px){body[data-tab=upload]:not([data-sub=pick]) .stage{display:none}.h-lede,.h-tags,.h-songs{display:none}}
 @media(min-width:900px){
- html{scroll-padding-top:calc(var(--dockB,150px) + 8px)} /* 위에 붙는 메뉴·코드 띠 아래로 스크롤해 가리지 않게 */
- .sc{height:56px;border-radius:12px;padding:0 .7rem}
- .sc .c{font:700 1.35rem/1.1 var(--display);letter-spacing:-.02em}
+ html{scroll-padding-top:calc(var(--dockB,150px) + 8px)} /* 위에 붙는 코드 띠 아래로 스크롤해 가리지 않게 */
+ .onb .dir::after{content:"▼"} /* 곡 단추는 안내 아래 히어로에 있다(layoutSide) */
+ .sbfoot{flex-wrap:wrap}
+ .nav-up{flex:1 1 100%;justify-content:center}
 }
-@media(min-width:900px) and (max-width:1180px){.sbfoot>a.small{display:none}.nav-up small{display:none}}
-#play{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
-.nav-up{display:none}
+.nav-up{display:none;align-items:center;gap:6px;min-height:var(--hit);padding:0 .9rem;border-radius:var(--r-sm);background:var(--accent);color:var(--on-accent);font-weight:600;font-size:.88rem;text-decoration:none;white-space:nowrap}
+.nav-up small{font-size:.7rem;font-weight:500}
 @media(min-width:900px){.nav-up{display:inline-flex}}
-/* 2026-11-18 히어로 축소: 큰 곡 제목이 첫 화면을 다 차지해 믹서가 재생바 아래로 밀리던 것을 한 덩어리로 줄인다 */
-.stage{padding:clamp(14px,2.2vw,28px) max(16px,env(safe-area-inset-right,0px)) clamp(10px,1.4vw,18px) max(16px,env(safe-area-inset-left,0px))}
-.h-eye{margin:0 0 6px}
-.h-title{font-size:clamp(34px,4.6vw,60px);line-height:.95;letter-spacing:-.04em}
-body:not([data-tab=practice]) .h-title{font-size:clamp(28px,3.4vw,44px)}
-.h-lede{margin-top:8px;font-size:.92rem}
-.h-tags,.h-songs{margin-top:10px}
-@media(min-width:900px){.h-tags,.h-songs{display:inline-flex;vertical-align:middle;margin:12px 6px 0}}
-@media(max-width:899px){.stage{padding-top:14px;padding-bottom:6px}.h-title{font-size:clamp(30px,10vw,44px)}.h-lede{display:none}}
+#play{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 /* 접힘(도움말·레시피 카드 등): summary 가 flex 라 기본 화살표가 사라져 그냥 글자처럼 보이던 것에 열림 표시를 붙인다 */
 :is(details.help,details.rcp,details.plansd,details.bandpanel,details.arrlist,details.fu,details.flow,details.fdet,#vrDet)>summary{list-style:none;gap:.4em}
 :is(details.help,details.rcp,details.plansd,details.bandpanel,details.arrlist,details.fu,details.flow,details.fdet,#vrDet)>summary::-webkit-details-marker{display:none}
@@ -834,6 +777,14 @@ body[data-tab=practice][data-acc="0"] :is(#home,.now,.scrub),body[data-tab=pract
 /* 녹음 탭 */
 #tab-rec #recSong{margin:0 0 var(--s3)}
 .bardetail{overflow-x:auto;max-width:100%} /* 320px 에서 마디 상세 표가 화면 밖으로 나가던 것(개편 전부터) */
+/* 악보(아이보리) 영역 — P3 1-3: 이 상자 안에서만 토큰을 다시 정의해 오선보 SVG(staff.js 가 var(--text) 등을 읽음)를 엔진 수정 없이 아이보리 위 대비 4.5 이상으로 */
+.paper{--paper:#F4F2ED;--ink:#1C1F26;--ink-2:#5A606C;--paper-line:#8E897E;--paper-accent:#4453B8;--paper-sel:rgba(68,83,184,.12);--paper-vocal:#17725C;--paper-rec:#A82F3A;
+ background:var(--paper);color:var(--ink);color-scheme:light;
+ --text:var(--ink);--text-muted:var(--ink-2);--text-2:var(--ink-2);--accent:var(--paper-accent);--ok:var(--paper-vocal);--warn:#7A5200;--edit:#1F6C86;--loop:var(--paper-accent);
+ --tr-guitar:#8A5A1F;--tr-keys:#7D4A92;--tr-bass:#25638F;--tr-drums:#586626;--tr-melody:#4F5965;--vocal:var(--paper-vocal);--rec:var(--paper-rec);
+ --border:#CFCAC0;--control-border:var(--paper-line)}
+.sroll.paper,.estaff.paper{background:var(--paper);border-color:var(--paper-line)}
+.paper :focus-visible{outline-color:var(--paper-accent)}
 </style>
 </head>
 <body>
@@ -1090,7 +1041,7 @@ body[data-tab=practice][data-acc="0"] :is(#home,.now,.scrub),body[data-tab=pract
     <div class="row" style="gap:.6rem 1.2rem;align-items:flex-end;margin-top:.6rem"><div class="opt"><span class="lb">표시</span><div class="seg" id="sView" role="group" aria-label="목표 멜로디 표시 방식"><button type="button" aria-pressed="true" data-v="roll">피아노롤</button><button type="button" aria-pressed="false" data-v="staff">오선보</button></div></div><div class="opt" id="sStLabOpt" hidden><span class="lb">음 아래 글자</span><div class="seg" id="sStLab" role="group" aria-label="오선보 음 아래 글자"><button type="button" aria-pressed="true" data-v="0">없음</button><button type="button" aria-pressed="false" data-v="sol">계이름</button><button type="button" aria-pressed="false" data-v="name">음이름</button></div></div></div>
     </details>
     <p class="note" id="sSrcLab" hidden></p>
-    <div class="sroll stbox" id="sStaffBox" hidden><div id="sStaff"></div></div>
+    <div class="sroll stbox paper" id="sStaffBox" hidden><div id="sStaff"></div></div>
     <div class="sroll" id="sRollBox" tabindex="0" role="region" aria-label="시창 음높이 그래프 (가로로 스크롤)"><canvas id="sRoll" width="800" height="280" role="img" aria-label="시창 목표 멜로디와 내 음높이. 판정 결과는 아래 글로 알려 줍니다" aria-describedby="sMsg sResult"></canvas></div>
     <div class="row" style="margin-top:.8rem"><button class="btn" type="button" id="sListen">▶ 들어보기</button><button class="btn primary" type="button" id="sRec">● 부르기</button><button class="btn" type="button" id="sStop" hidden>■ 그만</button><button class="btn" type="button" id="sNew">새 문제</button><button class="btn" type="button" id="sCal" title="스피커 클릭 4번을 마이크로 들어 왕복 지연을 잽니다">지연 맞추기</button><span class="muted small mono" id="sLat"></span><button class="btn sm ghost" type="button" id="sCalZero" hidden>0으로</button></div>
     <div class="legend" id="sLegend"><span style="--c:var(--keys)">목표 음</span><span class="ln" style="--c:var(--loop)">내 음높이</span><span class="bx" style="--c:var(--ok)">맞음</span><span class="bx" style="--c:var(--warn)">어긋남</span></div>
@@ -1148,7 +1099,7 @@ body[data-tab=practice][data-acc="0"] :is(#home,.now,.scrub),body[data-tab=pract
     <p class="note" id="eLadSt" role="status" hidden></p>
     <p class="note" id="ePrimerSug" role="status" hidden></p>
     <p class="note" id="eCtInfo" role="status" hidden></p>
-    <div id="eStaff" class="estaff" hidden></div>
+    <div id="eStaff" class="estaff paper" hidden></div>
     <div class="choices" id="eChoices" role="group" aria-label="보기"></div>
     <p class="score" id="eFb" role="status"></p>
     <p class="note" id="eAcc"></p>
@@ -1176,7 +1127,7 @@ body[data-tab=practice][data-acc="0"] :is(#home,.now,.scrub),body[data-tab=pract
     <div class="row" style="margin-top:.4rem"><button class="btn primary" type="button" id="mdPlay">▶ 들어보기</button><button class="btn ghost" type="button" id="mdUndo">⌫ 되돌리기</button><button class="btn" type="button" id="mdCheck">확인</button><button class="btn" type="button" id="mdNext">새 문제</button></div>
     <div class="row" style="gap:.6rem 1.2rem;align-items:flex-end;margin-top:.6rem"><div class="opt"><span class="lb">정답 표시</span><div class="seg" id="mdView" role="group" aria-label="받아쓰기 정답 표시 방식"><button type="button" aria-pressed="true" data-v="roll">칸</button><button type="button" aria-pressed="false" data-v="staff">오선보</button></div></div><div class="opt" id="mdLabOpt" hidden><span class="lb">음 아래 글자</span><div class="seg" id="mdStLab" role="group" aria-label="오선보 음 아래 글자"><button type="button" aria-pressed="true" data-v="0">없음</button><button type="button" aria-pressed="false" data-v="sol">계이름</button><button type="button" aria-pressed="false" data-v="name">음이름</button></div></div></div>
     <div class="chips2" id="mdSlots" aria-label="입력한 음"></div>
-    <div class="sroll stbox" id="mdStaffBox" hidden><div id="mdStaff"></div></div>
+    <div class="sroll stbox paper" id="mdStaffBox" hidden><div id="mdStaff"></div></div>
     <div class="pk" id="mdKeys" role="group" aria-label="건반 (C4부터 C5)"></div>
     <p class="score" id="mdFb" role="status"></p>
     <ul class="note small" id="mdHint" role="status" style="margin:.3rem 0 0;padding-left:1.1rem"></ul>
@@ -1275,7 +1226,7 @@ body[data-tab=practice][data-acc="0"] :is(#home,.now,.scrub),body[data-tab=pract
   <details class="help" id="neHelp"><summary>도움말 · 음 고치기</summary><p>자동으로 받아 적은 음이 틀리면 고칠 층(보컬 멜로디 또는 채보 음)을 고르고 「음 고치기」를 켜세요. 빈 칸을 누르면 음이 들어가고(16분 칸에 맞춤), 음을 누르면 선택됩니다. 선택한 음을 끌면 옮겨지고, 오른쪽 끝을 끌면 길이가 바뀝니다. 키보드는 롤에 초점을 둔 채 ↑↓ 반음, ←→ 16분, Shift 와 함께 쓰면 옥타브·1박, Delete 로 지우기, Ctrl+Z 되돌리기입니다. 스텝 입력(롤에 초점): 숫자 1–6 으로 길이(16분·8분·4분·2분·점2분·온음표)를 고르고, A–G 를 누르면 고른 음 뒤(고른 음이 없으면 점선 커서, 처음엔 재생 위치)에 그 글자의 음(가까운 옥타브, 제자리음)이 들어갑니다. ↑↓ 반음, Ctrl/Cmd+↑↓ 옥타브, Backspace 지우기. 이 키들은 음 고치기를 켜고 롤에 초점이 있을 때만 전역 단축키(1–4 파트 끄기 등)보다 앞서 쓰입니다. 보컬 멜로디는 한 줄이라 겹치면 앞 음이 잘립니다. 고친 음은 윤곽선으로 표시되고, 따라 부르기·시창(현재 곡)·MIDI 내보내기·저장 분석에 그대로 쓰입니다. 코드 추정은 바뀌지 않습니다.</p></details>
   <div class="rollwrap" tabindex="0" role="region" aria-label="채보 롤 (가로로 스크롤)"><canvas class="cv" id="roll" width="1200" height="520" role="img" aria-label="채보 롤: 파트별 음 위치와 재생 위치. 같은 내용을 아래 마디 상세 표와 글로 볼 수 있습니다" aria-describedby="bardetail"></canvas></div>
   <div class="legend" id="legend"></div>
-  <details class="panel fu" id="scStaffPanel"><summary class="sh">오선보로 보기 (선택)</summary><p class="muted small" style="margin:.4rem 0">지금 보이는 마디를 오선보로 그립니다. 멜로디는 단선율(겹친 음은 가장 높은 음만), 코드 반주 파트(연습곡은 건반, 대표 샘플은 코드(스탭))는 큰보표(같은 때 시작한 음을 화음으로, 가운데 도 기준 양손)입니다. 신호 기반 추정입니다.</p><div class="row small" id="swBox" hidden style="gap:.3rem .6rem;margin:.2rem 0;align-items:center"><span id="swTxt" role="status"></span><button class="btn sm" id="swYes" type="button">셋잇단 격자로 맞추기</button><button class="btn sm" id="swNo" type="button">그대로 두기</button><button class="btn sm" id="swUndo" type="button" hidden>직선 격자로 되돌리기</button></div><div class="row small" id="scStaffOpts" style="gap:.3rem 1rem;margin:.2rem 0"><div class="stopt"><label class="tgl"><input type="checkbox" id="scStMinor"><span>단조로 보기</span></label><small class="muted">같은 조표의 단조 이름으로 표시</small></div><div class="stopt"><label class="tgl"><input type="checkbox" id="scStLed"><span>덧줄 번호 보기</span></label><small class="muted">덧줄이 2개 이상인 음에 몇 번째 덧줄인지 표시(멜로디만)</small></div><div class="stopt"><label class="tgl"><input type="checkbox" id="scSt8"><span>높은 음 8va/8vb로 보기</span></label><small class="muted">덧줄이 5개 넘는 마디를 한 옥타브 옮겨 적고 8va/8vb 표시(멜로디만)</small></div></div><div class="row small" style="gap:.3rem .6rem;margin:.2rem 0;align-items:center"><span class="lb">층</span><div class="seg" id="scStLayer" role="group" aria-label="오선보 층"><button type="button" aria-pressed="true" data-l="mel">멜로디</button><button type="button" aria-pressed="false" data-l="keys" aria-describedby="scStLayerNote">건반 (큰보표)</button></div><span class="muted small" id="scStLayerNote" hidden>이 곡에는 건반 파트가 없어 큰보표로 볼 수 없습니다.</span></div><p class="small" id="scStKey" style="margin:.1rem 0 .3rem"></p><div class="sroll stbox" id="scStaffBox"><div id="scStaff"></div></div></details>
+  <details class="panel fu" id="scStaffPanel"><summary class="sh">오선보로 보기 (선택)</summary><p class="muted small" style="margin:.4rem 0">지금 보이는 마디를 오선보로 그립니다. 멜로디는 단선율(겹친 음은 가장 높은 음만), 코드 반주 파트(연습곡은 건반, 대표 샘플은 코드(스탭))는 큰보표(같은 때 시작한 음을 화음으로, 가운데 도 기준 양손)입니다. 신호 기반 추정입니다.</p><div class="row small" id="swBox" hidden style="gap:.3rem .6rem;margin:.2rem 0;align-items:center"><span id="swTxt" role="status"></span><button class="btn sm" id="swYes" type="button">셋잇단 격자로 맞추기</button><button class="btn sm" id="swNo" type="button">그대로 두기</button><button class="btn sm" id="swUndo" type="button" hidden>직선 격자로 되돌리기</button></div><div class="row small" id="scStaffOpts" style="gap:.3rem 1rem;margin:.2rem 0"><div class="stopt"><label class="tgl"><input type="checkbox" id="scStMinor"><span>단조로 보기</span></label><small class="muted">같은 조표의 단조 이름으로 표시</small></div><div class="stopt"><label class="tgl"><input type="checkbox" id="scStLed"><span>덧줄 번호 보기</span></label><small class="muted">덧줄이 2개 이상인 음에 몇 번째 덧줄인지 표시(멜로디만)</small></div><div class="stopt"><label class="tgl"><input type="checkbox" id="scSt8"><span>높은 음 8va/8vb로 보기</span></label><small class="muted">덧줄이 5개 넘는 마디를 한 옥타브 옮겨 적고 8va/8vb 표시(멜로디만)</small></div></div><div class="row small" style="gap:.3rem .6rem;margin:.2rem 0;align-items:center"><span class="lb">층</span><div class="seg" id="scStLayer" role="group" aria-label="오선보 층"><button type="button" aria-pressed="true" data-l="mel">멜로디</button><button type="button" aria-pressed="false" data-l="keys" aria-describedby="scStLayerNote">건반 (큰보표)</button></div><span class="muted small" id="scStLayerNote" hidden>이 곡에는 건반 파트가 없어 큰보표로 볼 수 없습니다.</span></div><p class="small" id="scStKey" style="margin:.1rem 0 .3rem"></p><div class="sroll stbox paper" id="scStaffBox"><div id="scStaff"></div></div></details>
   <details class="panel fu" id="fuPanel"><summary class="sh">마이크로 따라 부르기 (선택)</summary><div class="fubody"><div class="row"><label class="chk"><input type="checkbox" id="fuOn"><span>마이크로 따라 부르기</span></label><label class="chk" title="체크하면 한 옥타브 위·아래로 불러도 맞은 것으로 셉니다"><input type="checkbox" id="fuFold" checked><span>옥타브 무시</span></label><label class="chk" title="지금 코드의 구성음(근음·3·5·7)에 ±50 cent 안이면 초록으로 칠합니다"><input type="checkbox" id="fuTone"><span>코드 구성음으로 색칠</span></label><span class="legend" style="margin:0"><span class="ln" style="--c:var(--loop)">내 음높이</span></span><span class="legend" id="fuToneLg" style="margin:0" hidden><span class="ln" style="--c:var(--ok)">구성음 안</span><span class="ln" style="--c:var(--text-muted)">밖</span></span></div>
     <div class="tuner" id="tuner"><span class="tn" id="tuNote" aria-hidden="true">–</span><div class="tbar" id="tuBar" aria-hidden="true"><i id="tuNeedle"></i></div><span class="tc" id="tuTxt">마이크가 꺼져 있습니다.</span></div>
     <p class="note" id="fuMsg" role="status" style="margin:0">멜로디(채보 윗선)에 맞춰 부르면 내 음높이가 롤 위에 선으로 그려집니다.</p>
@@ -2965,18 +2916,17 @@ function layoutSide(){const wide=mqSide.matches,tl=el('tabs');tl.setAttribute('a
 if(mqSide.addEventListener)mqSide.addEventListener('change',layoutSide);else if(mqSide.addListener)mqSide.addListener(layoutSide);layoutSide();
 el('tabs').addEventListener('keydown',e=>{const v=el('tabs').getAttribute('aria-orientation')==='vertical',prev=v?'ArrowUp':'ArrowLeft',next=v?'ArrowDown':'ArrowRight';if(![prev,next,'Home','End'].includes(e.key))return;const bs=[...document.querySelectorAll('#tabs .tab')],i=bs.indexOf(document.activeElement);if(i<0)return;e.preventDefault();e.stopPropagation();const n=e.key==='Home'?bs[0]:e.key==='End'?bs[bs.length-1]:bs[(i+(e.key===prev?-1:1)+bs.length)%bs.length];n.focus();n.click()});
 
-/* 테마: 시스템 설정이 기본, 수동 선택은 localStorage 에 저장(실패해도 동작) */
-const themeNow=()=>document.documentElement.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
-/* 기기 설정(밝게·어둡게). 직접 고른 값이 기기 설정과 같아지면 저장을 지우고 다시 기기를 따른다(불러올 때·기기 설정이 바뀔 때·단추를 누를 때) */
-const sysTheme=()=>matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
-function themeClean(){let t=null;try{t=localStorage.getItem('pr-theme')}catch(e){}if((t==='light'||t==='dark')&&t===sysTheme()){document.documentElement.removeAttribute('data-theme');try{localStorage.removeItem('pr-theme')}catch(e){}}}
+/* 테마(결정 1 B): 늘 다크로 시작하고 기기 설정(prefers-color-scheme)은 따르지 않는다. #themeBtn 으로 고른 라이트만 pr-theme='light' 로 저장·복원(저장 실패해도 동작) */
+const themeNow=()=>document.documentElement.getAttribute('data-theme')==='light'?'light':'dark';
+function themeApply(t){const r=document.documentElement;if(t==='light')r.setAttribute('data-theme','light');else r.removeAttribute('data-theme');const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',t==='light'?'#F6F7F9':'#111318')}
+/* 옛 저장값 'dark' 는 기본과 같으니 지운다(예전엔 기기 설정을 거스르는 선택이었음) */
+function themeClean(){let t=null;try{t=localStorage.getItem('pr-theme')}catch(e){}if(t==='dark'){try{localStorage.removeItem('pr-theme')}catch(e){}}}
 themeClean();
 /* 시안 B 히어로: 곡 이름을 크게. SAMPLE 번호 = 대표 샘플 순서, 아래 줄 = 곡 설명의 첫 마디(제목 뺀 부분) */
 function heroUpd(){const t=song.short||song.title||'',i=FEAT.indexOf(song.id);el('heroT').textContent=t;el('heroNo').textContent=i>=0?`SAMPLE ${String(i+1).padStart(2,'0')}`:song.id==='user'?'내 곡':'연습곡';
  const d=String(song.desc||'').split(' · ')[0];el('heroSub').textContent=d.startsWith(t)?d.slice(t.length).trim():''}
-function updThemeBtn(){const d=themeNow()==='dark',own=!!document.documentElement.getAttribute('data-theme');el('themeBtn').innerHTML=(d?'☀':'☾')+'<span class="tl"> '+(d?'밝게':'어둡게')+'</span>';el('themeBtn').setAttribute('aria-label',d?'밝은 테마로 바꾸기':'어두운 테마로 바꾸기');el('themeBtn').title='테마 바꾸기 (지금: '+(own?'직접 고름':'기기 설정 따름')+')'}
-{const mq=matchMedia('(prefers-color-scheme: dark)'),f=()=>{themeClean();updThemeBtn();draw();if(window.singDraw)window.singDraw()};/* 시스템 테마가 바뀌면 캔버스도 새 색으로 다시 그린다 */try{mq.addEventListener('change',f)}catch(_){try{mq.addListener(f)}catch(__){}}}
-el('themeBtn').onclick=()=>{const r=Nav.nextTheme(themeNow(),sysTheme());if(r.set===null){document.documentElement.removeAttribute('data-theme');try{localStorage.removeItem('pr-theme')}catch(e){}}else{document.documentElement.setAttribute('data-theme',r.set);try{localStorage.setItem('pr-theme',r.set)}catch(e){}}updThemeBtn();draw();if(window.singDraw)window.singDraw()};
+function updThemeBtn(){const d=themeNow()==='dark';el('themeBtn').innerHTML=(d?'☀':'☾')+'<span class="tl"> '+(d?'밝게':'어둡게')+'</span>';el('themeBtn').setAttribute('aria-label',d?'밝은 테마로 바꾸기':'어두운 테마로 바꾸기');el('themeBtn').title='테마 바꾸기 (지금: '+(d?'어두움, 기본':'밝음, 직접 고름')+')'}
+el('themeBtn').onclick=()=>{const r=Nav.nextTheme(themeNow());themeApply(r.set||'dark');try{if(r.set)localStorage.setItem('pr-theme',r.set);else localStorage.removeItem('pr-theme')}catch(e){}updThemeBtn();draw();if(window.singDraw)window.singDraw()};
 
 /* 단축키 시트, 내보내기 메뉴, 하단 바 높이 */
 const ks=el('keysheet');for(const id of ['helpBtn','helpBtn2'])el(id).onclick=()=>ks.showModal();

@@ -5,8 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>사용 설명서 · 커버 연습실</title>
 <meta name="description" content="커버 연습실 사용 설명서: 탭별 사용법, 단축키, 개인정보, 분석의 한계, 자주 묻는 질문.">
-<meta name="theme-color" content="#EEE9DA" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#1C1610" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#111318">
 <link rel="canonical" href="https://marty0215.github.io/cover-practice-room/help.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="커버 연습실">
@@ -24,73 +23,69 @@
 <meta name="twitter:image" content="https://marty0215.github.io/cover-practice-room/icons/og-image.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>try{var t=localStorage.getItem('pr-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800&family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800&family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap"></noscript>
+<script>try{var t=localStorage.getItem('pr-theme');if(t==='light'){document.documentElement.setAttribute('data-theme','light');var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content','#F6F7F9')}}catch(e){}</script>
 <style>
-/* 사용 설명서: index.html 과 같은 티켓·종이 결 디자인 토큰(라이트 :root, 다크는 시스템·수동 선택) */
+/* 사용 설명서: index.html 과 같은 P3 토큰(다크 기본·기기 설정 따르지 않음, 라이트는 앱에서 직접 고른 값만) · 시스템 글꼴 */
 :root{
-  --grain-light:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .12 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E"); --grain-dark:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .93 0 0 0 0 .86 0 0 0 0 .66 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E"); --grain-url:var(--grain-light); --grain-blend:multiply;
-  --bg:#EEE9DA; --surface:#FAF7EE; --surface-2:#E5DFCB; --border:#D4CCB2; --control-border:#7A7257;
-  --text:#23280B; --text-muted:#585741; --accent:#465016; --on-accent:#F3F0E2; --loop:#8A3B12;
-  --accent-soft:rgba(70,80,22,.10); --loop-soft:rgba(138,59,18,.12);
-  --ticket:#465016; --ticket-back:#23280B; --ticket-ink:#E9E6D3; --grain:.07;
-  --bass:#2A52B8; --drums:#A2360A; --keys:#6A2DD2; --guitar:#09663F; --score:#575C6E; --vocal:#A31D69; --edit:#0A666E;
-  --ok:#176536; --warn:#854C06;
-  --display:"Archivo","Noto Sans KR",system-ui,sans-serif;
-  --body:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
-  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
-  --hit:36px; --s1:.25rem; --s2:.5rem; --s3:.75rem; --s4:1rem; --s5:1.5rem; --s6:2rem; color-scheme:light }
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
-  --bg:#1C1610; --surface:#261E16; --surface-2:#30261C; --border:#45392B; --control-border:#8E8268;
-  --text:#ECE7D3; --text-muted:#B4AB91; --accent:#BCC873; --on-accent:#1C2008; --loop:#F0A85A;
-  --accent-soft:rgba(188,200,115,.14); --loop-soft:rgba(240,168,90,.16);
-  --ticket:#333A10; --ticket-back:#4A5518; --ticket-ink:#E9E6D3; --grain:.05; --grain-url:var(--grain-dark); --grain-blend:screen;
-  --bass:#5B8CFF; --drums:#FF8A4C; --keys:#B48CFF; --guitar:#4ED6A0; --score:#A7ADC2; --vocal:#FF7AC2; --edit:#5FE0E8;
-  --ok:#4FC77F; --warn:#E0A24A; color-scheme:dark } }
-:root[data-theme="dark"]{
-  --bg:#1C1610; --surface:#261E16; --surface-2:#30261C; --border:#45392B; --control-border:#8E8268;
-  --text:#ECE7D3; --text-muted:#B4AB91; --accent:#BCC873; --on-accent:#1C2008; --loop:#F0A85A;
-  --accent-soft:rgba(188,200,115,.14); --loop-soft:rgba(240,168,90,.16);
-  --ticket:#333A10; --ticket-back:#4A5518; --ticket-ink:#E9E6D3; --grain:.05; --grain-url:var(--grain-dark); --grain-blend:screen;
-  --bass:#5B8CFF; --drums:#FF8A4C; --keys:#B48CFF; --guitar:#4ED6A0; --score:#A7ADC2; --vocal:#FF7AC2; --edit:#5FE0E8;
-  --ok:#4FC77F; --warn:#E0A24A; color-scheme:dark }
+  color-scheme:dark;
+  --bg:#111318; --side:#191C22; --panel:#222630; --raised:#2A2F3A; --press:#323846;
+  --line:#303640; --line-strong:#707A8C;
+  --text:#F4F5F7; --text-2:#929BAD; --text-dis:#5B6372;
+  --accent:#9AA9EF; --on-accent:#111318; --accent-hover:#AEBBF3; --accent-press:#8797E4; --accent-soft:rgba(154,169,239,.16);
+  --vocal:#77D7BD; --rec:#EF7880; --rec-soft:rgba(239,120,128,.16); --warn:#E5B567; --edit:#8FD3E8;
+  --tr-guitar:#D9A86C; --tr-keys:#C99BD6; --tr-bass:#6FB3E0; --tr-drums:#B5C27A; --tr-melody:#B8C2CC; --tr-take:var(--vocal); --tr-score:var(--text-2);
+  --font-ui:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard Variable",Pretendard,"Malgun Gothic","Noto Sans KR","Segoe UI",system-ui,sans-serif;
+  --font-mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --r-xs:3px; --r-sm:6px; --r-md:8px; --r-lg:10px; --ctl-h:32px;
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px; --sp-6:32px;
+  --dur-1:80ms; --dur-2:140ms; --dur-3:200ms; --ease:cubic-bezier(.2,0,0,1);
+  --shadow-pop:0 8px 24px rgba(0,0,0,.40);
+  /* 별칭(P3 8절) */
+  --surface:var(--panel); --surface-2:var(--raised); --border:var(--line); --control-border:var(--line-strong); --text-muted:var(--text-2);
+  --loop:var(--accent); --loop-soft:rgba(154,169,239,.12);
+  --bass:var(--tr-bass); --keys:var(--tr-keys); --guitar:var(--tr-guitar); --drums:var(--tr-drums); --score:var(--tr-score); --ok:var(--vocal);
+  --display:var(--font-ui); --body:var(--font-ui); --mono:var(--font-ui);
+  --hit:var(--ctl-h); --s1:var(--sp-1); --s2:var(--sp-2); --s3:var(--sp-3); --s4:var(--sp-4); --s5:var(--sp-5); --s6:var(--sp-6);
+  --sh:var(--shadow-pop) }
+:root[data-theme="light"]{
+  color-scheme:light;
+  --bg:#F6F7F9; --side:#EEF0F3; --panel:#FFFFFF; --raised:#EEF0F4; --press:#E2E6EC;
+  --line:#D9DDE3; --line-strong:#7D8595;
+  --text:#14171D; --text-2:#5A6272; --text-dis:#8B93A3;
+  --accent:#4453B8; --on-accent:#FFFFFF; --accent-hover:#3745A0; --accent-press:#2E3A8C; --accent-soft:rgba(68,83,184,.10);
+  --vocal:#17725C; --rec:#B4323D; --rec-soft:rgba(180,50,61,.10); --warn:#7A5200; --edit:#1F6C86;
+  --tr-guitar:#8A5A1F; --tr-keys:#7D4A92; --tr-bass:#25638F; --tr-drums:#586626; --tr-melody:#4F5965;
+  --loop-soft:rgba(68,83,184,.10);
+  --shadow-pop:0 8px 24px rgba(0,0,0,.16) }
+@media (max-width:767px),(pointer:coarse){:root{--ctl-h:44px}}
 
-/* 공통 바탕: index.html 과 같은 종이 결 */
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:4.5rem}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-body{margin:0;background:var(--bg);background-image:var(--grain-url);background-blend-mode:var(--grain-blend);color:var(--text);font-family:var(--body);line-height:1.7;font-size:1rem;word-break:keep-all;overflow-wrap:break-word;overflow-x:hidden}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-ui);line-height:1.7;font-size:1rem;font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:break-word;overflow-x:hidden}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 a{color:var(--accent);text-underline-offset:3px}
 .in{max-width:1000px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-/* 머리띠: 티켓 홈 표시 + 이름, 돌아가기 */
-.top{position:sticky;top:0;z-index:10;background-color:var(--bg);background-image:var(--grain-url);background-blend-mode:var(--grain-blend);border-bottom:1px solid var(--border)}
+/* 머리띠: 이름 + 돌아가기 */
+.top{position:sticky;top:0;z-index:10;background:var(--side);border-bottom:1px solid var(--line)}
 .top .in{display:flex;align-items:center;gap:.5rem .8rem;padding-block:.5rem}
-.brand{display:flex;align-items:center;gap:.5rem;letter-spacing:-.01em;font-weight:700;font-size:1.05rem;margin:0 auto 0 0;white-space:nowrap;color:var(--text);text-decoration:none}
-.brand::before{content:"";width:22px;height:16px;border-radius:3px;background:var(--accent);flex:none;-webkit-mask:radial-gradient(4px at 0 50%,#0000 96%,#000) left/51% 100% no-repeat,radial-gradient(4px at 100% 50%,#0000 96%,#000) right/51% 100% no-repeat;mask:radial-gradient(4px at 0 50%,#0000 96%,#000) left/51% 100% no-repeat,radial-gradient(4px at 100% 50%,#0000 96%,#000) right/51% 100% no-repeat}
-.btn{font:inherit;min-height:var(--hit);min-width:var(--hit);border:1px solid var(--control-border);background:var(--surface);color:var(--text);border-radius:8px;padding:0 .9rem;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:.4rem;text-decoration:none;line-height:1.2;cursor:pointer}
-.btn:hover{background:var(--surface-2)}
+.brand{display:flex;align-items:center;gap:.5rem;letter-spacing:-.01em;font-weight:600;font-size:1.05rem;margin:0 auto 0 0;white-space:nowrap;color:var(--text);text-decoration:none}
+.brand::before{content:"";width:12px;height:12px;border-radius:3px;background:var(--accent);flex:none}
+.btn{font:inherit;min-height:var(--hit);min-width:var(--hit);border:1px solid var(--line-strong);background:var(--panel);color:var(--text);border-radius:var(--r-sm);padding:0 .9rem;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:.4rem;text-decoration:none;line-height:1.2;cursor:pointer}
+.btn:hover{background:var(--raised)}
 .btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
-.btn.primary:hover{filter:brightness(1.08);background:var(--accent)}
-/* 첫머리: 티켓 */
+.btn.primary:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+/* 첫머리 */
 .hero{padding-block:1.4rem 1rem}
-.tkwrap{position:relative;isolation:isolate}
-.tkwrap::before{content:"";position:absolute;inset:-6px 10px 8px -8px;background:var(--ticket-back);border-radius:6px;transform:rotate(-1.2deg);z-index:-1}
-.ticket{--n:14px;position:relative;display:grid;justify-items:center;text-align:center;gap:.55rem;padding:1.6rem 1.25rem 1.4rem;color:var(--ticket-ink);background:var(--ticket) repeating-linear-gradient(90deg,transparent 0 79px,rgba(255,255,255,.05) 79px 80px);
- -webkit-mask:radial-gradient(var(--n) at 0 0,#0000 98%,#000) 0 0/51% 51% no-repeat,radial-gradient(var(--n) at 100% 0,#0000 98%,#000) 100% 0/51% 51% no-repeat,radial-gradient(var(--n) at 0 100%,#0000 98%,#000) 0 100%/51% 51% no-repeat,radial-gradient(var(--n) at 100% 100%,#0000 98%,#000) 100% 100%/51% 51% no-repeat;
- mask:radial-gradient(var(--n) at 0 0,#0000 98%,#000) 0 0/51% 51% no-repeat,radial-gradient(var(--n) at 100% 0,#0000 98%,#000) 100% 0/51% 51% no-repeat,radial-gradient(var(--n) at 0 100%,#0000 98%,#000) 0 100%/51% 51% no-repeat,radial-gradient(var(--n) at 100% 100%,#0000 98%,#000) 100% 100%/51% 51% no-repeat}
-.eyebrow{font-size:.74rem;font-weight:700;letter-spacing:.32em;opacity:.9}
-.ticket h1{margin:0;font-family:var(--display);font-weight:800;font-stretch:125%;line-height:1.15;font-size:clamp(1.45rem,5vw,2.4rem);letter-spacing:.01em;text-shadow:.05em .05em 0 #23280B;text-wrap:balance}
-.ticket .lead{margin:0;max-width:38em;font-size:.95rem;line-height:1.6;color:var(--ticket-ink)}
-@media(max-width:700px){:root{--hit:44px}.ticket{--n:10px;padding:1rem .9rem .9rem;gap:.4rem}.tkwrap::before{inset:-4px 6px 6px -5px}}
+.herobox{display:grid;gap:.45rem;padding:1.2rem 1.25rem;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-md)}
+.eyebrow{font-size:.74rem;font-weight:500;letter-spacing:.04em;color:var(--text-2)}
+.herobox h1{margin:0;font-weight:600;line-height:1.3;font-size:1.25rem;text-wrap:balance}
+.herobox .lead{margin:0;max-width:38em;font-size:.95rem;line-height:1.6;color:var(--text-2)}
 /* 본문 배치: 넓은 화면은 왼쪽 목차 + 65자 본문, 좁은 화면은 목차가 위에 */
 .layout{display:grid;grid-template-columns:minmax(0,1fr);gap:.5rem 2.5rem;padding-block:.5rem 1rem}
 nav.toc{margin:.6rem 0 .2rem}
 nav.toc ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem}
-nav.toc a{display:flex;align-items:center;gap:.5rem;min-height:var(--hit);padding:.1rem .7rem;border:1px solid var(--border);background:var(--surface);border-radius:8px;color:var(--text);text-decoration:none;font-size:.9rem;font-weight:500;line-height:1.3}
+nav.toc a{display:flex;align-items:center;gap:.5rem;min-height:var(--hit);padding:.1rem .7rem;border:1px solid var(--line);background:var(--panel);border-radius:var(--r-sm);color:var(--text);text-decoration:none;font-size:.9rem;font-weight:500;line-height:1.3}
 nav.toc a::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--accent);flex:none}
 nav.toc a:hover{background:var(--surface-2)}
 @media(min-width:900px){
@@ -103,31 +98,31 @@ nav.toc a:hover{background:var(--surface-2)}
 /* 긴 글 */
 .prose{min-width:0}
 .prose h2,.prose h3{text-wrap:balance}
-.prose h2{display:flex;align-items:center;gap:.55rem;font-size:1.35rem;line-height:1.3;letter-spacing:-.005em;margin:2.6rem 0 .8rem;padding-top:1.4rem;border-top:2px dotted var(--control-border)}
+.prose h2{display:flex;align-items:center;gap:.55rem;font-size:1.125rem;font-weight:600;line-height:1.3;margin:2.6rem 0 .8rem;padding-top:1.4rem;border-top:1px solid var(--line)}
 .prose h2:first-child{margin-top:.4rem;padding-top:0;border-top:0}
-.prose h2::before{content:"";width:10px;height:10px;border-radius:2px;background:var(--accent);flex:none}
-.prose h3{font-size:1.05rem;line-height:1.4;margin:1.7rem 0 .5rem;color:var(--accent)}
+.prose h2::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--accent);flex:none}
+.prose h3{font-size:1rem;font-weight:600;line-height:1.4;margin:1.7rem 0 .5rem;color:var(--accent)}
 .prose p{margin:.7rem 0}
 .prose ul,.prose ol{padding-left:1.3rem;margin:.6rem 0}
 .prose li{margin:.45rem 0}
 .prose li::marker{color:var(--accent)}
 .prose b{font-weight:700}
 .muted{color:var(--text-muted);font-size:.93rem}
-code{font-family:var(--mono);font-size:.88em;background:var(--surface-2);border:1px solid var(--border);border-radius:4px;padding:0 .3em;overflow-wrap:anywhere}
-kbd{font-family:var(--mono);font-size:.78rem;border:1px solid var(--control-border);border-radius:4px;padding:0 .35rem;background:var(--surface);white-space:nowrap}
+code{font-family:var(--font-mono);font-size:.88em;background:var(--surface-2);border:1px solid var(--border);border-radius:4px;padding:0 .3em;overflow-wrap:anywhere}
+kbd{font-family:var(--font-mono);font-size:.78rem;border:1px solid var(--control-border);border-radius:4px;padding:0 .35rem;background:var(--surface);white-space:nowrap}
 .tw{overflow-x:auto;margin:.8rem 0;border-top:2px solid var(--accent)}
 table{width:100%;border-collapse:collapse;font-size:.93rem;line-height:1.55;overflow-wrap:anywhere}
 th,td{text-align:left;padding:.55rem .6rem;border-bottom:1px solid var(--border);vertical-align:top}
 th{color:var(--text-muted);font-weight:700;font-size:.82rem;letter-spacing:.04em;background:var(--surface-2)}
 .note{border-left:4px solid var(--warn);background:var(--surface);padding:var(--s3) var(--s4);border-radius:0 10px 10px 0;margin:1rem 0;font-size:.93rem}
-details{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:.1rem 1rem;margin:.6rem 0}
+details{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-md);padding:.1rem 1rem;margin:.6rem 0}
 details>summary{cursor:pointer;font-weight:700;padding:.5rem 0;min-height:var(--hit);display:flex;align-items:center;gap:.55rem;list-style:none;line-height:1.4}
 details>summary::-webkit-details-marker{display:none}
 details>summary::before{content:"";width:8px;height:8px;border-radius:2px;border:2px solid var(--accent);flex:none;box-sizing:border-box}
 details[open]>summary::before{background:var(--accent)}
 details[open]>summary{margin-bottom:.1rem}
 details>p{margin:.2rem 0 .9rem}
-footer{margin-top:1.5rem;padding-block:1.4rem 2rem;color:var(--text-muted);font-size:.88rem;border-top:2px dotted var(--control-border)}
+footer{margin-top:1.5rem;padding-block:1.4rem 2rem;color:var(--text-muted);font-size:.88rem;border-top:1px solid var(--line)}
 footer a{display:inline-block;min-height:var(--hit);line-height:var(--hit)}
 </style>
 </head>
@@ -138,11 +133,11 @@ footer a{display:inline-block;min-height:var(--hit);line-height:var(--hit)}
 </div></header>
 
 <main class="in">
-<section class="hero"><div class="tkwrap"><div class="ticket">
+<section class="hero"><div class="herobox">
   <span class="eyebrow">사용 설명서</span>
   <h1>커버 연습실 사용 설명서</h1>
   <p class="lead">연습용 반주 플레이어, 채보, 편곡 가이드, 시창·청음을 한 화면에 묶은 웹 앱입니다. 설치나 가입 없이 브라우저에서 바로 씁니다.</p>
-</div></div></section>
+</div></section>
 <div class="layout">
 <nav class="toc" aria-label="목차"><ol><li><a href="#new">추가된 것</a></li><li><a href="#tabs">탭별 사용법</a></li><li><a href="#keys">단축키</a></li><li><a href="#privacy">개인정보</a></li><li><a href="#limits">분석의 한계</a></li><li><a href="#faq">자주 묻는 질문</a></li><li><a href="#credits">출처</a></li></ol></nav>
 <div class="prose">
@@ -152,7 +147,7 @@ footer a{display:inline-block;min-height:var(--hit);line-height:var(--hit)}
 <ul>
 <li>탭이 <b>메트로놈 · 곡 · 코드 · 녹음 · 청음</b> 다섯 개로 바뀌었습니다. 처음 화면은 메트로놈입니다(큰 BPM, 박 막대, 구간 카드, 재생바 ▶). 「반주 켜기」를 켜면 고른 곡이 곡 속도(%)로 바뀌어 나오고, 믹서·파트 끄기·보컬 줄이기·소리 고르기는 「반주 설정」 시트에 있습니다.</li>
 <li>옛 연습 탭의 기능은 없어지지 않았습니다. 곡 고르기·올리기·분석 보기(옛 채보)는 「곡」 탭 안, 코드 진행과 코드표는 「코드」 탭, 녹음해서 들어보기는 「녹음」 탭, 시창·청음은 「청음」 탭에 있습니다. 옛 주소(#practice #score #guide #sing #upload)는 새 탭으로 이어집니다.</li>
-<li>화면 테마는 기기 설정을 따르고(테마 단추로 직접 고를 수도 있음), 「크게 보기」만 늘 어둡습니다. 청취 평가가 아니라 구조·신호 시험만 한 변경입니다.</li>
+<li>화면은 기기 설정과 상관없이 늘 어두운 테마로 시작하고, 테마 단추로 밝은 테마를 고르면 이 브라우저가 기억합니다. 「크게 보기」는 늘 어둡습니다. 글꼴은 기기에 있는 글꼴을 쓰며 따로 내려받지 않습니다. 청취 평가가 아니라 구조·신호 시험만 한 변경입니다.</li>
 </ul>
 
 <h3>대표 샘플과 연습 화면 (11-08 ~ 11-11)</h3>
@@ -182,7 +177,7 @@ footer a{display:inline-block;min-height:var(--hit);line-height:var(--hit)}
 <ul>
 <li><b>구간</b>: 구간마다 이름·BPM·박자(2/4~12/8)·박 단위(4분·점4분·8분)·마디 수·박 묶음(예 2+2+3)을 적습니다. BPM은 고른 박 단위가 1분에 몇 번인지입니다. 박 자리는 시작 시각에서 곱셈으로 계산해 오차가 쌓이지 않습니다.</li>
 <li><b>비율 연습</b>: 어느 구간이든 BPM 숫자를 넣으면(큰 숫자를 누르거나 −·+, 탭) 모든 구간이 같은 비율로 바뀝니다. 모든 구간이 30~300 BPM 안에 들도록 비율이 제한됩니다. 「원래대로」는 저장해 둔 원래 값으로 정확히 돌아갑니다. 재생 중에 바꾸면 아직 소리 내지 않은 박부터 새 빠르기가 적용됩니다.</li>
-<li><b>크게 보기</b>: 큰 BPM과 박 막대로 화면을 채웁니다(기기 테마와 상관없이 늘 어둡고, Esc로 닫기, Tab은 이 화면 안에서만 돕니다, 다른 탭으로 가면 닫힘). 켜 두고 소리가 나는 동안 화면이 꺼지지 않게 요청합니다(지원하는 브라우저만).</li>
+<li><b>크게 보기</b>: 큰 BPM과 박 막대로 화면을 채웁니다(선택한 테마와 상관없이 늘 어둡고, Esc로 닫기, Tab은 이 화면 안에서만 돕니다, 다른 탭으로 가면 닫힘). 켜 두고 소리가 나는 동안 화면이 꺼지지 않게 요청합니다(지원하는 브라우저만).</li>
 <li><b>셋리스트</b>(「메트로놈 곡·구간 고치기」 안): 오늘 연습할 곡 순서를 이 기기에 저장하고, 「끝나면 다음 곡」을 켜면 곡 사이 쉼(초) 뒤에 이어서 시작합니다. 「파일로 받기」·「파일 불러오기」는 메트로놈 곡과 셋리스트만 다루며, 불러온 항목은 새 번호로 더해져 기존 것을 덮지 않습니다.</li>
 <li><b>곡에서 담기</b>: 메트로놈 화면의 구간 카드(반주를 켠 상태)에서 목표 BPM을 넣으면 속도(%)가 맞춰지고(25~110% 안), 「메트로놈에 담기」는 박 지도·구간 추정의 BPM·마디 수와 코드(추정)를 메트로놈 곡으로 옮깁니다. 4/4로 가정하므로 박자는 확인해 주세요. 원본 음원은 담지 않습니다.</li>
 <li>사람이 들어 확인한 것이 아니라 신호·구조 시험만 한 기능입니다. 기기의 출력 지연이나 숨겨진 탭에서는 소리 시작이 조금 어긋날 수 있습니다.</li>
@@ -281,7 +276,7 @@ footer a{display:inline-block;min-height:var(--hit);line-height:var(--hit)}
 <li>올린 음악 파일은 서버로 전송되지 않습니다. 디코드, 박자·채보·코드 분석, 반주 생성이 모두 이 브라우저 안에서 일어납니다.</li>
 <li>마이크 소리는 음높이와 지연을 계산하는 데만 쓰고 저장하거나 보내지 않습니다. 상단에 「마이크 사용 중」이 보이는 동안만 켜져 있고, 누르면 모두 꺼집니다.</li>
 <li>저장되는 것은 이 브라우저(IndexedDB·localStorage)의 분석 결과, 테마, 설정, 청음 기록뿐이며, 브라우저 데이터를 지우면 함께 사라집니다.</li>
-<li>글꼴(Google Fonts)과 TensorFlow.js(jsDelivr CDN)는 외부에서 불러옵니다. 이때 일반적인 접속 정보가 해당 서비스에 보일 수 있지만, 음악 파일이나 마이크 소리는 포함되지 않습니다.</li>
+<li>TensorFlow.js(jsDelivr CDN)는 외부에서 불러옵니다. 이때 일반적인 접속 정보가 해당 서비스에 보일 수 있지만, 음악 파일이나 마이크 소리는 포함되지 않습니다. 글꼴은 기기에 있는 글꼴을 씁니다.</li>
 </ul>
 
 <h2 id="limits">분석으로 되는 것과 안 되는 것</h2>
@@ -324,7 +319,7 @@ footer a{display:inline-block;min-height:var(--hit);line-height:var(--hit)}
 <li>채보 모델: Spotify Basic Pitch 1.0.1 (Apache-2.0).</li>
 <li>TensorFlow.js 3.21 (Apache-2.0), jsDelivr CDN에서 불러옵니다.</li>
 <li>음색 샘플(합성 반주의 「샘플 음색」): CC0·CC-BY 자료를 잘라 내고 변형한 것입니다. 자료별 저작자와 라이선스는 <a href="samples/CREDITS.md">samples/CREDITS.md</a>에 있습니다.</li>
-<li>글꼴: Archivo, Noto Sans KR, JetBrains Mono (Google Fonts, SIL OFL).</li>
+<li>글꼴: 기기 기본 글꼴(별도 내려받기 없음).</li>
 <li>대표 샘플 3곡(Nova 드롭 127–130, Summersong 드롭2 74–77, End of Time 드롭 33–36)과 파트별 소리는 이 프로젝트에서 직접 설계한 신스로 렌더한 4마디 커버 반주를 우리가 파트별로 나눈 것입니다. 원곡 녹음은 들어 있지 않고, 위의 음색 샘플 자료와는 별개의 음원입니다. 코드 이름은 악보 음에서 추정했습니다.</li>
 <li>데모 음원(One Dream 후렴)과 원작 연습곡 1·2는 이 프로젝트에서 만들었습니다. 연습곡 2는 업템포 팝록(124 BPM)이고 A 단조 곡이지만 앱이 장조만 다루므로 나란한 C 메이저 키로 표시됩니다.</li>
 </ul>
