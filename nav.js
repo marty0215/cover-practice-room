@@ -1,4 +1,4 @@
-/* 화면 이동 순수 함수(DOM·오디오 없음): 탭 이름·공개 주소·옛 주소 별칭, 박 막대 칸, 테마 결정, 곡 모드 ±1 BPM.
+/* 화면 이동 순수 함수(DOM·오디오 없음): 탭 이름·공개 주소·옛 주소 별칭, 사이드바 11항목 표(4-C), 박 막대 칸, 테마 결정, 곡 모드 ±1 BPM.
    내부 탭 키는 옛 이름을 그대로 쓴다(시험·CSS 호환): practice=메트로놈, upload=곡, guide=코드, rec=녹음, sing=청음.
    화면에 보이는 이름과 공개 주소(#metro #song #chord #rec #ear)만 새 이름이다. */
 (function(root){
@@ -9,8 +9,8 @@ const HASH={practice:'metro',upload:'song',guide:'chord',rec:'rec',sing:'ear'};
 const SONG_SUBS=['pick','upload','analysis'];
 const EAR_SUBS=['today','quiz','dict','sight','pitch','stat']; // index.html 의 SUBS 와 같아야 한다(unit.mjs 가 비교)
 const NEW={metro:'practice',song:'upload',chord:'guide',rec:'rec',ear:'sing'};
-/* 옛 주소 → [탭, 하위, 새 주소, 반주 켜기] */
-const OLD={practice:['practice',null,'metro',true],score:['upload','analysis','song/analysis',false],guide:['guide',null,'chord',false],sing:['sing',null,'ear',false],upload:['upload','upload','song/upload',false]};
+/* 옛 주소 → [탭, 하위, 새 주소, 반주 켜기]. #vocal·#tuner 는 사이드바 이름(보컬 스튜디오·튜너)의 별칭이며 화면이 생길 때까지 #rec 로 간다 */
+const OLD={practice:['practice',null,'metro',true],score:['upload','analysis','song/analysis',false],guide:['guide',null,'chord',false],sing:['sing',null,'ear',false],upload:['upload','upload','song/upload',false],vocal:['rec',null,'rec',false],tuner:['rec',null,'rec',false]};
 function resolve(hash,o){
  const first=!!(o&&o.first);
  let h=String(hash==null?'':hash).trim().replace(/^#+/,'').toLowerCase().replace(/\/+$/,'');
@@ -36,6 +36,27 @@ function nextTheme(cur){return {set:cur==='light'?null:'light'}}
 /* 곡 모드 ±1 BPM: 화면에 보이는 BPM(소수 한 자리)에 d 를 더한 값에 가장 가까운 속도 %. 반올림해도 같으면 pct+d, 25~110 으로 자른다 */
 function bpmStepPct(base,pct,d,o){const mn=(o&&o.min)||25,mx=(o&&o.max)||110,r1=x=>Math.round(x*10)/10;
  let np=Math.round(100*(r1(base*pct/100)+d)/base);if(np===pct)np=pct+d;return Math.max(mn,Math.min(mx,np))}
-const api={TABS,LABEL,HASH,SONG_SUBS,EAR_SUBS,resolve,hashOf,beatCells,nextTheme,bpmStepPct};
+/* 사이드바(768px 이상) 11항목: 표시 순서 = 이 배열 순서(P4 2절). tab 이 있으면 그 탭 단추(#tabb-<tab>)가 항목이고, 없으면 #nv-<id>.
+   go = 누르면 가는 지금 있는 화면(공개 주소). 없는 화면은 그 단계까지 가까운 진짜 화면으로 보낸다: 홈·내 프로젝트 → 곡 고르기, 반주 스튜디오 → 메트로놈 + 반주 켜기 + 반주 시트, 녹음 라이브러리 → 녹음.
+   hidden = 아직 없는 화면이라 숨김(튜너). popover = 화면 이동 없이 팝오버(설정). 휴대폰(<768)은 탭 5개만 쓰고 나머지는 숨김 */
+const SIDE=[
+ {id:'home',label:'홈',icon:'house',go:'song/pick'},
+ {id:'projects',label:'내 프로젝트',icon:'folder',go:'song/pick'},
+ {id:'score',label:'악보 스튜디오',icon:'music',tab:'upload',go:'song/analysis'},
+ {id:'guitar',label:'기타 연습',icon:'guitar',tab:'guide',go:'chord'},
+ {id:'band',label:'반주 스튜디오',icon:'sliders-horizontal',go:'metro',acc:true,sheet:true},
+ {id:'vocal',label:'보컬 스튜디오',icon:'mic-vocal',tab:'rec',go:'rec'},
+ {id:'vault',label:'녹음 라이브러리',icon:'list-music',go:'rec'},
+ {id:'metro',label:'메트로놈',icon:'metronome',tab:'practice',go:'metro'},
+ {id:'tuner',label:'튜너',icon:'gauge',go:'rec',hidden:true},
+ {id:'ear',label:'청음',icon:'ear',tab:'sing',go:'ear'},
+ {id:'settings',label:'설정',icon:'settings',popover:true}];
+/* 「준비 중」 항목 id(P4 5절). 여기 있으면 aria-disabled·툴팁 「아직 없는 기능입니다」, 눌러도 아무 일 없음. 기능이 생기면 지운다. 지금은 비어 있음(튜너는 숨김) */
+const SOON=[];
+/* 지금 화면에 맞는 사이드바 항목 id(aria-current). 곡 탭은 분석 보기면 악보 스튜디오, 그 밖(곡 고르기·올리기)은 홈 */
+function sideCurrent(tab,sub){return tab==='practice'?'metro':tab==='upload'?(sub==='analysis'?'score':'home'):tab==='guide'?'guitar':tab==='rec'?'vocal':tab==='sing'?'ear':null}
+/* 사이드바 펼침/접힘: 넓지 않으면(<768) 쓰지 않으니 'full'. 1280 이상은 저장값(pr-sb, 기본 펼침). 1280 미만은 아이콘 모드가 기본이고 tmp(사용자가 펼친 동안)만 겹쳐 뜬다 */
+function sbMode(o){const w=!!(o&&o.wide),xl=!!(o&&o.xl),pref=o&&o.pref,tmp=!!(o&&o.tmp);if(!w)return 'full';return xl?(pref==='mini'?'mini':'full'):(tmp?'full':'mini')}
+const api={TABS,LABEL,HASH,SONG_SUBS,EAR_SUBS,SIDE,SOON,resolve,hashOf,beatCells,nextTheme,bpmStepPct,sideCurrent,sbMode};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.Nav=api;
 })(typeof window!=='undefined'?window:globalThis);

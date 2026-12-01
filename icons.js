@@ -82,7 +82,8 @@ function place(b){
   var t=tipEl(),r=b.getBoundingClientRect(),vw=root.innerWidth,vh=root.innerHeight;
   t.style.left='0px';t.style.top='0px';t.style.visibility='hidden';t.hidden=false;
   var w=t.offsetWidth,h=t.offsetHeight,x=r.left+r.width/2-w/2,y=r.top-h-8;
-  if(y<4)y=r.bottom+8;if(y+h>vh-4)y=Math.max(4,vh-h-4);
+  if(b.getAttribute('data-tip-side')==='right'){x=r.right+8;y=r.top+r.height/2-h/2;if(x+w>vw-4)x=r.left-w-8}else if(y<4)y=r.bottom+8;
+  if(y+h>vh-4)y=Math.max(4,vh-h-4);if(y<4)y=4;
   x=Math.max(4,Math.min(x,vw-w-4));
   t.style.left=Math.round(x)+'px';t.style.top=Math.round(y)+'px';t.style.visibility=''
 }
