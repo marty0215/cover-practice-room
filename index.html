@@ -995,7 +995,8 @@ body[data-tab=practice][data-acc="0"] :is(#home,.now,.scrub),body[data-tab=pract
 .vs-cv{position:relative;width:100%;height:230px;border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface);overflow:hidden}
 .vs-cv canvas{display:block;width:100%;height:100%}
 #takes .tklane{position:relative;flex:1 1 9rem;min-width:6rem;height:14px;border-radius:7px;background:var(--surface-2);border:1px solid var(--border)}
-#takes .tklane i{position:absolute;top:1px;bottom:1px;border-radius:5px;background:var(--rec);opacity:.85;min-width:4px}
+#takes .tklane i{position:absolute;top:1px;bottom:1px;border-radius:5px;background:var(--rec-soft);border:1px solid var(--rec);min-width:4px;overflow:hidden;box-sizing:border-box}
+#takes .tklane i canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #takes .tk-act{display:flex;gap:var(--s2);flex-wrap:wrap}
 .vs-gvol{display:grid;grid-template-columns:auto minmax(0,1fr) 5ch;gap:var(--s2);align-items:center;margin-top:var(--s2);font-size:12px;color:var(--text-2)}
 .vs-gvol input[type=range]{width:100%;min-width:0;height:var(--hit);margin:0;accent-color:var(--accent)}
@@ -1006,6 +1007,35 @@ body[data-tab=practice][data-acc="0"] :is(#home,.now,.scrub),body[data-tab=pract
  #takes li{display:grid;grid-template-columns:5.5rem minmax(7rem,1fr) minmax(0,1.4fr) auto;gap:var(--s2) var(--s3)}
  #takes li .mono{flex:none}
  #takes .tk-act{justify-content:flex-end}
+}
+/* ── 6-C 녹음 라이브러리(#rec/takes)·마이크 레벨 미터·테이크 파형(wave.js). 파형·미터는 토큰 색만 쓴다 ── */
+.head-go [hidden]{display:none}
+.tk-wave{display:block;width:100%;height:100%}
+.lvm{display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap;font-size:12px;color:var(--text-2)}
+.lvm[hidden]{display:none}
+.lv-c{display:inline-flex;gap:3px;align-items:flex-end}
+.lv-c i{display:block;width:10px;height:14px;border-radius:2px;background:var(--surface-2);border:1px solid var(--border);box-sizing:border-box}
+.lv-c i.on{background:var(--ok);border-color:var(--ok)}
+.lv-c i:nth-child(n+10).on{background:var(--warn);border-color:var(--warn)}
+.lv-c i:nth-child(12).on{background:var(--rec);border-color:var(--rec)}
+.tk-usage{display:grid;gap:2px;font-size:13px;color:var(--text)}
+#takeUsage2{font-size:12px;color:var(--text-2)}
+.tk-bar{height:6px;border-radius:3px;background:var(--surface-2);border:1px solid var(--border);overflow:hidden}
+.tk-bar i{display:block;height:100%;width:0;background:var(--accent)}
+.libtakes li{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s2) var(--s3);align-items:center;border:1px solid var(--border);border-radius:var(--r-md);padding:var(--s2) var(--s3);background:var(--surface);cursor:default}
+.libtakes li[data-sel="1"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.lt-name{min-width:0;display:flex;align-items:center;gap:var(--s2)}
+.tk-pick{border:0;background:transparent;color:var(--text);font:inherit;font-weight:600;text-align:left;padding:0 var(--s1);min-height:var(--hit);min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;border-radius:var(--r-sm)}
+.tk-name{flex:1 1 auto;min-width:0;width:100%;min-height:var(--hit);font:inherit;font-weight:600;color:var(--text);background:var(--bg);border:1px solid var(--accent);border-radius:var(--r-sm);padding:0 var(--s2)}
+.lt-info{min-width:0}
+.lt-wave{position:relative;height:48px;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--bg);overflow:hidden}
+.libtakes .tk-act{display:flex;gap:var(--s2);flex-wrap:wrap}
+@media(min-width:768px){
+ .libtakes li{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name act" "info info" "wave wave"}
+ .lt-name{grid-area:name}.lt-info{grid-area:info}.lt-wave{grid-area:wave}.libtakes .tk-act{grid-area:act;justify-content:flex-end}
+}
+@media(min-width:1400px){
+ .libtakes li{grid-template-columns:minmax(8rem,14rem) minmax(0,1fr) auto;grid-template-areas:"name info act" "wave wave wave"}
 }
 .bardetail{overflow-x:auto;max-width:100%} /* 320px 에서 마디 상세 표가 화면 밖으로 나가던 것(개편 전부터) */
 /* 악보(아이보리) 영역 — P3 1-3: 이 상자 안에서만 토큰을 다시 정의해 오선보 SVG(staff.js 가 var(--text) 등을 읽음)를 엔진 수정 없이 아이보리 위 대비 4.5 이상으로 */
@@ -1475,7 +1505,8 @@ body[data-tab=practice][data-acc="0"] :is(#home,.now,.scrub),body[data-tab=pract
 </div></div>
 
 <div class="tabpanel" id="tab-rec" role="tabpanel" tabindex="0" aria-labelledby="tabb-rec" hidden><div class="in">
-  <div class="head"><div class="head-t"><h2 id="hRecTab">보컬 스튜디오</h2><nav class="head-go" aria-label="관련 화면"><a class="btn sm" href="#song/analysis">악보 스튜디오</a><a class="btn sm" href="#band">반주 스튜디오</a><a class="btn sm" href="#metro">메트로놈</a></nav></div><p class="muted small">반주에 맞춰 마이크로 따라 부르며 내 음높이를 보고, 녹음해서 다시 들어 봅니다. 마이크 소리는 이 브라우저 안에서만 처리하고 어디로도 보내지 않습니다.</p></div>
+  <div class="head"><div class="head-t"><h2 id="hRecTab">보컬 스튜디오</h2><nav class="head-go" aria-label="관련 화면"><a class="btn sm" href="#rec/takes" id="recGoLib">녹음 라이브러리</a><a class="btn sm" href="#rec" id="recGoVoc" hidden>보컬 스튜디오</a><a class="btn sm" href="#song/analysis">악보 스튜디오</a><a class="btn sm" href="#band">반주 스튜디오</a><a class="btn sm" href="#metro">메트로놈</a></nav></div><p class="muted small" id="recDesc">반주에 맞춰 마이크로 따라 부르며 내 음높이를 보고, 녹음해서 다시 들어 봅니다. 마이크 소리는 이 브라우저 안에서만 처리하고 어디로도 보내지 않습니다.</p></div>
+  <div class="seg subnav" id="recNav" role="group" aria-label="녹음 화면"><button type="button" aria-pressed="true" data-rsub="vocal">보컬 스튜디오</button><button type="button" aria-pressed="false" data-rsub="takes">녹음 라이브러리</button></div>
   <p class="small" id="recSong"></p>
   <div class="stack wide vs-sub" id="vsVocal" data-rsp="vocal">
   <div class="vs-info" id="vsInfo" role="group" aria-label="지금 마디(신호 기반 추정)"><div><small>마디</small><b class="mono" id="vsBar">–</b></div><div><small>코드(추정)</small><b class="mono" id="vsChord">–</b></div><div><small>구간(추정)</small><b id="vsSec">–</b></div><div><small id="vsNotesLb">멜로디 음</small><b id="vsNotes">–</b></div></div>
@@ -1489,6 +1520,7 @@ body[data-tab=practice][data-acc="0"] :is(#home,.now,.scrub),body[data-tab=pract
     <div id="fuSumm" style="overflow-x:auto"></div></div></details>
   <section class="sec wide" id="recOpt" aria-labelledby="hRec"><h3 class="sh" id="hRec">녹음해서 들어보기</h3>
     <div class="row"><label class="chk"><input type="checkbox" id="recOn"><span>녹음 켜기</span></label><label class="chk" title="스피커로 듣고 부를 때만 켜세요. 켜면 목소리가 깎이거나 반주가 섞일 수 있습니다"><input type="checkbox" id="recEc"><span>에코 제거 켜기</span></label></div>
+    <div class="lvm" id="micMeter" role="meter" aria-label="마이크 입력 레벨(신호 기반)" aria-valuemin="0" aria-valuemax="12" aria-valuenow="0" hidden><span class="lv-t">마이크 레벨</span><span class="lv-c" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
     <div class="row rvol"><label>내 녹음 볼륨 <input type="range" id="recVol" min="0" max="150" value="100" aria-label="내 녹음 볼륨"></label><label>반주 볼륨 (녹음 들을 때) <input type="range" id="recBack" min="0" max="100" value="70" aria-label="반주 볼륨 (녹음 들을 때)"></label></div>
     <ul class="takes" id="takes" aria-label="녹음 목록"></ul>
     <p class="empty" id="takesEmpty">아직 녹음이 없습니다. 「녹음 켜기」를 누르고 재생하면 카운트인 뒤부터 내 노래가 여기에 쌓입니다.</p>
@@ -1497,6 +1529,20 @@ body[data-tab=practice][data-acc="0"] :is(#home,.now,.scrub),body[data-tab=pract
   <section class="sec wide" id="recLinks" aria-labelledby="hRecLinks"><h3 class="sh" id="hRecLinks">다른 곳에 있는 연습</h3>
     <div class="row"><a class="btn sm" href="#song/analysis" id="recToFu">악보 스튜디오 (채보 롤·오선보)</a><button class="btn sm" type="button" id="recToPu">박 지키기·탭 채점 (반주 설정)</button></div>
     <p class="note small">채보 롤과 오선보는 악보 스튜디오에 있고, 박 지키기·탭 채점은 메트로놈 화면의 반주 설정 안에 있습니다.</p></section>
+  </div>
+  <div class="stack wide vs-sub" id="vsTakes" data-rsp="takes" hidden>
+    <section class="sec wide" id="takeSavePanel" aria-labelledby="hTkSave"><h3 class="sh" id="hTkSave">이 기기에 녹음 저장</h3>
+      <label class="chk"><input type="checkbox" id="takeSave"><span>이 기기에 녹음 저장</span></label>
+      <p class="note" style="margin:0" id="takeSaveNote">기본은 꺼짐입니다. 켜면 새로 녹음한 것이 이 기기(이 브라우저)에만 저장되고 어디로도 보내지 않아요. 끄면 저장된 녹음을 지울지 먼저 물어봐요.</p>
+      <div class="tk-usage" id="takeUsage" role="status" aria-live="polite"><span id="takeUsage1">저장 공간을 확인하는 중…</span><span id="takeUsage2"></span></div>
+      <div class="tk-bar" aria-hidden="true"><i id="takeUsageBar"></i></div>
+      <div class="row"><button class="btn sm" type="button" id="takeClearAll">저장된 녹음 모두 지우기</button><span class="note small" id="takeLimit" style="margin:0">곡당 저장은 최대 20개예요. 가득 차면 새로 녹음하지 않고 하나를 지우라고 알려 줘요(자동으로 지우지 않아요).</span></div>
+      <p class="note" id="takeMsg" role="status" style="margin:0"></p></section>
+    <section class="sec wide" id="libPanel" aria-labelledby="hTkList"><div class="vs-gh"><h3 class="sh" id="hTkList">녹음 목록</h3><span class="note small" id="takeCount" style="margin:0"></span></div>
+      <div class="lvm" id="libMeter" role="meter" aria-label="마이크 입력 레벨(신호 기반)" aria-valuemin="0" aria-valuemax="12" aria-valuenow="0" hidden><span class="lv-t">마이크 레벨</span><span class="lv-c" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+      <ul class="takes libtakes" id="libList" aria-label="녹음 라이브러리"></ul>
+      <p class="empty" id="libEmpty">아직 녹음이 없습니다. 보컬 스튜디오에서 「녹음 켜기」를 누르고 재생하면 카운트인 뒤부터 내 노래가 여기에 쌓입니다. 녹음 이름을 바꾸고 파형을 볼 수 있어요.</p>
+      <p class="note small">파형은 녹음된 소리의 크기를 그대로 그린 것입니다(신호 기반, 음정·박자 평가가 아님). 저장을 끈 녹음은 페이지를 닫거나 새로 고치면 사라지니 남기려면 「받기」를 누르거나 위에서 저장을 켜세요.</p></section>
   </div>
 </div></div>
 
@@ -1796,6 +1842,8 @@ body[data-tab=practice][data-acc="0"] :is(#home,.now,.scrub),body[data-tab=pract
       <dl class="kv" id="inspMicList"></dl>
       <div class="isec-body" id="inspMicCtl"><div class="row"><button class="btn sm" type="button" id="vsGuideBtn" aria-pressed="true" title="가이드 멜로디 소리 켜기·끄기(믹서의 같은 파트 음소거)">가이드 멜로디 듣기</button></div>
         <label class="vs-gvol"><span id="vsGuideLb">가이드 볼륨</span><input type="range" id="vsGuideVol" min="0" max="100" value="100" aria-label="가이드 멜로디 볼륨"><output id="vsGuideVal" for="vsGuideVol">100%</output></label></div></details>
+    <details class="isec" id="inspTake" open hidden><summary id="inspTakeSum">선택한 테이크</summary>
+      <dl class="kv" id="inspTakeList"></dl></details>
     <details class="isec" id="inspAcc" hidden><summary id="inspAccSum">반주</summary><div class="isec-body" id="inspAccBody"></div></details>
   </div>
   <div class="insp-act" id="inspAct"><button class="btn sm" type="button" id="inspActAcc" aria-haspopup="dialog" aria-controls="accSheet" hidden>반주 설정 열기</button></div>
@@ -1866,7 +1914,7 @@ body[data-tab=practice][data-acc="0"] :is(#home,.now,.scrub),body[data-tab=pract
 <script src="arrange.js"></script><script src="copy.js"></script>
 <script src="pulse.js"></script>
 <script src="sections.js"></script>
-<script src="tempomap.js"></script><script src="nav.js"></script><script src="projstore.js"></script><script src="store.js"></script><script src="lanes.js"></script><script src="pitchgraph.js"></script>
+<script src="tempomap.js"></script><script src="nav.js"></script><script src="projstore.js"></script><script src="store.js"></script><script src="lanes.js"></script><script src="pitchgraph.js"></script><script src="wave.js"></script>
 <script>
 /* 업로드 분석에만 필요한 스크립트(TF.js·Basic Pitch·보컬 추정)는 필요할 때 한 번만 불러온다. 실패하면 다음 시도에서 다시 불러온다 */
 const LIBS={tf:{src:'https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@3.21.0/dist/tf.min.js',ok:()=>!!window.tf,ms:60000},bp:{src:'vendor/basicpitch.js',ok:()=>!!window.BasicPitchLib,ms:20000},vocal:{src:'vocal.js',ok:()=>!!window.VocalLine,ms:20000},vreduce:{src:'vreduce.js',ok:()=>!!window.VocalReduce,ms:20000},staff:{src:'staff.js',ok:()=>!!window.Staff,ms:20000},musicxml:{src:'musicxml.js',ok:()=>!!window.MusicXML,ms:20000}};
@@ -3312,6 +3360,13 @@ const DB={open(){return new Promise((res,rej)=>{try{const r=indexedDB.open('prac
  delProj(pid){return this.batch((s,box)=>{if(PS.isPid(pid))s.delete(PS.projKey(pid));const q=s.get('last');q.onsuccess=()=>{const l=q.result;if(l&&(!pid||l.pid===pid))s.delete('last')}})},
  /* 옛 last → 첫 프로젝트(한 번만: last 에 pid 표식이 있으면 건너뜀). 이전했으면 새 pid, 아니면 null */
  migrateLast(){return this.batch((s,box)=>{const q=s.get('last');q.onsuccess=()=>{const l=q.result,rec=PS.fromLast(l,{pid:PS.newPid(),now:Date.now()});if(!rec)return;s.put(rec,PS.projKey(rec.pid));s.put(PS.stampLast(l,rec.pid),'last');box.pid=rec.pid}}).then(b=>b.pid||null)},
+ /* 6-C 테이크: take:<pid>:<n>. add 는 같은 키가 있으면 ConstraintError(덮어쓰지 않는다). pid 없이 부르면 모든 곡 */
+ putTake(r){return this.batch(s=>{s.add(r,PS.takeKey(r.pid,r.n))})},
+ delTake(pid,n){return this.del(PS.takeKey(pid,n))},
+ delTakes(pid){return this.batch(s=>{const p=pid?PS.takePrefix(pid):'take:';s.delete(IDBKeyRange.bound(p,p+'￿'))})},
+ renameTake(pid,n,name){return this.batch(s=>{const k=PS.takeKey(pid,n),q=s.get(k);q.onsuccess=()=>{const r=q.result;if(r){r.name=PS.cleanName(name);s.put(r,k)}}})},
+ listTakes(pid){return this.op('readonly',s=>{const out=[],w={},p=PS.takePrefix(pid),q=s.openCursor(IDBKeyRange.bound(p,p+'￿'));q.onsuccess=()=>{const c=q.result;if(c){out.push(c.value);c.continue()}};Object.defineProperty(w,'result',{get:()=>out});return w})},
+ takeStats(pid){return this.op('readonly',s=>{const st={count:0,size:0,here:{count:0,size:0}},w={},q=s.openCursor(IDBKeyRange.bound('take:','take:￿'));q.onsuccess=()=>{const c=q.result;if(c){const k=PS.parseTakeKey(c.key),v=c.value,sz=(v&&(+v.size||(v.audio&&(+v.audio.size||+v.audio.byteLength))))||0;if(k){st.count++;st.size+=sz;if(pid&&k.pid===pid){st.here.count++;st.here.size+=sz}}c.continue()}};Object.defineProperty(w,'result',{get:()=>st});return w})},
  /* 프로젝트 메타 목록(최근 고친 순). 무거운 분석 필드는 메타로 줄여 돌려준다 */
  listProj(){return this.op('readonly',s=>{const out=[],q=s.openCursor(IDBKeyRange.bound('proj:','proj:\uffff'));const w={};q.onsuccess=()=>{const c=q.result;if(c){const m=PS.projMeta(c.value);if(m&&PS.isPid(m.pid))out.push(m);c.continue()}};Object.defineProperty(w,'result',{get:()=>PS.sortRecent(out)});return w})}};
 /* 작업 중인 올린 곡의 프로젝트 정보(pid·만든 시각·이름·즐겨찾기). 새 분석 = 새 pid, 이전 분석 불러오기 = 저장된 pid */
@@ -3579,6 +3634,7 @@ function navTo(h,o){const first=!!(o&&o.first);let r=Nav.resolve(h,{first});
  if(r.acc)accSet(true);
  if(r.tab==='upload')songSubSet(r.sub||songSub,!!r.sub);
  if(r.tab==='sing'&&r.sub)setSub(r.sub,true);
+ if(r.tab==='rec')recSubSet(r.sub||'vocal'); /* 6-C: #rec = 보컬 스튜디오, #rec/takes = 녹음 라이브러리 */
  showTab(r.tab);
  if(r.canon&&location.hash!=='#'+r.canon){try{history.replaceState(null,'','#'+r.canon)}catch(_){}}
  if(r.sheet)accOpen();
@@ -3594,7 +3650,7 @@ function sideItem(id){const it=Nav.SIDE.find(x=>x.id===id);if(!it)return;
  if(it.popover){setPopToggle();return}
  sideGo(it.go,it.id==='home'||it.id==='projects'?it.id:null)}
 el('tabs').addEventListener('click',e=>{const n=e.target.closest('.nv:not(.tab)');if(n){if(n.getAttribute('aria-disabled')==='true')return;if(n.dataset.nv!=='settings')setPopClose();if(sbTmp)sbSet(false);sideItem(n.dataset.nv);return}
- const b=e.target.closest('.tab');if(!b)return;sideHint=null;if(sbTmp)sbSet(false);setPopClose();const t=b.dataset.tab,h=Nav.hashOf(t,t==='upload'?(mqSide.matches?'analysis':songSub):null);if(t==='upload'&&mqSide.matches)songSubSet('analysis');tabClick=true;showTab(t);const w=el('work');if(window.scrollY>w.offsetTop)window.scrollTo(0,w.offsetTop);if(location.hash!=='#'+h)location.hash=h;else tabClick=false});
+ const b=e.target.closest('.tab');if(!b)return;sideHint=null;if(sbTmp)sbSet(false);setPopClose();const t=b.dataset.tab,h=Nav.hashOf(t,t==='upload'?(mqSide.matches?'analysis':songSub):t==='rec'&&!mqSide.matches?(document.body.dataset.rsub||'vocal'):null);if(t==='upload'&&mqSide.matches)songSubSet('analysis');tabClick=true;showTab(t);const w=el('work');if(window.scrollY>w.offsetTop)window.scrollTo(0,w.offsetTop);if(location.hash!=='#'+h)location.hash=h;else tabClick=false});
 el('songNav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;songSubSet(b.dataset.ssub);try{history.replaceState(null,'','#'+Nav.hashOf('upload',songSub))}catch(_){}});
 /* 「반주 켜기」를 함께 켜는 링크(예: 결과 카드 「연습실에서 열기」) */
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[data-acc="1"]');if(a)accSet(true)});
@@ -3624,7 +3680,7 @@ function sideSoon(){for(const it of Nav.SIDE){const n=el(it.tab?'tabb-'+it.tab:'
 window.sideSoon=sideSoon;
 /* 탭 단추 5개 + 나머지 항목 = 사이드바 11항목. 넓은 화면은 표(Nav.SIDE) 순서·새 이름, 좁은 화면은 탭 5개(어제 순서·이름)만 보인다. 역할도 폭에 맞춘다:
    좁은 화면 = 하단 탭 목록(tablist, 가로, aria-selected), 넓은 화면 = 탭이 아닌 항목이 섞인 내비 목록(aria-current) */
-function sideSync(){const wide=mqSide.matches,tl=el('tabs'),t=document.body.dataset.tab,cur=wide?Nav.sideCurrent(t,songSub):null,cur2=cur==='home'&&sideHint==='projects'?'projects':cur;
+function sideSync(){const wide=mqSide.matches,tl=el('tabs'),t=document.body.dataset.tab,cur=wide?Nav.sideCurrent(t,t==='rec'?(document.body.dataset.rsub||'vocal'):songSub):null,cur2=cur==='home'&&sideHint==='projects'?'projects':cur;
  if(wide){tl.removeAttribute('role');tl.removeAttribute('aria-orientation');tl.removeAttribute('aria-label')}else{tl.setAttribute('role','tablist');tl.setAttribute('aria-orientation','horizontal');tl.setAttribute('aria-label','작업 영역')}
  for(const n of TABS){const b=el('tabb-'+n);if(wide){b.removeAttribute('role');b.removeAttribute('aria-selected');b.tabIndex=0}else{b.setAttribute('role','tab');b.setAttribute('aria-selected',n===t);b.tabIndex=n===t?0:-1}}
  document.querySelectorAll('#tabs .nv').forEach(n=>{if(wide&&n.dataset.nv===cur2)n.setAttribute('aria-current','page');else n.removeAttribute('aria-current')})}
@@ -3738,7 +3794,7 @@ function inspNowUpd(){if(!inspShown()||!el('inspNow').open)return;const st=App.s
  setTxt(el('inspNowPos'),'마디 '+st.bar+' · '+st.beat+'박');setTxt(el('inspNowSpeed'),sp+'%'+(sp!==100?' · '+Math.round(st.bpmNow)+' BPM':''));
  setTxt(el('inspNowLoop'),st.loopOn?st.loopA+'–'+st.loopB+'마디':'없음')}
 const INSP_SUBN={pick:'곡 고르기',analysis:'악보 스튜디오',upload:'내 곡 올리기'},INSP_TABN={practice:'메트로놈',band:'반주 스튜디오',guide:'코드',rec:'보컬 스튜디오',sing:'청음'};
-function inspHead(){const t=document.body.dataset.tab,n=t==='upload'?(INSP_SUBN[songSub]||'곡'):(INSP_TABN[t]||'');setTxt(el('inspTarget'),n)}
+function inspHead(){const t=document.body.dataset.tab,n=t==='upload'?(INSP_SUBN[songSub]||'곡'):t==='rec'&&document.body.dataset.rsub==='takes'?'녹음 라이브러리':(INSP_TABN[t]||'');setTxt(el('inspTarget'),n)}
 {const _t=tpTimeUpd;tpTimeUpd=function(sec){_t(sec);if(window.INSPINIT&&inspShown())inspNowUpd()}}
 el('inspNow').addEventListener('toggle',inspNowUpd);
 {const _sy=sideSync;sideSync=function(){_sy.apply(this,arguments);inspHead()}}
@@ -4047,12 +4103,17 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)fuStop()});
 /* ---------- 6-B 보컬 스튜디오: 따라 부르기가 켜져 있어도 되는 자리, 음높이 그래프, 지금 마디 줄, 인스펙터 「마이크와 가이드」 ----------
    따라 부르기는 「녹음 탭이 열려 있고 보컬 하위 화면이 보일 때」만 켜져 있다(fuHostShown). 다른 화면·다른 하위 화면으로 가면 fuStop(마이크 소유 목록에서 follow 빠짐).
    fuStart 의 검사, onTabShown, 하위 화면 전환(recSubSet)이 같은 조건을 쓴다. stop()·visibilitychange·pagehide 의 fuStop 은 그대로 둔다.
-   녹음 탭 하위 화면: 지금은 보컬(vocal) 하나다. 6-C(녹음 목록)·6-E(튜너)가 REC_SUBS 에 이름을 더하고 #tab-rec 안에 data-rsp="이름" 칸을 두면 된다 */
-let recSub='vocal';const REC_SUBS=['vocal'];window.REC_SUBS=REC_SUBS;
+   녹음 탭 하위 화면: 보컬(vocal, #rec)·녹음 라이브러리(takes, #rec/takes, 6-C). 6-E(튜너)가 REC_SUBS 에 이름을 더하고 #tab-rec 안에 data-rsp="이름" 칸을 두면 된다 */
+let recSub='vocal';const REC_SUBS=['vocal','takes'];window.REC_SUBS=REC_SUBS;
 function fuHostShown(){return document.body.dataset.tab==='rec'&&!el('tab-rec').hidden&&recSub==='vocal'&&!el('vsVocal').hidden}
 function recSubSet(v){if(!REC_SUBS.includes(v))v='vocal';recSub=v;document.body.dataset.rsub=v;document.querySelectorAll('#tab-rec [data-rsp]').forEach(x=>{x.hidden=x.dataset.rsp!==v});
  if(!fuHostShown())try{fuStop()}catch(_){}
- pgSoon()}
+ pgSoon();recHeadUpd();if(typeof sideSync==='function')try{sideSync()}catch(_){}try{inspHead()}catch(_){}try{tkOnShow()}catch(_){}}
+/* 화면 머리(G3)·분절 단추: 보컬 스튜디오 ↔ 녹음 라이브러리 */
+const REC_HEAD={vocal:['보컬 스튜디오','반주에 맞춰 마이크로 따라 부르며 내 음높이를 보고, 녹음해서 다시 들어 봅니다. 마이크 소리는 이 브라우저 안에서만 처리하고 어디로도 보내지 않습니다.'],takes:['녹음 라이브러리','녹음한 테이크의 파형을 보고 이름을 바꾸고 반주와 함께 들어 봅니다. 저장은 기본 꺼짐이며, 켜면 이 기기에만 저장하고 어디로도 보내지 않습니다.']};
+function recHeadUpd(){const h=REC_HEAD[recSub]||REC_HEAD.vocal;setTxt(el('hRecTab'),h[0]);setTxt(el('recDesc'),h[1]);el('recGoLib').hidden=recSub==='takes';el('recGoVoc').hidden=recSub!=='takes';
+ document.querySelectorAll('#recNav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.rsub===recSub)))}
+el('recNav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sideGo(b.dataset.rsub==='takes'?'rec/takes':'rec')});
 window.recSubSet=recSubSet;
 /* 음높이 그래프. 목표 음 = 멜로디 윗선(fuStart 와 같은 melSrc·topOf), 내 음높이 = fu.fr(따라 부르기가 모은 표본), 계산 = pitchgraph.js.
    바탕(마디선·번호·음 이름선·목표 음 막대)은 화면 밖 캔버스에 구워 두고, 프레임마다 그 위에 내 선·지금 마디 색·재생 위치만 다시 그린다 */
@@ -4096,7 +4157,7 @@ function vsInfoUpd(bar,M){const sc=song.sections,sg=sc&&sc.segs&&sc.segs.length>
  new MutationObserver(()=>{PG.key='';pgSoon()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})}
 /* 인스펙터 「마이크와 가이드」(이 화면에서만): 마이크 소유자·녹음 상태·가이드 멜로디(믹서의 같은 파트를 비추는 단추·슬라이더)·지연 보정(시창 「지연 맞추기」 값). 이미 있는 값만 읽는다 */
 const MIC_NM={follow:'따라 부르기',rec:'녹음',sing:'시창',pm:'음정 부르기',vr:'보컬 줄이기 설정'};
-const vsShown=()=>document.body.dataset.tab==='rec';
+const vsShown=()=>document.body.dataset.tab==='rec'&&document.body.dataset.rsub!=='takes';
 function inspMicUpd(){const sec=el('inspMic');if(sec.hidden||!inspShown()||!sec.open||typeof song==='undefined'||!song)return;
  const st=App.state(),own=[...Mic.own.keys()],k=melSrc(song),lat=Math.round((sing.lat||0)*1000),
   rows=[['마이크',own.length?'켜짐 · '+own.map(o=>MIC_NM[o]||o).join(', '):'꺼짐'],['녹음',st.recording?'녹음 중':st.recArmed?'대기(재생하면 녹음)':'꺼짐'],['가이드 멜로디',k?pn(k):'없음'],['지연 보정',lat+' ms']];
@@ -4189,16 +4250,16 @@ async function recArm(){if(rec.st||rec.busy)return;
  try{const want=el('recEc').checked;st=await Mic.acquire('rec',{ec:want,onEnd:()=>{if(rec.mr)stop();recDisarm()}});if(Mic.ec!==want)ecNote=' (다른 기능이 마이크를 쓰는 중이라 에코 제거 '+(Mic.ec?'켬':'끔')+' 상태로 열렸습니다. 모두 끈 뒤 다시 켜면 바뀝니다.)'}catch(e){rec.busy=false;el('recOn').checked=false;App.emit('rec');const n=e&&e.name;
   recM((n==='NotAllowedError'||n==='SecurityError')?'마이크 사용이 허용되지 않았습니다. 주소창의 사이트 설정에서 마이크를 허용한 뒤 다시 켜 주세요.':(n==='NotFoundError'||n==='OverconstrainedError')?'마이크를 찾지 못했습니다. 연결을 확인하세요.':'마이크를 열지 못했습니다'+(e&&e.message?': '+e.message:'')+'.');return}
  rec.busy=false;if(!el('recOn').checked||document.hidden){Mic.release('rec');el('recOn').checked=false;App.emit('rec');return}
- rec.st=st;App.emit('rec');recM((rec.tk.length>=RMAX?`녹음이 ${RMAX}개입니다. 하나를 지우면 다시 녹음할 수 있습니다.`:'녹음 대기 중입니다. 재생하면 카운트인 뒤부터 녹음합니다.')+ecNote)}
+ rec.st=st;App.emit('rec');recM((!recCan().ok?recFullMsg(recCan().why,true):'녹음 대기 중입니다. 재생하면 카운트인 뒤부터 녹음합니다.')+ecNote)}
 function recDisarm(){recStop();const was=!!rec.st;rec.st=null;Mic.release('rec');el('recOn').checked=false;App.emit('rec');if(was)recM('녹음을 껐습니다. 마이크도 닫았습니다.')}
 /* 카운트인이 끝나는 시각(S.anchorT)에 녹음을 시작한다. lead = 실제 시작 − anchorT(초), 듣기 때 이만큼 더해 맞춘다 */
-function recBegin(){clearTimeout(rec.tm);rec.tm=0;if(!rec.st||rec.pb)return;if(rec.tk.length>=RMAX){recM(`녹음이 ${RMAX}개라 이번에는 녹음하지 않습니다. 하나를 지워 주세요.`);return}
+function recBegin(){clearTimeout(rec.tm);rec.tm=0;if(!rec.st||rec.pb)return;{const c=recCan();if(!c.ok){recM(recFullMsg(c.why,false));return}}
  rec.tm=setTimeout(()=>{rec.tm=0;if(!S.playing||!rec.st)return;const mt=RMIME.find(t=>MediaRecorder.isTypeSupported(t));let mr;
   try{mr=mt?new MediaRecorder(rec.st,{mimeType:mt}):new MediaRecorder(rec.st)}catch(e){recM('녹음을 시작하지 못했습니다: '+e.message);return}
   const ch=[],meta={sg:song,pid:curPid(),lead:ctx.currentTime-S.anchorT,startB:S.startB,rate:rate(),tr:transpose,lp:{on:S.loop,a:S.a,b:S.b},t0:performance.now()};
   mr.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
   mr.onstop=()=>{const type=mr.mimeType||mt||'audio/webm',blob=new Blob(ch,{type});if(!blob.size){recM('녹음이 비어 있습니다.');return}
-   rec.tk.push({id:++rec.n,blob,url:URL.createObjectURL(blob),ext:/mp4/.test(type)?'mp4':/ogg/.test(type)?'ogg':'webm',dur:(performance.now()-meta.t0)/1000,...meta});recRender();recM(rec.tk.length>=RMAX?`녹음 ${rec.n}을 담았습니다. 이제 ${RMAX}개라 더 녹음하려면 하나를 지워 주세요.`:`녹음 ${rec.n}을 담았습니다. 아래에서 반주와 함께 들어 보세요.`)};
+   const t=tkNew({id:++rec.n,blob,url:URL.createObjectURL(blob),ext:/mp4/.test(type)?'mp4':/ogg/.test(type)?'ogg':'webm',type,size:blob.size,created:Date.now(),dur:(performance.now()-meta.t0)/1000,...meta});rec.tk.push(t);TK.sel=t.id;recRender();recM(rec.tk.filter(x=>!x.saved).length>=RMAX&&!TK.save?`${tkRef(t)}을 담았습니다. 이제 ${RMAX}개라 더 녹음하려면 하나를 지워 주세요.`:`${tkRef(t)}을 담았습니다. 아래에서 반주와 함께 들어 보세요.`);if(TK.save)tkSave(t)};
   try{mr.start();rec.mr=mr;App.emit('rec');recM('녹음 중입니다. 정지를 누르면 끝납니다.')}catch(e){recM('녹음을 시작하지 못했습니다: '+e.message)}},Math.max(0,(S.anchorT-ctx.currentTime)*1000))}
 function recStop(){clearTimeout(rec.tm);rec.tm=0;if(rec.mr){const m=rec.mr;rec.mr=null;if(m.state==='recording')try{m.stop()}catch(e){}App.emit('rec')}
  if(rec.pb){const p=rec.pb;rec.pb=null;try{p.src.stop()}catch(e){}p.g.disconnect();applyBack();recRender()}}
@@ -4214,12 +4275,159 @@ async function recPlay(id){const t=rec.tk.find(x=>x.id===id);if(!t||(sing&&sing.
  if(t.lp.on)setLoopBars(Math.floor(t.lp.a/4+1e-6)+1,Math.round(t.lp.b/4));else{S.loop=false;el('loopOn').checked=false;draw();App.emit('loop')}
  S.anchorB=t.startB;const g=ctx.createGain(),src=buf?ctx.createBufferSource():recElemSrc(au);g.gain.value=el('recVol').value/100;if(buf)src.buffer=buf;src.connect(g).connect(ctx.destination);rec.pb={id,src,g};
  play({noCount:true});if(!S.playing){rec.pb=null;g.disconnect();return}
- const d=t.lead-(sing.lat||0);d>=0?src.start(S.anchorT+d):src.start(S.anchorT,-d);recRender();recM(`녹음 ${id}을 반주와 함께 듣는 중입니다. 지연 ${Math.round((sing.lat||0)*1000)} ms를 뺐습니다.`)}
+ const d=t.lead-(sing.lat||0);d>=0?src.start(S.anchorT+d):src.start(S.anchorT,-d);recRender();recM(`${tkRef(t)}을 반주와 함께 듣는 중입니다. 지연 ${Math.round((sing.lat||0)*1000)} ms를 뺐습니다.`)}
 const mmss=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
-/* 테이크 레인의 막대(6-B): 곡 전체(0~마디 수)에서 이 녹음이 차지한 자리. 같은 곡의 테이크만, 시작 박·길이(초)·속도에서 계산(파형은 6-C). 다른 곡이면 막대 없음 */
-function recLaneBar(t){if(!song||!TOTAL)return '';const same=PS.sameProject(t,App.state().pid,song);if(!same)return '';const a=Math.max(0,Math.min(TOTAL,t.startB)),len=Math.max(0,t.dur*song.bpm*t.rate/60),e=Math.min(TOTAL,a+len);if(!(e>a))return '';return `<i style="left:${(a/TOTAL*100).toFixed(2)}%;width:${((e-a)/TOTAL*100).toFixed(2)}%"></i>`}
-function recRender(){el('takesEmpty').hidden=!!rec.tk.length;el('takes').innerHTML=rec.tk.map(t=>`<li><b>녹음 ${t.id}</b><span class="tklane" aria-hidden="true">${recLaneBar(t)}</span><span class="mono small muted">${mmss(t.dur)} · ${Math.floor(t.startB/4+1e-6)+1}마디부터 · 속도 ${Math.round(t.rate*100)}%${t.tr?` · 키 ${t.tr>0?'+':''}${t.tr}`:''}${!PS.sameProject(t,curPid(),song)?' · 다른 곡':''}</span><span class="tk-act"><button class="btn sm" type="button" data-a="play" data-i="${t.id}" aria-label="녹음 ${t.id} ${rec.pb&&rec.pb.id===t.id?'정지':'반주와 듣기'}">${rec.pb&&rec.pb.id===t.id?'■ 정지':'▶ 반주와 듣기'}</button><a class="btn sm" href="${t.url}" download="take-${t.id}.${t.ext}" aria-label="녹음 ${t.id} 받기 (${t.ext})">받기</a><button class="btn sm" type="button" data-a="del" data-i="${t.id}" aria-label="녹음 ${t.id} 지우기">지우기</button></span></li>`).join('')}
-el('takes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=+b.dataset.i;if(b.dataset.a==='play')recPlay(id);else{const t=rec.tk.find(x=>x.id===id);if(!t)return;if(rec.pb&&rec.pb.id===id)stop();rec.tk=rec.tk.filter(x=>x!==t);URL.revokeObjectURL(t.url);recRender();recM(`녹음 ${id}을 지웠습니다.`)}});
+/* ---------- 6-C 녹음 라이브러리: 테이크 파형(wave.js)·이름·고르기·마이크 레벨·이 기기에 저장(결정 5) ----------
+   메모리 테이크(rec.tk)는 그대로다(메모리에만 있는 것 최대 RMAX=5개). 저장을 켜면 새 테이크가 IndexedDB `take:<pid>:<n>` 에 들어가고(곡당 최대 PS.SAVE_MAX=20개, 가득 차면 녹음 시작 안 함·자동 삭제 없음),
+   그 곡을 다시 열면 같은 pid 의 저장 테이크가 rec.tk 에 올라와 반주와 함께 재생된다. 다른 곡으로 가면 저장된 테이크는 목록에서 빠지고(저장소에는 남음) 메모리 테이크는 「다른 곡」으로 남는다.
+   저장은 사용자가 켰을 때만(localStorage pr-take-save = '1'). 서버로 보내지 않는다. */
+const TK={save:false,loaded:null,tok:0,sel:null,ren:null,renVal:'',renFocus:false,q:Promise.resolve(),statsTok:0,max:{},quotaSet:false};
+try{TK.save=localStorage.getItem('pr-take-save')==='1'}catch(e){}
+const TKPK=600; /* 피크 칸 수(디코드 한 번, 그리기 폭에 맞춰 합침) */
+const tkEsc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const tkMsg=t=>{el('takeMsg').textContent=t||''};
+const takeLabel=t=>PS.takeLabel(t);
+const tkRef=t=>PS.cleanName(t.name)?`「${PS.cleanName(t.name)}」`:`녹음 ${t.num||t.id}`;
+function recCan(){const pid=curPid();return PS.canRecord({unsaved:rec.tk.filter(t=>!t.saved).length,saved:rec.tk.filter(t=>t.saved&&t.pid===pid).length,saveOn:TK.save&&PS.isPid(pid)})}
+function recFullMsg(why,armed){if(why==='saved')return armed?`이 곡에 저장된 녹음이 ${PS.SAVE_MAX}개입니다. 녹음 라이브러리에서 하나를 지우면 다시 녹음할 수 있습니다.`:`이 곡에 저장된 녹음이 ${PS.SAVE_MAX}개라 이번에는 녹음하지 않습니다. 녹음 라이브러리에서 하나를 지워 주세요.`;
+ return armed?`녹음이 ${RMAX}개입니다. 하나를 지우면 다시 녹음할 수 있습니다.`:`녹음이 ${RMAX}개라 이번에는 녹음하지 않습니다. 하나를 지워 주세요.`}
+/* 새 메모리 테이크에 번호(보이는 번호 num)·이름 칸·저장 표시를 붙인다. num = 같은 곡에서 안 겹치는 번호(처음에는 id 와 같음) */
+function tkNew(t){const same=rec.tk.filter(x=>x.pid===t.pid&&x.num).map(x=>x.num);t.num=Math.max(t.id,PS.nextNum([...same,TK.max[t.pid]||0]));t.name=null;t.saved=false;t.pk=undefined;return t}
+/* ----- 파형: 디코드는 한 번에 하나씩, 피크는 나눠 계산(롱태스크 없음), 결과는 테이크에 담아 둔다(t.pk: undefined=아직·null=못 만듦) ----- */
+function tkPeaks(t){if(t.pk!==undefined||t.pkp)return;
+ const run=async()=>{try{if(!(t.blob&&t.blob.size>0)||t.dur>600)throw new Error('skip');const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext,dc=new OC(1,1,44100),ab=await t.blob.arrayBuffer();
+   const buf=await new Promise((ok,no)=>{const q=dc.decodeAudioData(ab,ok,no);if(q&&q.catch)q.catch(no)});
+   const pk=await Wave.peaksAsync(buf.getChannelData(0),TKPK,{cancel:()=>!rec.tk.includes(t)});t.pk=pk||null}catch(e){t.pk=null}finally{t.pkp=null}
+  if(rec.tk.includes(t))requestAnimationFrame(()=>tkWavesDraw(t.id))};
+ t.pkp=TK.q=TK.q.then(run,run)}
+function tkWavesDraw(only){document.querySelectorAll('canvas.tk-wave').forEach(cv=>{const id=+cv.dataset.w;if(only!=null&&id!==only)return;const t=rec.tk.find(x=>x.id===id);if(!t)return;
+  const r=cv.getBoundingClientRect(),W=Math.round(r.width),H=Math.round(r.height);if(W<2||H<2)return;
+  const dpr=Math.min(2,window.devicePixelRatio||1),pw=Math.round(W*dpr),ph=Math.round(H*dpr);if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph}
+  const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
+  if(t.pk===undefined){cv.dataset.st='wait';tkPeaks(t);return}
+  if(!t.pk){cv.dataset.st='none';c.fillStyle=css('--border');c.fillRect(0,Math.floor(H/2),W,1);return}
+  cv.dataset.st='ok';const step=W>=240?3:1,bw=step===3?2:1,col=css('--rec');c.fillStyle=col;
+  for(const [x,y1,y2] of Wave.bars(t.pk,Math.max(1,Math.floor(W/step)),H))c.fillRect(x*step,y1,bw,Math.max(1,y2-y1))})}
+{const rd=()=>requestAnimationFrame(()=>tkWavesDraw());for(const id of ['takes','libList']){const b=el(id);if(window.ResizeObserver)new ResizeObserver(rd).observe(b);else addEventListener('resize',rd)}
+ new MutationObserver(rd).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})}
+/* ----- 목록 그리기(보컬 스튜디오의 테이크 레인 = #takes, 녹음 라이브러리 = #libList). 둘 다 rec.tk 한 곳에서 ----- */
+function recLaneBar(t){if(!song||!TOTAL)return '';const same=PS.sameProject(t,App.state().pid,song);if(!same)return '';const a=Math.max(0,Math.min(TOTAL,t.startB)),len=Math.max(0,t.dur*song.bpm*t.rate/60),e=Math.min(TOTAL,a+len);if(!(e>a))return '';return `<i style="left:${(a/TOTAL*100).toFixed(2)}%;width:${((e-a)/TOTAL*100).toFixed(2)}%"><canvas class="tk-wave" data-w="${t.id}" aria-hidden="true"></canvas></i>`}
+function tkKeep(box){const a=document.activeElement;if(!a||!a.closest||!box.contains(a)||!a.dataset||!a.dataset.a)return null;const li=a.closest('li[data-i]');return li?[li.dataset.i,a.dataset.a]:null}
+function tkRestore(box,k){if(!k)return;const n=box.querySelector(`li[data-i="${k[0]}"] [data-a="${k[1]}"]`)||box.querySelector('[data-a]');if(n)try{n.focus({preventScroll:true})}catch(_){}}
+const tkPlayLbl=(t,pl)=>pl?'■ 정지':'▶ 반주와 듣기';
+function recRender(){
+ if(TK.ren!=null){const inp=document.querySelector('#libList .tk-name');if(inp)TK.renVal=inp.value}
+ const sameOf=t=>PS.sameProject(t,curPid(),song),k1=tkKeep(el('takes')),k2=tkKeep(el('libList'));
+ el('takesEmpty').hidden=!!rec.tk.length;el('libEmpty').hidden=!!rec.tk.length;
+ const info=(t,same)=>`${mmss(t.dur)} · ${Math.floor(t.startB/4+1e-6)+1}마디부터 · 속도 ${Math.round(t.rate*100)}%${t.tr?` · 키 ${t.tr>0?'+':''}${t.tr}`:''}${!same?' · 다른 곡':''}`;
+ el('takes').innerHTML=rec.tk.map(t=>{const same=sameOf(t),lb=takeLabel(t),pl=rec.pb&&rec.pb.id===t.id;
+  return `<li><b>${tkEsc(lb)}</b><span class="tklane" aria-hidden="true">${recLaneBar(t)}</span><span class="mono small muted">${info(t,same)}${t.saved?' · 저장됨':''}</span><span class="tk-act"><button class="btn sm" type="button" data-a="play" data-i="${t.id}" aria-label="${tkEsc(lb)} ${pl?'정지':'반주와 듣기'}">${tkPlayLbl(t,pl)}</button><a class="btn sm" href="${t.url}" download="take-${t.num||t.id}.${t.ext}" aria-label="${tkEsc(lb)} 받기 (${t.ext})">받기</a><button class="btn sm" type="button" data-a="del" data-i="${t.id}" aria-label="${tkEsc(lb)} 지우기">지우기</button></span></li>`}).join('');
+ el('libList').innerHTML=rec.tk.map(t=>{const same=sameOf(t),lb=takeLabel(t),pl=rec.pb&&rec.pb.id===t.id,sel=TK.sel===t.id,ren=TK.ren===t.id,e=tkEsc(lb);
+  const name=ren?`<input class="tk-name" type="text" maxlength="${PS.NAME_MAX}" value="${tkEsc(TK.renVal)}" aria-label="${e} 이름 바꾸기 (Enter 저장, Esc 취소, 비우면 원래 이름)" autocomplete="off" spellcheck="false">`:`<button class="tk-pick" type="button" data-a="pick" aria-pressed="${sel}" title="${e}">${e}</button>`;
+  return `<li data-i="${t.id}" data-sel="${sel?1:0}"><span class="lt-name">${name}</span><span class="mono small muted lt-info">${info(t,same)}${t.size?' · '+PS.mb(t.size):''} · ${t.saved?'이 기기에 저장됨':'저장 안 됨'}</span><span class="tk-act"><button class="btn sm" type="button" data-a="play" aria-label="${e} ${pl?'정지':'반주와 듣기'}">${tkPlayLbl(t,pl)}</button><button class="btn sm" type="button" data-a="rename" aria-label="${e} 이름 바꾸기">이름 바꾸기</button>${!t.saved&&TK.save&&PS.isPid(t.pid)?`<button class="btn sm" type="button" data-a="save" aria-label="${e} 이 기기에 저장">저장</button>`:''}<a class="btn sm" href="${t.url}" download="take-${t.num||t.id}.${t.ext}" aria-label="${e} 받기 (${t.ext})">받기</a><button class="btn sm" type="button" data-a="del" aria-label="${e} 지우기">지우기</button></span><span class="lt-wave"><canvas class="tk-wave" data-w="${t.id}" role="img" aria-label="${e} 파형(소리 크기)"></canvas></span></li>`}).join('');
+ tkRestore(el('takes'),k1);tkRestore(el('libList'),k2);
+ if(TK.ren!=null){const inp=document.querySelector('#libList .tk-name');if(inp){inp.focus({preventScroll:true});if(TK.renFocus){inp.select();TK.renFocus=false}}}
+ const nS=rec.tk.filter(t=>t.saved).length;setTxt(el('takeCount'),rec.tk.length?`${rec.tk.length}개 · 이 기기에 저장 ${nS}개`:'');
+ requestAnimationFrame(()=>tkWavesDraw());tkSelUi()}
+function tkSelUi(){if(TK.sel!=null&&!rec.tk.some(t=>t.id===TK.sel))TK.sel=null;
+ document.querySelectorAll('#libList li[data-i]').forEach(li=>{const on=+li.dataset.i===TK.sel;if(li.dataset.sel!==(on?'1':'0'))li.dataset.sel=on?'1':'0';const b=li.querySelector('.tk-pick');if(b&&b.getAttribute('aria-pressed')!==String(on))b.setAttribute('aria-pressed',String(on))});inspTakeUpd()}
+function tkPick(id){if(TK.sel===id)return;TK.sel=id;tkSelUi()}
+/* ----- 이름 바꾸기: 인라인 입력, Enter/바깥 누르기 = 저장, Esc = 취소, 빈 값 = 원래 이름 ----- */
+function tkRenStart(id){const t=rec.tk.find(x=>x.id===id);if(!t)return;TK.sel=id;TK.ren=id;TK.renVal=takeLabel(t);TK.renFocus=true;recRender()}
+function tkRenEnd(id,commit,val){if(TK.ren!==id)return;const t=rec.tk.find(x=>x.id===id);TK.ren=null;if(!t){recRender();return}
+ if(commit){const nm=PS.cleanName(val),prev=PS.cleanName(t.name);t.name=nm===('녹음 '+(t.num||t.id))?null:nm;
+  if(t.saved&&(t.name||null)!==(prev||null))DB.renameTake(t.pid,t.num,t.name).catch(()=>tkMsg('이름을 저장된 녹음에 적지 못했습니다. 이 방문에서는 바뀐 이름으로 보입니다.'));
+  if((t.name||null)!==(prev||null))recM(t.name?`이름을 「${t.name}」(으)로 바꿨습니다.`:'원래 이름으로 되돌렸습니다.')}
+ recRender();tkRestore(el('libList'),[String(id),'rename'])}
+/* ----- 지우기·저장 ----- */
+async function recDelete(id){const t=rec.tk.find(x=>x.id===id);if(!t)return;if(rec.pb&&rec.pb.id===id)stop();
+ rec.tk=rec.tk.filter(x=>x!==t);URL.revokeObjectURL(t.url);if(TK.sel===id)TK.sel=null;if(TK.ren===id)TK.ren=null;recRender();
+ recM(PS.cleanName(t.name)?`「${PS.cleanName(t.name)}」 녹음을 지웠습니다.`:`녹음 ${t.num||t.id}을 지웠습니다.`);
+ if(t.saved){try{await DB.delTake(t.pid,t.num);tkQuotaClear()}catch(e){tkMsg('저장된 녹음을 지우지 못했습니다. 새로 고치면 다시 보일 수 있습니다.')}tkUsage()}}
+/* 저장 때문에 켠 「저장 못 함(공간 부족)」 표시는 저장·지우기가 다시 되면 되돌린다(프로젝트 저장 쪽 실패는 건드리지 않는다) */
+function tkQuotaClear(){if(TK.quotaSet){TK.quotaSet=false;if(App.saveState==='quota'){App.saveState='idle';App.emit('persist')}}}
+async function tkSave(t){if(t.saved||t.saving)return false;const pid=t.pid;
+ if(!PS.isPid(pid)){tkMsg('이 곡은 아직 저장 기록이 없어 녹음을 이 기기에 저장하지 못했습니다(받기는 됩니다). 곡 분석이 저장된 뒤 다시 녹음해 주세요.');return false}
+ t.saving=true;let audio=t.blob,okSave=false;
+ try{for(let tries=0;tries<60;tries++){const r=PS.takeRecord(t,{audio,size:t.blob.size});
+   try{await DB.putTake(r);okSave=true;break}catch(e){
+    if(e&&e.name==='ConstraintError'){t.num++;continue}
+    if(!PS.isQuota(e)&&audio===t.blob&&e&&/DataClone|Unknown|InvalidState|Type/.test(String(e.name))){audio=await t.blob.arrayBuffer();continue}
+    throw e}}
+  if(!okSave)throw new Error('번호를 정하지 못했습니다');
+  t.saved=true;t.key=PS.takeKey(pid,t.num);t.size=t.blob.size;TK.max[pid]=Math.max(TK.max[pid]||0,t.num);
+  if(!rec.tk.includes(t)){try{await DB.delTake(pid,t.num)}catch(_){}return false} /* 저장하는 사이 지웠으면 저장본도 지운다 */
+  tkQuotaClear();recRender();tkMsg(`${tkRef(t)}을 이 기기에 저장했습니다(어디로도 보내지 않아요).`);recM(`${tkRef(t)}을 담고 이 기기에 저장했습니다.`);tkUsage();return true}
+ catch(e){const q=PS.isQuota(e);if(q){TK.quotaSet=true;App.saveState='quota';App.emit('persist')}
+  const m=q?'이 기기의 저장 공간이 부족해 이 녹음을 저장하지 못했습니다. 이번 방문 동안은 목록에 남아 있고 받기는 됩니다. 저장된 녹음을 지우거나 이 브라우저의 다른 사이트 데이터를 줄여 보세요.':'이 브라우저에서는 이 녹음을 저장하지 못했습니다'+(e&&e.message?': '+e.message:'')+'. 이번 방문 동안은 목록에 남아 있고 받기는 됩니다.';
+  tkMsg(m);recM(m);if(rec.tk.includes(t))recRender();tkUsage();return false}
+ finally{t.saving=false}}
+/* 저장된 테이크를 목록에서 모두(또는 다른 곡 것만) 뺀다. 저장소는 건드리지 않는다 */
+function tkDrop(keep){let ch=false;for(const t of [...rec.tk])if(t.saved&&!(keep&&keep(t))){if(rec.pb&&rec.pb.id===t.id)stop();rec.tk=rec.tk.filter(x=>x!==t);URL.revokeObjectURL(t.url);if(TK.sel===t.id)TK.sel=null;if(TK.ren===t.id)TK.ren=null;ch=true}return ch}
+/* 곡이 바뀌었거나 프로젝트 식별자가 정해지면 그 곡의 저장 테이크를 올린다(저장 켜짐 여부와 무관: 저장돼 있으면 보이고 지울 수 있어야 한다) */
+async function tkSync(force){const pid=curPid();if(!force&&TK.loaded===pid)return;TK.loaded=pid;const tok=++TK.tok;
+ const dropped=tkDrop(t=>t.pid===pid);if(!PS.isPid(pid)){if(dropped)recRender();return}
+ let recs;try{recs=await DB.listTakes(pid)}catch(e){if(tok===TK.tok)TK.loaded=null;return}
+ if(tok!==TK.tok||curPid()!==pid)return;
+ const have=new Set(rec.tk.filter(t=>t.saved&&t.pid===pid).map(t=>t.num)),add=[];
+ for(const r of recs.filter(PS.validTakeRecord).sort((a,b)=>a.n-b.n)){TK.max[pid]=Math.max(TK.max[pid]||0,r.n);if(have.has(r.n))continue;
+  const blob=r.audio instanceof Blob?r.audio:new Blob([r.audio],{type:r.type||'audio/webm'});
+  add.push(tkNew2({id:++rec.n,blob,url:URL.createObjectURL(blob),sg:song,...PS.takeFromRecord(r)}))}
+ if(add.length)rec.tk.unshift(...add);
+ if(add.length||dropped)recRender();tkUsage()}
+function tkNew2(t){t.pk=undefined;return t}
+{const _ls=loadSong;loadSong=function(){const r=_ls.apply(this,arguments);try{tkSync()}catch(e){}return r}}
+/* ----- 용량·개수 표시 ----- */
+async function tkUsage(){const tok=++TK.statsTok;let est=null,st=null,bad=false;try{est=await storageEstimate()}catch(e){}try{st=await DB.takeStats(curPid())}catch(e){bad=true}
+ if(tok!==TK.statsTok)return;
+ const u1=est?`이 사이트가 쓰는 저장 공간 ${PS.mb(est.usage)} / 한도 약 ${PS.mb(est.quota)} (브라우저 추정)`:'이 브라우저는 저장 공간 크기를 알려 주지 않습니다.';
+ const u2=bad?'이 브라우저에서는 저장 공간을 읽을 수 없습니다.':st.count?`저장된 녹음: 이 곡 ${st.here.count}개 ${PS.mb(st.here.size)} · 이 기기 전체 ${st.count}개 ${PS.mb(st.size)}`:'저장된 녹음이 없습니다.';
+ setTxt(el('takeUsage1'),u1);setTxt(el('takeUsage2'),u2);el('takeUsageBar').style.width=est?Math.max(est.ratio>0?1:0,Math.round(est.ratio*100))+'%':'0%';
+ el('takeUsageBar').parentNode.hidden=!est;el('takeClearAll').disabled=bad||!st||!st.count;TK.stats=st}
+function tkOnShow(){if(recSub!=='takes')return;tkSync();tkUsage();requestAnimationFrame(()=>tkWavesDraw());tkSelUi()}
+/* ----- 켜기·끄기·모두 지우기 ----- */
+const tkSaveEl=el('takeSave');tkSaveEl.checked=TK.save;
+const tkFlag=on=>{try{if(on)localStorage.setItem('pr-take-save','1');else localStorage.removeItem('pr-take-save')}catch(e){}};
+tkSaveEl.onchange=async()=>{
+ if(tkSaveEl.checked){try{await DB.takeStats(null)}catch(e){tkSaveEl.checked=false;tkMsg('이 브라우저에서는 녹음을 저장할 수 없어 켜지 못했습니다(저장 공간을 쓸 수 없는 모드일 수 있어요). 받기는 그대로 됩니다.');return}
+  TK.save=true;tkFlag(true);tkMsg('켰습니다. 지금부터 새로 녹음하는 것이 이 기기에만 저장되고 어디로도 보내지 않아요.');recRender();tkUsage();return}
+ let n=0;try{n=(await DB.takeStats(null)).count}catch(e){}
+ if(n>0){if(!confirm(`녹음 저장을 끄면 이 기기에 저장된 녹음 ${n}개가 모두 지워집니다. 끌까요?`)){tkSaveEl.checked=true;return}
+  try{await DB.delTakes(null)}catch(e){tkSaveEl.checked=true;tkMsg('저장된 녹음을 지우지 못해 켜진 채로 둡니다.');return}
+  tkDrop();tkQuotaClear()}
+ TK.save=false;tkFlag(false);tkMsg(n>0?`저장을 껐고 저장된 녹음 ${n}개를 지웠습니다.`:'저장을 껐습니다. 새 녹음은 이 방문 동안만 메모리에 있습니다.');recRender();tkUsage()};
+el('takeClearAll').onclick=async()=>{let st;try{st=await DB.takeStats(null)}catch(e){tkMsg('저장된 녹음을 읽지 못했습니다.');return}
+ if(!st.count){tkMsg('저장된 녹음이 없습니다.');tkUsage();return}
+ if(!confirm(`이 기기에 저장된 녹음 ${st.count}개(${PS.mb(st.size)})를 모두 지울까요? 되돌릴 수 없습니다.`))return;
+ try{await DB.delTakes(null)}catch(e){tkMsg('저장된 녹음을 지우지 못했습니다.');return}
+ tkDrop();tkQuotaClear();recRender();tkMsg(`저장된 녹음 ${st.count}개를 지웠습니다.`);tkUsage()};
+/* ----- 목록 누름(보컬 스튜디오 레인·녹음 라이브러리 공통) ----- */
+el('takes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=+b.dataset.i;if(b.dataset.a==='play')recPlay(id);else if(b.dataset.a==='del')recDelete(id)});
+el('libList').addEventListener('click',e=>{const li=e.target.closest('li[data-i]');if(!li||e.target.closest('input'))return;const id=+li.dataset.i,b=e.target.closest('button'),a=b?b.dataset.a:'pick';
+ if(a==='play'){tkPick(id);recPlay(id)}else if(a==='del')recDelete(id);else if(a==='rename')tkRenStart(id);else if(a==='save'){const t=rec.tk.find(x=>x.id===id);if(t)tkSave(t)}else tkPick(id)});
+el('libList').addEventListener('keydown',e=>{const inp=e.target.closest&&e.target.closest('.tk-name');if(!inp)return;const li=inp.closest('li'),id=+li.dataset.i;
+ if(e.key==='Enter'){e.preventDefault();tkRenEnd(id,true,inp.value)}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();tkRenEnd(id,false)}});
+el('libList').addEventListener('focusout',e=>{const inp=e.target.closest&&e.target.closest('.tk-name');if(!inp)return;const li=inp.closest('li');if(!li)return;const id=+li.dataset.i;setTimeout(()=>{if(TK.ren===id&&!document.querySelector('#libList .tk-name:focus'))tkRenEnd(id,true,inp.value)},0)});
+/* ----- 인스펙터 「선택한 테이크」(녹음 라이브러리에서만): 있는 값만 ----- */
+function inspTakeUpd(){const sec=el('inspTake');if(sec.hidden||!inspShown()||!sec.open)return;const t=rec.tk.find(x=>x.id===TK.sel),pid=curPid();
+ const rows=t?[['이름',takeLabel(t)],['길이',mmss(t.dur)],...(t.created?[['만든 시각',PS.fmtStamp(t.created)]]:[]),['시작',`${Math.floor(t.startB/4+1e-6)+1}마디부터`],['속도',Math.round(t.rate*100)+'%'],...(t.tr?[['키 이동',(t.tr>0?'+':'')+t.tr]]:[]),['형식',t.ext],...(t.size?[['크기',PS.mb(t.size)]]:[]),['저장',t.saved?'이 기기에 저장됨':'저장 안 됨(이번 방문만)'],['곡',PS.sameProject(t,pid,song)?'지금 곡':'다른 곡']]:[['선택','없음']];
+ const dl=el('inspTakeList'),key=JSON.stringify(rows);if(dl.dataset.k!==key){dl.dataset.k=key;dl.textContent='';
+  for(const [a,v] of rows){const d=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=a;dd.textContent=v;dd.title=v;d.append(dt,dd);dl.append(d)}}}
+function inspTakeSync(){const on=document.body.dataset.tab==='rec'&&document.body.dataset.rsub==='takes';el('inspTake').hidden=!on;if(on){el('inspTakeList').dataset.k='';inspTakeUpd()}}
+{const _ih=inspHead;inspHead=function(){_ih.apply(this,arguments);inspTakeSync()}}
+el('inspTake').addEventListener('toggle',inspTakeUpd);
+/* ----- 마이크 레벨 미터: 기존 마이크 경로(Mic.tap = 공용 분석기)에 얹는다. 새 마이크를 열지 않는다. 녹음 대기·녹음 중에만 보이고 마이크가 없으면 숨김 ----- */
+const LV={raf:0,v:0,last:-1,buf:null};
+const lvEls=()=>document.querySelectorAll('.lvm');
+function lvDraw(n){lvEls().forEach(m=>{m.querySelectorAll('.lv-c i').forEach((c,i)=>c.classList.toggle('on',i<n));m.setAttribute('aria-valuenow',String(n))})}
+function lvHide(){lvEls().forEach(m=>{m.hidden=true});LV.v=0;LV.last=-1;lvDraw(0)}
+function lvTick(){LV.raf=0;if(!rec.st){lvHide();return}
+ let n=0;try{if(document.body.dataset.tab==='rec'&&!document.hidden){const an=Mic.an||(ctx&&Mic.tap(ctx));if(an){if(!LV.buf||LV.buf.length!==an.fftSize)LV.buf=new Float32Array(an.fftSize);an.getFloatTimeDomainData(LV.buf);n=Wave.cells(Wave.rms(LV.buf),12)}}}catch(e){}
+ LV.v=Math.max(n,LV.v-.5);const s=Math.round(LV.v);if(s!==LV.last){LV.last=s;lvDraw(s)}
+ LV.raf=requestAnimationFrame(lvTick)}
+function lvSync(){if(rec.st){try{ensureCtx();if(ctx.state==='suspended')ctx.resume().catch(()=>{});Mic.tap(ctx)}catch(e){}lvEls().forEach(m=>{m.hidden=false});if(!LV.raf)LV.raf=requestAnimationFrame(lvTick)}else{if(LV.raf){cancelAnimationFrame(LV.raf);LV.raf=0}lvHide()}}
+App.on(()=>{lvSync();tkSync()});
+tkSync();
 el('recOn').onchange=()=>el('recOn').checked?recArm():recDisarm();
 el('recEc').onchange=()=>{if(!rec.st)return;if(rec.mr){recM('녹음 중에는 바꿀 수 없습니다. 정지한 뒤 다시 바꿔 주세요.');return}recDisarm();el('recOn').checked=true;recArm()};
 el('recVol').oninput=()=>{if(rec.pb)rec.pb.g.gain.value=el('recVol').value/100};el('recBack').oninput=()=>{if(rec.pb)applyBack()};

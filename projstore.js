@@ -49,6 +49,39 @@ async function estimate(nav){
  try{const s=nav&&nav.storage;if(!s||typeof s.estimate!=='function')return null;const e=await s.estimate(),u=+e.usage,q=+e.quota;
   if(!(u>=0)||!(q>0))return null;return {usage:u,quota:q,free:Math.max(0,q-u),ratio:Math.min(1,u/q)}}catch(_){return null}}
 const mb=b=>b>=1048576?(b/1048576).toFixed(b>=10485760?0:1)+' MB':Math.max(1,Math.round(b/1024))+' KB';
-const api={uuid,newPid,samplePid,isPid,pidKind,projKey,pidOfKey,validAnalysis,makeRec,fromLast,stampLast,projMeta,sortRecent,sameProject,isQuota,saveStateOf,estimate,mb};
+/* ---- 테이크 저장(6-C, 결정 5: 기본 꺼짐·사용자가 켰을 때만·이 기기에만) ----
+   IndexedDB 'kv' 키 `take:<pid>:<n>` = 테이크 하나. pid 는 6-A 식별자(`s:<곡 id>` · `u:<uuid>`), n 은 그 프로젝트 안의 번호(1부터, 보이는 번호의 최댓값 + 1).
+   값 = {v:1, pid, n, name(null 이면 기본 이름 「녹음 n」), created(ms), dur(초), startB, rate, tr, lead, lp:{on,a,b}, ext, type, size, audio(Blob; 못 넣는 브라우저는 ArrayBuffer)}.
+   서버로 보내지 않는다. 메모리에만 있는 테이크는 MEM_MAX 개까지, 저장 테이크는 곡당 SAVE_MAX 개까지. */
+const MEM_MAX=5,SAVE_MAX=20,NAME_MAX=40;
+const takeKey=(pid,n)=>'take:'+pid+':'+n;
+const takePrefix=pid=>'take:'+pid+':';
+function parseTakeKey(k){if(typeof k!=='string'||!k.startsWith('take:'))return null;const r=k.slice(5),i=r.lastIndexOf(':');if(i<1)return null;const pid=r.slice(0,i),ns=r.slice(i+1),n=+ns;
+ return isPid(pid)&&/^\d+$/.test(ns)&&Number.isInteger(n)&&n>=1?{pid,n}:null}
+/* 이름: 앞뒤 공백 제거·연속 공백 하나로·제어 문자 없음·NAME_MAX 글자까지. 빈 값이면 null(= 기본 이름) */
+function cleanName(s){if(s==null)return null;const t=String(s).replace(/[\u0000-\u001f\u007f]/g,' ').replace(/\s+/g,' ').trim();return t?Array.from(t).slice(0,NAME_MAX).join(''):null}
+const takeLabel=t=>cleanName(t&&t.name)||'녹음 '+(t&&(t.num||t.id)||'?');
+const audioSize=a=>a?(+a.size||+a.byteLength||0):0;
+/* 메모리 테이크 → 저장 기록. 오디오는 호출하는 쪽이 audio 로 넘긴다(Blob 또는 ArrayBuffer) */
+function takeRecord(t,o){o=o||{};const pid=o.pid!=null?o.pid:t.pid,n=o.n!=null?o.n:t.num,sz=+(o.size!=null?o.size:t.size)||0;
+ return {v:1,pid,n,name:cleanName(t.name),created:t.created>0?+t.created:Date.now(),dur:+t.dur||0,startB:+t.startB||0,rate:+t.rate||1,tr:+t.tr||0,lead:+t.lead||0,
+  lp:{on:!!(t.lp&&t.lp.on),a:+(t.lp&&t.lp.a)||0,b:+(t.lp&&t.lp.b)||0},ext:String(t.ext||'webm'),type:String(t.type||(t.blob&&t.blob.type)||''),size:sz,audio:o.audio}}
+/* 쓸 수 있는 기록인지(깨진 기록은 목록에 올리지 않는다) */
+function validTakeRecord(r){return !!r&&typeof r==='object'&&isPid(r.pid)&&Number.isInteger(r.n)&&r.n>=1&&isFinite(r.dur)&&r.dur>=0&&isFinite(r.startB)&&isFinite(r.rate)&&r.rate>0&&audioSize(r.audio)>0}
+/* 저장 기록 → 메모리 테이크 필드(blob 은 호출하는 쪽이 audio 로 만든다) */
+function takeFromRecord(r){return {num:r.n,name:cleanName(r.name),created:+r.created||0,dur:+r.dur||0,startB:+r.startB||0,rate:+r.rate||1,tr:+r.tr||0,lead:+r.lead||0,
+ lp:{on:!!(r.lp&&r.lp.on),a:+(r.lp&&r.lp.a)||0,b:+(r.lp&&r.lp.b)||0},ext:String(r.ext||'webm'),type:String(r.type||''),size:audioSize(r.audio)||+r.size||0,pid:r.pid,key:takeKey(r.pid,r.n),saved:true}}
+/* 목록용 가벼운 메타(오디오 뺀 것) */
+function takeMeta(r){if(!r)return null;return {key:takeKey(r.pid,r.n),pid:r.pid,n:r.n,name:cleanName(r.name),created:+r.created||0,dur:+r.dur||0,size:audioSize(r.audio)||+r.size||0}}
+/* 새 번호: 지금 있는 번호들의 최댓값 + 1 (없으면 1) */
+const nextNum=nums=>1+Math.max(0,...(nums||[]).filter(x=>Number.isInteger(x)&&x>=1));
+const sumSize=list=>(list||[]).reduce((a,x)=>a+(+(x&&x.size)||0),0);
+/* 녹음을 시작해도 되는지. unsaved = 메모리에만 있는 테이크 수(전체), saved = 지금 곡에 저장된 테이크 수, saveOn = 저장 켬.
+   메모리에만 있는 것이 MEM_MAX 이상이면 'mem', 저장을 켠 채 이 곡 저장 테이크가 SAVE_MAX 이상이면 'saved'(녹음 시작 안 함, 지우기 안내. 자동으로 지우지 않는다) */
+function canRecord(o){o=o||{};const u=+o.unsaved||0,s=+o.saved||0;if(u>=MEM_MAX)return {ok:false,why:'mem'};if(o.saveOn&&s>=SAVE_MAX)return {ok:false,why:'saved'};return {ok:true,why:null}}
+/* 만든 시각 글: 「12월 2일 14:03」(올해가 아니면 연도도). now 는 시험용 */
+function fmtStamp(ms,now){if(!(ms>0))return '';const d=new Date(ms),n=new Date(now==null?Date.now():now),p=x=>String(x).padStart(2,'0');
+ return (d.getFullYear()!==n.getFullYear()?d.getFullYear()+'년 ':'')+(d.getMonth()+1)+'월 '+d.getDate()+'일 '+p(d.getHours())+':'+p(d.getMinutes())}
+const api={MEM_MAX,SAVE_MAX,NAME_MAX,takeKey,takePrefix,parseTakeKey,cleanName,takeLabel,takeRecord,validTakeRecord,takeFromRecord,takeMeta,nextNum,sumSize,canRecord,fmtStamp,uuid,newPid,samplePid,isPid,pidKind,projKey,pidOfKey,validAnalysis,makeRec,fromLast,stampLast,projMeta,sortRecent,sameProject,isQuota,saveStateOf,estimate,mb};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.ProjStore=api;
 })(typeof self!=='undefined'?self:this);
