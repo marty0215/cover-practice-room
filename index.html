@@ -943,7 +943,7 @@ details.rcp>summary{justify-content:space-between}
 @media(min-width:900px){.mtscreen{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}}
 .mtstage:not(.full) #mtPlay{display:none}
 .mtstage[data-src=song] .mtx{display:none}
-body[data-acc="0"] #stmPanel,body[data-acc="1"] #mtCards,body[data-acc="1"] #cnOff,body[data-acc="0"] #cnCards{display:none}
+body[data-acc="0"] #stmPanel,body[data-acc="1"] #mtCards{display:none}
 body[data-acc="0"] #loopSec,body[data-acc="0"] #resume,body[data-acc="0"] #songdesc{display:none}
 .stmcards.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .stmc.mtc,.secgrid .stmc{min-height:calc(var(--hit) + 1.6rem)}
@@ -1132,6 +1132,56 @@ body[data-tab=practice][data-acc="0"] :is(#home,.now,.scrub),body[data-tab=pract
  body[data-tab=upload][data-sub=analysis]{background:#fff!important;color:#000!important}
  body[data-tab=upload][data-sub=analysis] #tab-score[hidden]{display:none!important}
 }
+/* ══ 5-D 기타 연습(#chord = #tab-guide): 지금·다음 코드 큰 카드(G5) · 기타 지판 SVG + 카포(표시만) · 이 마디 16칸 · 인스펙터 「코드」. 색은 토큰만 ══ */
+.cnbox .cnc b{font-size:1.7rem;line-height:1.15}
+.cnbox .cnc .cdsvg{max-width:132px}
+.cnbox .cnc .cdcap{font-size:.8rem}
+#cnNow{background:var(--accent-soft);border-width:2px}
+#cnNow .cnl{color:var(--text)}
+.cnc.nx{background:var(--surface-2)}
+.gt-main{display:grid;gap:var(--s4);grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));align-items:start}
+.gt-main>*{min-width:0}
+.fbhead{display:flex;align-items:baseline;gap:var(--s3);flex-wrap:wrap;margin-bottom:var(--s2)}
+.fbname{font-family:var(--mono);font-size:1.5rem;font-weight:600}
+.fbshape{font-size:.95rem;font-weight:600;color:var(--accent)}
+.gt-capo{margin-bottom:var(--s3)}
+.gt-capo .note{margin:0;flex:1 1 12em}
+.fbbox{min-height:120px}
+.fbsvg{display:block;width:100%;height:auto;max-width:480px}
+.fbsvg .fb-f{stroke:var(--control-border);stroke-width:1.2}
+.fbsvg .fb-nut{stroke:var(--text);stroke-width:5}
+.fbsvg .fb-s{stroke:var(--text-muted);stroke-width:1}
+.fbsvg .fb-s0{stroke-width:2.6}.fbsvg .fb-s1{stroke-width:2.1}.fbsvg .fb-s2{stroke-width:1.7}.fbsvg .fb-s3{stroke-width:1.3}
+.fbsvg .fb-lab{fill:var(--text-muted);font:600 11px var(--mono)}
+.fbsvg .fb-in{fill:var(--border)}
+.fbsvg .fb-d{fill:var(--cc)}
+.fbsvg .fb-t{fill:var(--bg);font:700 10px var(--mono)}
+.fbsvg .fb-d.cd-r+.fb-t{fill:var(--on-accent)}
+.fbsvg .fb-o{fill:none;stroke:var(--cc);stroke-width:2.2}
+.fbsvg .fb-m{fill:var(--text-muted);font:700 15px var(--mono)}
+.fbsvg .fb-b{fill:var(--text);opacity:.28}
+.fbsvg .fb-n{fill:var(--text-muted);font:600 11px var(--mono)}
+.fbsvg .fb-capo{fill:var(--accent)}
+.fbsvg .fb-capol{fill:var(--accent);font:700 11px var(--body)}
+.gpgrid{display:grid;grid-template-columns:repeat(var(--gn,16),minmax(0,1fr));gap:3px}
+.gpgrid[hidden],.gpbeats[hidden]{display:none}
+.gpc{height:40px;min-width:0;border-radius:5px;background:var(--surface-2);border:1px solid var(--border)}
+.gpc.bt{border-left-color:var(--control-border)}
+.gpc.on{background:var(--accent);border-color:var(--accent);opacity:calc(.5 + var(--v,.6)*.5)}
+.gpc.cur{outline:2px solid var(--text);outline-offset:1px}
+.gpbeats{display:grid;grid-template-columns:repeat(var(--gn,16),minmax(0,1fr));gap:3px;margin-top:4px;font-size:.78rem;color:var(--text-muted);font-family:var(--mono)}
+.gpbeats span{text-align:left;padding-left:2px}
+@media(min-width:768px){
+ .cnbox .cncards{gap:var(--s4)}
+ .cnbox .cnc{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"l s" "n s" "c s";align-content:center;align-items:center;justify-items:start;column-gap:var(--s4);row-gap:var(--s1);padding:var(--s3) var(--s4);text-align:left}
+ .cnbox .cnc .cnl{grid-area:l;font-size:.85rem}
+ .cnbox .cnc b{grid-area:n;font-size:2.6rem;line-height:1.1}
+ .cnbox .cnc .cdsvg{grid-area:s;width:150px;max-width:100%}
+ .cnbox .cnc .cdsvg.cd-keys{width:200px}
+ .cnbox .cnc .cdcap{grid-area:c;text-align:left;font-size:.88rem}
+ .cnbox .cnc>span.muted{grid-area:s}
+ .cnc.nx b{color:var(--text-2)}
+}
 </style>
 </head>
 <body>
@@ -1257,12 +1307,6 @@ body[data-tab=practice][data-acc="0"] :is(#home,.now,.scrub),body[data-tab=pract
         <button class="btn sm" type="button" id="stmToMetro">메트로놈에 담기</button></div>
       <p class="note" id="stmNote"></p><p class="note" id="stmMsg" role="status"></p></div>
     </section>
-    <section class="sec wide cnbox" id="cnBox" aria-labelledby="hCn"><h3 class="sh" id="hCn">지금 · 다음 코드 <span class="muted small" style="font-weight:400">내 악기 운지(추정)</span></h3>
-    <div class="row"><div class="seg" id="cnInst" role="group" aria-label="지금·다음 코드 악기"><button type="button" data-i="guitar" aria-pressed="true">기타</button><button type="button" data-i="bass" aria-pressed="false">베이스</button><button type="button" data-i="uke" aria-pressed="false">우쿨렐레</button><button type="button" data-i="keys" aria-pressed="false">건반</button></div>
-      <label class="tgl" title="「베이스 빼고」처럼 파트를 빼면 그 악기 운지로 바꿉니다"><input type="checkbox" id="cnFollow" checked><span>파트 빼기에 맞춤</span></label>
-      <label class="tgl"><input type="checkbox" id="cnOn" checked><span>보기</span></label></div>
-    <p class="note" id="cnOff">반주를 켜면 곡의 지금·다음 코드가 여기에 나와요.</p>
-    <div class="cncards" id="cnCards"><div class="cnc" id="cnNow"></div><div class="cnc nx" id="cnNext"></div></div></section>
    </div>
   </div>
   <section class="sec wide" id="loopSec" aria-labelledby="hLoop"><h3 class="sh" id="hLoop">구간 반복 (마디)</h3>
@@ -1363,8 +1407,28 @@ body[data-tab=practice][data-acc="0"] :is(#home,.now,.scrub),body[data-tab=pract
 </div></div>
 
 <div class="tabpanel" id="tab-guide" role="tabpanel" tabindex="0" aria-labelledby="tabb-guide" hidden><div class="in">
-  <div class="head"><div class="head-t"><h2>코드 진행과 코드표</h2><nav class="head-go" aria-label="관련 화면"><a class="btn sm" href="#metro">메트로놈</a><a class="btn sm" href="#song/analysis">분석 보기</a></nav></div><p class="muted small">아래 수치는 모두 채보 데이터에서 계산한 값입니다. 청취 평가가 아니라 신호 기반 분석입니다.</p></div>
+  <div class="head"><div class="head-t"><h2>기타 연습</h2><nav class="head-go" aria-label="관련 화면"><a class="btn sm" href="#band">반주 스튜디오</a><a class="btn sm" href="#song/analysis">악보 스튜디오</a></nav></div><p class="muted small">아래 수치는 모두 채보 데이터에서 계산한 값입니다. 청취 평가가 아니라 신호 기반 분석입니다.</p></div>
   <div class="stack wide">
+  <section class="sec wide cnbox" id="cnBox" aria-labelledby="hCn"><h3 class="sh" id="hCn">지금 · 다음 코드 <span class="muted small" style="font-weight:400">내 악기 운지(추정)</span></h3>
+    <div class="row"><div class="seg" id="cnInst" role="group" aria-label="지금·다음 코드 악기"><button type="button" data-i="guitar" aria-pressed="true">기타</button><button type="button" data-i="bass" aria-pressed="false">베이스</button><button type="button" data-i="uke" aria-pressed="false">우쿨렐레</button><button type="button" data-i="keys" aria-pressed="false">건반</button></div>
+      <label class="tgl" title="「베이스 빼고」처럼 파트를 빼면 그 악기 운지로 바꿉니다"><input type="checkbox" id="cnFollow" checked><span>파트 빼기에 맞춤</span></label>
+      <label class="tgl"><input type="checkbox" id="cnOn" checked><span>보기</span></label></div>
+    <p class="note" id="cnOff" hidden>반주를 켜면 곡의 지금·다음 코드가 여기에 나와요.</p>
+    <div class="cncards" id="cnCards"><div class="cnc" id="cnNow"></div><div class="cnc nx" id="cnNext"></div></div></section>
+  <div class="gt-main" id="gtMain">
+  <section class="panel" id="fbPanel" aria-labelledby="hFb"><h3 class="sh" id="hFb">기타 지판 <span class="muted small" style="font-weight:400">지금 코드의 자리(추정)</span></h3>
+    <div class="fbhead"><b class="fbname" id="fbName">–</b><span class="fbshape" id="fbShape"></span></div>
+    <div class="row gt-capo"><label class="chk">카포 <select id="capoSel" aria-label="카포 프렛 (운지 표시만 바뀜)" aria-describedby="capoNote"><option value="0">없음</option><option value="1">1프렛</option><option value="2">2프렛</option><option value="3">3프렛</option><option value="4">4프렛</option><option value="5">5프렛</option><option value="6">6프렛</option><option value="7">7프렛</option></select></label><span class="note" id="capoNote">운지 표시만 바뀌어요, 소리는 그대로</span></div>
+    <div class="fbbox" id="fbBox"></div>
+    <div class="cdlegend" aria-hidden="true"><span><i class="cd-r"></i>근음</span><span><i class="cd-3"></i>3도</span><span><i class="cd-5"></i>5도</span><span><i class="cd-7"></i>7도</span><span><i class="cd-x"></i>그 밖</span></div>
+    <p class="note small" id="fbNote">코드 이름에서 규칙으로 고른 자리이며 연주로 확인한 것이 아닙니다. 카포를 바꿔도 반주 소리는 그대로이고 손가락 모양만 바뀝니다.</p>
+  </section>
+  <section class="panel" id="gpPanel" aria-labelledby="hGp"><h3 class="sh" id="hGp">이 마디에서 치는 자리 <span class="muted small" id="gpPart" style="font-weight:400"></span></h3>
+    <div class="gpgrid" id="gpGrid"></div>
+    <div class="gpbeats" id="gpBeats" aria-hidden="true"></div>
+    <p class="note small" id="gpMsg" role="status"></p>
+  </section>
+  </div>
   <section class="panel" aria-labelledby="hProg"><h3 class="sh" id="hProg">코드 진행 <span class="muted mono" id="keyName" style="font-size:.85rem;font-weight:400"></span></h3><p class="muted small">각 마디의 베이스·화성 파트 음으로 추정한 코드와 로마숫자 기능입니다.</p>
     <details class="help"><summary>도움말</summary><p>점선 칸은 확신이 낮은 마디, 파란 칸은 내가 고친 마디입니다. 내 곡에서는 칸을 눌러 코드를 고칠 수 있습니다.</p></details>
     <div class="prog" id="prog" tabindex="0" role="region" aria-label="마디별 코드 진행 (마디를 누르면 이동)"></div>
@@ -1696,6 +1760,8 @@ body[data-tab=practice][data-acc="0"] :is(#home,.now,.scrub),body[data-tab=pract
       </dl></details>
     <details class="isec" id="inspBar" open hidden><summary id="inspBarSum">선택한 마디</summary>
       <dl class="kv" id="inspBarList"></dl></details>
+    <details class="isec" id="inspCode" open hidden><summary id="inspCodeSum">코드</summary>
+      <dl class="kv" id="inspCodeList"></dl></details>
     <details class="isec" id="inspAcc" hidden><summary id="inspAccSum">반주</summary><div class="isec-body" id="inspAccBody"></div></details>
   </div>
   <div class="insp-act" id="inspAct"><button class="btn sm" type="button" id="inspActAcc" aria-haspopup="dialog" aria-controls="accSheet" hidden>반주 설정 열기</button></div>
@@ -2420,6 +2486,8 @@ const CDI='pr-chordinst',CDP='pr-chordpick1',CDN='pr-cnon',CDT='pr-futone',CDM=[
 const cd={st:{inst:'guitar',barre:false,pinned:false},eff:null,stale:true,ver:0,list:[],by:{},ptr:-1};
 try{const o=JSON.parse(localStorage.getItem(CDI)||'null');if(o&&typeof o==='object'){if(CDM.includes(o.inst))cd.st.inst=o.inst;cd.st.barre=!!o.barre;cd.st.pinned=!!o.pinned}}catch(_){}
 const cn={key:'',on:true};try{cn.on=localStorage.getItem(CDN)!=='0'}catch(_){}
+const CPK='pr-capo'; /* 5-D: 카포(운지 표시만). 재생하는 음에는 쓰지 않는다 */
+const gt={capo:0,bk:'',key:'',ck:'',cur:-1,ikey:'',n:0,list:[],by:{}};try{gt.capo=window.ChordShape?ChordShape.capoClamp(localStorage.getItem(CPK)):0}catch(_){}
 const cdInst=()=>cd.eff||cd.st.inst,cdBarre=()=>cdInst()==='guitar'&&cd.st.barre;
 const cdSave=()=>{try{localStorage.setItem(CDI,JSON.stringify(cd.st))}catch(_){}};
 const cdPicksAll=()=>{try{const o=JSON.parse(localStorage.getItem(CDP)||'{}');return o&&typeof o==='object'?o:{}}catch(_){return {}}};
@@ -2472,10 +2540,76 @@ function cnGoal(k){const m={bass:'bass',guitar:'guitar',keys:'keys'};if(cd.st.pi
 const cnHalf=h=>{const b=h>>1,sp=song.split&&song.split[b];return sp?(h&1?sp.b:sp.a):song.chords[b]};
 function cnNextRaw(bar,bp){const h0=bar*2+(bp>=2?1:0),cur=cnHalf(h0);for(let h=h0+1;h<BARS*2;h++){const r=cnHalf(h);if(r!==cur)return r}return null}
 function cnCard(lab,raw){const e=raw==null?null:cd.by[raw];if(!e)return `<span class="cnl">${lab}</span><b>–</b><span class="cdcap">${raw==null?'끝':''}</span>`;
+ if(cdInst()==='guitar'&&gt.capo>0){gtBuild();const c=gt.by[raw];if(c){const nm=ChordShape.capoLabel(gt.capo,ChordShape.shapeName(c.cch)),cap=cdCap(c.shape); /* 카포: 이름은 소리 나는 코드, 그림·설명은 카포 운지(표시만) */
+  return `<span class="cnl">${lab}</span><b>${e.name}</b>${c.shape?ChordShape.svg(c.shape,{name:nm}):'<span class="muted small">자리 없음</span>'}<span class="cdcap">${nm}${cap?' · '+cap:''}</span>`}}
  return `<span class="cnl">${lab}</span><b>${e.name}</b>${cdSvg(e)}<span class="cdcap">${cdCap(e.shape)}</span>`}
 function cnHook(bar,bp){if(!cn.on||!song||!window.ChordShape)return;if(cd.stale)cdRender();const h=bar*2+(bp>=2?1:0),k=song.id+'|'+h+'|'+cd.ver;if(k===cn.key)return;cn.key=k;
  el('cnNow').innerHTML=cnCard('지금',cnHalf(h));el('cnNext').innerHTML=cnCard('다음',cnNextRaw(bar,bp))}
 window.cnHook=cnHook;window.cnGoal=cnGoal;window.cdRender=cdRender;
+/* ---------- 5-D 기타 연습(#chord). 지금 코드의 기타 지판 SVG · 카포(운지 표시만, 재생 음 불변) · 이 마디 기타(없으면 건반) 파트의 친 자리 16칸 · 인스펙터 「코드」.
+   계산은 chordshape.js(capoFingering·fretboard·barCells·gridFor·pickPart·chordTones, 순수 함수). 여기서는 그리기만 한다. 값은 이미 있는 데이터(cd.list 의 코드, song.parts 의 생성된 반주 음)뿐이다.
+   카포는 song.parts·transpose·스케줄러에 닿지 않는다(smoke 가 카포를 바꾼 전후의 반주 음 배열이 같은지 본다). 갱신은 draw() → cnHook 뒤에 얹는다(재생 중 매 프레임, 코드·마디가 바뀔 때만 DOM 을 쓴다) ---------- */
+function gtBuild(){if(!song||!window.ChordShape||!cd.list)return;const bk=cd.ver+'|'+gt.capo+'|'+(cd.st.barre?1:0);if(gt.bk===bk&&gt.list.length)return;gt.bk=bk;
+ const barre=!!cd.st.barre,mine=cdPicksAll()[song.id]||{},picks={};
+ if(!gt.capo)cd.list.forEach((e,i)=>{const k=mine[e.name+'|guitar|'+(barre?1:0)];if(k!=null)picks[i]=k}); /* 고른 자리는 카포 0 일 때만(카포 모양은 다른 코드의 자리라서) */
+ let sh;try{sh=ChordShape.pickPath(cd.list.map(e=>ChordShape.capoChord(e.ch,gt.capo)),'guitar',{barre,picks})}catch(_){sh=cd.list.map(()=>null)}
+ gt.list=cd.list.map((e,i)=>({raw:e.raw,name:e.name,ch:e.ch,cch:ChordShape.capoChord(e.ch,gt.capo),shape:sh[i]||null}));gt.by={};gt.list.forEach(e=>{gt.by[e.raw]=e})}
+const gtPos=()=>{const b=Math.max(0,Math.min(TOTAL,nowBeat())),bar=Math.min(BARS-1,Math.floor(b/4+1e-6));return {bar,bp:b-bar*4}};
+const FB_INLAY=[3,5,7,9,15,17,19,21],FB_STR=['E','A','D','G','B','E'];
+/* 지판 SVG: 가로 눕힌 모양(위가 높은 줄). 색은 class 만(근음·3도·5도·7도는 --cc 토큰). 프렛 번호는 실제 프렛(카포 + 상대 프렛) */
+function fbSvg(fb,label,aria){const W=380,H=172,X0=46,XR=W-12,top=22,bot=36,n=fb.strings,fw=(XR-X0)/fb.frets,sg=(H-top-bot)/(n-1),cp=fb.capo,r1=v=>Math.round(v*10)/10;
+ const Y=i=>r1(top+(n-1-i)*sg),fx=f=>r1(X0+(f-fb.from+.5)*fw),mid=r1((Y(2)+Y(3))/2);let p=`<svg class="fbsvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${aria.replace(/"/g,'&quot;')}" focusable="false">`;
+ for(let f=fb.from;f<=fb.to;f++){const real=f+cp;if(real===12)p+=`<circle class="fb-in" cx="${fx(f)}" cy="${r1((Y(1)+Y(2))/2)}" r="4.5"/><circle class="fb-in" cx="${fx(f)}" cy="${r1((Y(3)+Y(4))/2)}" r="4.5"/>`;else if(FB_INLAY.includes(real))p+=`<circle class="fb-in" cx="${fx(f)}" cy="${mid}" r="4.5"/>`}
+ for(let i=0;i<=fb.frets;i++)p+=`<line class="fb-f${i===0&&fb.nut&&!cp?' fb-nut':''}" x1="${r1(X0+i*fw)}" y1="${Y(n-1)}" x2="${r1(X0+i*fw)}" y2="${Y(0)}"/>`;
+ for(let i=0;i<n;i++)p+=`<line class="fb-s fb-s${i}" x1="${X0}" y1="${Y(i)}" x2="${XR}" y2="${Y(i)}"/><text class="fb-lab" x="14" y="${Y(i)}" text-anchor="middle" dominant-baseline="central">${FB_STR[i]}</text>`;
+ if(cp&&fb.nut)p+=`<rect class="fb-capo" x="${X0-5}" y="${r1(Y(n-1)-9)}" width="10" height="${r1(Y(0)-Y(n-1)+18)}" rx="3"/><text class="fb-capol" x="${X0}" y="12" text-anchor="middle">카포 ${cp}</text>`;
+ if(fb.barre){const b=fb.barre,rad=9.5;p+=`<rect class="fb-b" x="${r1(fx(b.fret)-rad*.8)}" y="${r1(Y(b.to)-rad)}" width="${r1(rad*1.6)}" height="${r1(Y(b.from)-Y(b.to)+2*rad)}" rx="${r1(rad*.8)}"/>`}
+ for(const s of fb.muted)p+=`<text class="fb-m" x="${X0-16}" y="${Y(s)}" text-anchor="middle" dominant-baseline="central">×</text>`;
+ for(const s of fb.open)p+=`<circle class="fb-o ${ChordShape.degClass(fb.degs[s])}" cx="${X0-16}" cy="${Y(s)}" r="5.6"/>`;
+ for(const d of fb.dots)p+=`<circle class="fb-d ${ChordShape.degClass(d.deg)}" cx="${fx(d.f)}" cy="${Y(d.s)}" r="8.6"/><text class="fb-t${d.root?' fb-tr':''}" x="${fx(d.f)}" y="${Y(d.s)}" text-anchor="middle" dominant-baseline="central">${d.deg?ChordShape.dispDeg(d.deg):''}</text>`;
+ for(let f=fb.from;f<=fb.to;f++)p+=`<text class="fb-n" x="${fx(f)}" y="${H-12}" text-anchor="middle">${f+cp}</text>`;
+ return p+'</svg>'}
+function gtDraw(raw){const box=el('fbBox'),e=raw==null?null:gt.by[raw];
+ if(!e){setTxt(el('fbName'),'–');setTxt(el('fbShape'),'');box.innerHTML='<p class="muted small">이 자리에는 코드가 없어요.</p>';return}
+ const nm=ChordShape.capoLabel(gt.capo,ChordShape.shapeName(e.cch));setTxt(el('fbName'),e.name);setTxt(el('fbShape'),nm);
+ const fb=e.shape?ChordShape.fretboard(e.shape,{capo:gt.capo}):null;
+ if(!fb){box.innerHTML='<p class="muted small">이 코드는 기타 자리를 찾지 못했어요.</p>';return}
+ box.innerHTML=fbSvg(fb,nm,'기타 지판 '+nm+(gt.capo?' (운지만 카포 '+gt.capo+'프렛)':'')+' — '+ChordShape.ariaText(e.shape,nm))}
+/* 이 마디 16칸: 생성된 반주 음(song.parts.guitar, 없으면 keys)을 그대로 칸에 놓는다. 음을 만들거나 바꾸지 않는다 */
+const GP_SUB=['정박','e','&','a'];
+function gpDraw(bar){const host=el('gpGrid'),parts=song&&song.parts,part=ChordShape.pickPart(parts),g=ChordShape.gridFor(App.state().meter);
+ if(host.childElementCount!==g.n){host.textContent='';for(let i=0;i<g.n;i++){const c=document.createElement('span');c.className='gpc';c.dataset.i=i;if(i%g.sub===0)c.classList.add('bt');host.append(c)}host.style.setProperty('--gn',g.n);
+  const bt=el('gpBeats');bt.textContent='';for(let b=0;b<g.beats;b++){const x=document.createElement('span');x.textContent=String(b+1);x.style.gridColumn=`span ${g.sub}`;bt.append(x)}bt.style.setProperty('--gn',g.n)}
+ gt.n=g.n;gt.sub=g.sub;gt.cur=-1;
+ if(!part){host.hidden=true;el('gpBeats').hidden=true;setTxt(el('gpPart'),'');setTxt(el('gpMsg'),'이 곡은 기타 파트가 없어요(건반 파트도 없어요).');host.removeAttribute('aria-label');host.removeAttribute('role');return}
+ host.hidden=false;el('gpBeats').hidden=false;const ko=part==='guitar'?'기타':'건반',bc=ChordShape.barCells(parts[part],bar,{meter:App.state().meter}),cells=host.children;
+ for(const c of bc.cells){const x=cells[c.i];x.classList.toggle('on',c.on);x.classList.remove('cur');if(c.on)x.style.setProperty('--v',String(Math.min(1,c.vel/127)));else x.style.removeProperty('--v');x.dataset.n=String(c.count)}
+ const lab=bc.cells.filter(c=>c.on).map(c=>`${Math.floor(c.i/g.sub)+1}박${c.i%g.sub?' '+GP_SUB[c.i%g.sub]:''}`);
+ setTxt(el('gpPart'),`마디 ${bar+1} · ${ko} 파트`);host.setAttribute('role','img');host.setAttribute('aria-label',`마디 ${bar+1} ${ko} 파트가 치는 자리: ${lab.length?lab.join(', '):'없음(쉼)'}`);
+ setTxt(el('gpMsg'),(part==='keys'?'이 곡은 기타 파트가 없어서 건반 파트를 보여요. ':'')+(bc.total?`${bc.onCells}개 칸에서 쳐요(음 ${bc.total}개). 생성된 반주를 그대로 보여 주는 표시이며 패턴을 고르는 기능은 아직 없어요.`:`이 마디에는 ${ko} 음이 없어요(쉼).`))}
+function gpCur(bp){if(!gt.n||el('gpGrid').hidden)return;const i=S.playing?Math.max(0,Math.min(gt.n-1,Math.floor(bp*gt.sub+1e-6))):-1;if(i===gt.cur)return;const c=el('gpGrid').children;if(gt.cur>=0&&c[gt.cur])c[gt.cur].classList.remove('cur');gt.cur=i;if(i>=0&&c[i])c[i].classList.add('cur')}
+function gtHook(bar,bp){if(!song||!window.ChordShape||!window.INSPINIT)return;if(cd.stale)cdRender();gtBuild();
+ const h=bar*2+(bp>=2?1:0),k=song.id+'|'+h+'|'+gt.bk;if(k!==gt.key){gt.key=k;gtDraw(cnHalf(h));inspCodeUpd()}
+ const gk=song.id+'|'+bar+'|'+(song.parts&&song.parts.guitar?song.parts.guitar.length:-1)+'|'+(song.parts&&song.parts.keys?song.parts.keys.length:-1);if(gk!==gt.ck){gt.ck=gk;gpDraw(bar)}
+ gpCur(bp)}
+{const _c=cnHook;cnHook=function(){_c.apply(this,arguments);gtHook.apply(this,arguments)};window.cnHook=cnHook}
+{const _r=regenBars;regenBars=function(){gt.ck='';gt.key='';return _r.apply(this,arguments)}} /* 코드·스타일을 고쳐 반주를 다시 만들면 칸도 다시 읽는다 */
+function gtCapoSet(v,save){const n=ChordShape.capoClamp(v);gt.capo=n;el('capoSel').value=String(n);if(save!==false){try{localStorage.setItem(CPK,String(n))}catch(_){}}
+ gt.bk='';gt.key='';cn.key='';if(!S.playing)try{draw()}catch(_){}}
+el('capoSel').value=String(gt.capo);el('capoSel').onchange=()=>gtCapoSet(el('capoSel').value);
+window.gtCapoSet=gtCapoSet;
+/* 인스펙터 「코드」(이 화면에서만): 지금 코드·카포·운지 모양 이름·구성음. 이미 있는 값만 읽는다 */
+const gtShown=()=>document.body.dataset.tab==='guide';
+function inspCodeUpd(){const sec=el('inspCode');if(sec.hidden||!inspShown()||!sec.open||typeof song==='undefined'||!song||!window.ChordShape)return;gtBuild();
+ const {bar,bp}=gtPos(),h=bar*2+(bp>=2?1:0),raw=cnHalf(h),e=raw==null?null:gt.by[raw],rows=[];
+ if(e){rows.push(['지금 코드',e.name],['카포',gt.capo?gt.capo+'프렛(운지만)':'없음'],['운지 모양',ChordShape.capoLabel(gt.capo,ChordShape.shapeName(e.cch))],['구성음',ChordShape.chordTones(e.ch).map(t=>cdNoteName(t.pc)).join(' · ')])}
+ else rows.push(['지금 코드','–'],['카포',gt.capo?gt.capo+'프렛(운지만)':'없음']);
+ const dl=el('inspCodeList'),key=JSON.stringify(rows);if(dl.dataset.k===key)return;dl.dataset.k=key;dl.textContent='';
+ for(const [k,v] of rows){const d=document.createElement('div'),t=document.createElement('dt'),dd=document.createElement('dd');t.textContent=k;dd.textContent=v;dd.title=v;d.append(t,dd);dl.append(d)}}
+function inspCodeSync(){const on=gtShown();el('inspCode').hidden=!on;if(on){el('inspCodeList').dataset.k='';inspCodeUpd()}}
+{const _ih=inspHead;inspHead=function(){_ih.apply(this,arguments);inspCodeSync()}}
+el('inspCode').addEventListener('toggle',inspCodeUpd);
+App.on(()=>inspCodeUpd());
 /* 따라 부르기: 지금 박의 코드 구성음에 ±50 cent 안이면 맞은 음(옥타브 무시). 결과표 범위(멜로디 목표가 있는 마디)만 센다 */
 const cdToneOn=()=>{const t=el('fuTone');return !!(t&&t.checked&&window.ChordShape&&song)};
 function cdChordAt(b){const bar=Math.max(0,Math.min(BARS-1,Math.floor(b/4))),sp=song.split&&song.split[bar];return parseChord(sp?(b-bar*4>=2?sp.b:sp.a):song.chords[bar])}

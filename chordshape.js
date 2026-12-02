@@ -201,5 +201,42 @@ function svgKeys(v,rootPc,o){o=o||{};const w=o.w||150,h=o.h||56,lo=52,hi=76;
   p+=`<rect class="cd-kb${on?' cd-on':''}${isR?' cd-r':''}" x="${r1(x)}" y="1" width="${r1(kw*.64)}" height="${r1((h-2)*.6)}"/>`}
  return p+'</svg>'}
 
-const api={TUNE,INST_KO,QT,QUALS,parse,degLabel,degClass,dispDeg,degKo,chordPcs,voicings,barreShapes,bassBox,bassWindows,candidates,handPos,pickPath,keysVoicing,keysOptions,keysPath,toneOf,svg,svgKeys,ariaText};
+/* ---------- 5-D 기타 연습: 카포(운지 표시만)·지판 데이터·마디 16칸·구성음. 모두 순수 함수 ----------
+   카포 n = 소리 나는 코드를 n 반음 내린 코드의 모양으로 짚는다(예: 카포 2 에서 A 는 G 모양). 이 계산은 화면 표시용이며 재생하는 음에는 쓰지 않는다. */
+const CAPO_MAX=7;
+const capoClamp=n=>Math.max(0,Math.min(CAPO_MAX,Math.round(+n)||0));
+const SHAPE_NAMES=['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
+function shapeName(c){return SHAPE_NAMES[mod(c.root)]+(c.q||'')+(c.bass!=null&&c.bass!==c.root?'/'+SHAPE_NAMES[mod(c.bass)]:'')}
+function capoChord(c,n){n=capoClamp(n);return {root:mod(c.root-n),q:c.q,bass:c.bass==null?null:mod(c.bass-n)}}
+function capoLabel(n,name){n=capoClamp(n);return n?`(카포 ${n}) ${name} 모양`:`${name} 모양`}
+/* 한 코드의 카포 운지: {capo, chord(내린 코드), name(모양 이름), label, shape(기타 자리 또는 null), count(후보 수)}. o.barre 하이코드, o.key 고른 자리 */
+function capoFingering(c,n,o){o=o||{};n=capoClamp(n);const ch=capoChord(c,n),name=shapeName(ch);
+ const l=candidates(ch,'guitar',{barre:!!o.barre,max:12}).slice().sort((a,b)=>(a.score||0)-(b.score||0)||(a.key<b.key?-1:1));
+ const shape=o.key!=null?(l.find(s=>s.key===o.key)||l[0]||null):(l[0]||null);
+ return {capo:n,chord:ch,name,label:capoLabel(n,name),shape,count:l.length}}
+/* 코드 구성음 순서(근음·3도·5도·7도, 슬래시 베이스는 맨 끝): [{pc,deg}] */
+function chordTones(c){const q=QT[c.q]?c.q:'',out=QT[q].map(i=>({pc:mod(c.root+i),deg:degLabel(i,q)}));
+ if(c.bass!=null&&!out.some(t=>t.pc===mod(c.bass)))out.push({pc:mod(c.bass),deg:degLabel(mod(c.bass-c.root),q)});return out}
+/* 지판 그림 데이터: 기타 자리 하나 → 6줄·보이는 프렛 범위·누른 자리·개방줄·안 치는 줄·바레. 줄 번호 s 는 0=가장 낮은 줄(6번줄). 손가락 번호는 만들지 않는다.
+   from..to = 보이는 프렛(상대 프렛, 카포가 있으면 카포 위가 1). nut = 1프렛부터 보임. capo 는 그대로 돌려줘 그림이 실제 프렛 번호(capo+상대)를 쓰게 한다 */
+function fretboard(shape,o){if(!shape||shape.inst!=='guitar'||!Array.isArray(shape.frets))return null;o=o||{};
+ const fr=shape.frets,n=fr.length,win=o.win||5,pr=fr.filter(f=>f!=null&&f>0),mx=pr.length?Math.max(...pr):0,mn=pr.length?Math.min(...pr):0;
+ let from=shape.base>1?shape.base:1;if(mx>from+win-1)from=mn;const to=from+win-1;
+ const open=[],muted=[],dots=[];
+ fr.forEach((f,s)=>{if(f==null)muted.push(s);else if(f===0)open.push(s);else dots.push({s,f,deg:shape.degs?shape.degs[s]:null,root:!!(shape.degs&&shape.degs[s]==='R')})});
+ const b=shape.barre&&shape.barre.fret>=from&&shape.barre.fret<=to?{fret:shape.barre.fret,from:shape.barre.from,to:shape.barre.to}:null;
+ return {strings:n,from,to,frets:win,nut:from===1,open,muted,dots,barre:b,capo:capoClamp(o.capo),degs:shape.degs?shape.degs.slice():[],key:shape.key}}
+/* 마디 안 칸 격자: 박자 문자열('4/4')→ 칸 수. 사이트의 박은 4분음표(한 마디 = num*4/den 박)이고 칸 = 16분음표(박당 4칸). 4/4 → 16칸, 3/4·6/8 → 12칸 */
+function gridFor(meter){const m=/^(\d+)\/(\d+)$/.exec(String(meter||'4/4')),num=m?+m[1]:4,den=m?+m[2]:4,beats=num*4/den;return {beats,sub:4,n:Math.max(1,Math.round(beats*4))}}
+/* 지금 마디의 칸별 친 자리: notes = [박 시작, 길이, midi, 세기] (생성된 반주 그대로), bar = 0부터. 그 마디에서 시작하는 음만, 가장 가까운 칸에 놓는다(스트럼의 줄 간 지연은 같은 칸).
+   칸마다 {on, count(음 수), vel(가장 센 세기), low·high(가장 낮은·높은 음)}. 받은 음을 바꾸지 않는다 */
+function barCells(notes,bar,o){o=o||{};const g=o.beats?{beats:o.beats,sub:o.sub||4,n:Math.round(o.beats*(o.sub||4))}:gridFor(o.meter),bs=g.beats,n=g.n,sub=g.sub,eps=1e-6;
+ const cells=Array.from({length:n},(_,i)=>({i,on:false,count:0,vel:0,low:null,high:null}));let total=0;
+ for(const x of notes||[]){const t=x[0];if(!(Math.floor(t/bs+eps)===bar))continue;const i=Math.min(n-1,Math.max(0,Math.round((t-bar*bs)*sub))),c=cells[i];
+  c.on=true;c.count++;c.vel=Math.max(c.vel,x[3]||0);c.low=c.low==null?x[2]:Math.min(c.low,x[2]);c.high=c.high==null?x[2]:Math.max(c.high,x[2]);total++}
+ return {n,beats:bs,sub,cells,total,onCells:cells.filter(c=>c.on).length}}
+/* 어느 파트를 보일지: 기타 파트(음이 하나라도 있으면)가 먼저, 없으면 건반, 둘 다 없으면 null */
+function pickPart(parts){const has=k=>!!(parts&&parts[k]&&parts[k].length);return has('guitar')?'guitar':has('keys')?'keys':null}
+
+const api={TUNE,INST_KO,QT,QUALS,parse,degLabel,degClass,dispDeg,degKo,chordPcs,voicings,barreShapes,bassBox,bassWindows,candidates,handPos,pickPath,keysVoicing,keysOptions,keysPath,toneOf,svg,svgKeys,ariaText,CAPO_MAX,capoClamp,shapeName,capoChord,capoLabel,capoFingering,chordTones,fretboard,gridFor,barCells,pickPart};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.ChordShape=api})(typeof window!=='undefined'?window:globalThis);
