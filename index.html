@@ -991,6 +991,84 @@ body[data-tab=practice][data-acc="0"] :is(#home,.now,.scrub),body[data-tab=pract
  --border:#CFCAC0;--control-border:var(--paper-line)}
 .sroll.paper,.estaff.paper{background:var(--paper);border-color:var(--paper-line)}
 .paper :focus-visible{outline-color:var(--paper-accent)}
+/* ── 5-B 반주 스튜디오(#band, ≥768): 위 = 코드 타임라인(마디 칸·박 격자), 아래 = 트랙 레인(머리 = 색 막대·이름·M/S·볼륨, 몸통 = 음 막대 정적 캔버스 + 플레이헤드 캔버스), 가운데 = 끌 수 있는 분할 막대. <768 은 화면 자체가 없다(메트로놈 + 반주 시트로 보냄) ── */
+#tab-band{display:none}
+@media(min-width:768px){
+ #tab-band:not([hidden]){display:block}
+ :root{--bsHead:200px}
+ body[data-tab=band] .strip,body[data-tab=band] #loopClr{display:none}
+ body[data-tab=band] .dockbar:not(:has(>:not([hidden]):not(#loopClr))){display:none} /* 반복 해제 칸만 남으면 빈 줄을 접는다(마이크 칩이 뜨면 줄이 나타남) */
+ body[data-tab=band] .content{padding-bottom:0}
+ #tab-band{padding-block:0}
+ #tab-band>.in{max-width:none;height:calc(100vh - var(--pbH,60px) - var(--tpH,110px) - 1px);height:calc(100dvh - var(--pbH,60px) - var(--tpH,110px) - 1px);display:grid;grid-template-rows:auto minmax(0,1fr);gap:var(--s2);padding-top:var(--s3);padding-bottom:var(--s3)}
+ .bs-head{margin:0;max-width:none;display:grid;gap:var(--s2)}
+ .bs-tools{display:flex;align-items:center;gap:var(--s2) var(--s3);flex-wrap:wrap}
+ .bs-tools .btn,.bs-tools .ibtn{min-height:var(--ctl-h)}
+ .bs-tools .seg button{min-width:3.2rem}
+ .bs-pager{display:inline-flex;align-items:center;gap:var(--s1)}
+ .bs-range{font-family:var(--mono);font-size:12px;color:var(--text-2);min-width:8.2em;text-align:center;white-space:nowrap}
+ .bs-hint{font-size:12px;color:var(--text-2);margin-left:auto;min-width:0}
+ .bs-note{margin:0;font-size:12px;color:var(--warn)}
+ .bs-note:empty{display:none}
+ .bs-split{display:flex;flex-direction:column;min-height:0;border:1px solid var(--line);border-radius:var(--r-md);background:var(--bg);overflow:hidden}
+ .bs-top{flex:0 0 var(--bsTop,34%);min-height:0;display:flex;overflow:hidden}
+ .bs-row{display:grid;grid-template-columns:var(--bsHead) minmax(0,1fr);min-width:0}
+ .bs-top .bs-row{flex:1 1 auto;min-height:0}
+ .bs-corner{display:grid;align-content:center;gap:2px;padding:0 var(--s3) 0 14px;border-right:1px solid var(--line);background:var(--side);font-size:12px;color:var(--text-2);line-height:1.35}
+ .bs-corner b{font-size:13px;font-weight:600;color:var(--text)}
+ .bs-tl{position:relative;min-width:0;min-height:0;background:var(--bg)}
+ .bs-cells{display:grid;grid-template-columns:repeat(var(--n,8),minmax(0,1fr));height:100%;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+ .bs-cell{position:relative;display:grid;grid-template-rows:auto minmax(0,1fr) auto;justify-items:start;align-items:center;min-width:0;padding:4px 6px 12px;margin:0;border:0;border-right:1px solid var(--line-strong);border-radius:0;background:transparent;color:var(--text);font:inherit;text-align:left;cursor:pointer;overflow:hidden}
+ .bs-cell:last-child{border-right:0}
+ .bs-cell::after{content:"";position:absolute;left:0;right:0;bottom:0;height:7px;background:repeating-linear-gradient(90deg,var(--line-strong) 0 1px,transparent 1px 25%);opacity:.7}
+ .bs-cell .n{font-family:var(--mono);font-size:11px;line-height:14px;color:var(--text-2);white-space:nowrap}
+ .bs-cell .c{font-family:var(--mono);font-weight:500;font-size:var(--bsFs,16px);line-height:1.15;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .bs-cell .r{font-size:11px;line-height:14px;color:var(--text-2);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ @supports(container-type:size){.bs-tl{container-type:size}.bs-cell .c{font-size:min(var(--bsFs,16px),max(13px,17cqh))}}
+ .bs-tl[data-dn=md] .r,.bs-tl[data-dn=sm] .r,.bs-tl[data-dn=xs] .r{display:none}
+ .bs-tl[data-dn=sm] .c{font-size:12px!important}
+ .bs-tl[data-dn=sm] .bs-cell,.bs-tl[data-dn=xs] .bs-cell{padding-inline:2px}
+ .bs-tl[data-dn=xs] .c{display:none}
+ .bs-tl[data-dn=xs] .n{font-size:10px}
+ @media(hover:hover){.bs-cell:hover{background:var(--raised)}}
+ .bs-cell:active{background:var(--press)}
+ .bs-cell:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+ .bs-cell.cur{background:var(--accent-soft);box-shadow:inset 0 3px 0 var(--accent)}
+ .bs-cell.cur .n{color:var(--accent-hover)}
+ .bs-cell.inl:not(.cur){background:var(--loop-soft)}
+ .bs-cell.sel{background:var(--accent-soft);box-shadow:inset 0 0 0 2px var(--accent)}
+ .bs-cells.looping .bs-cell:not(.inl):not(.sel){opacity:.5}
+ .bs-ph{position:absolute;left:0;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--accent);pointer-events:none;z-index:2}
+ .bs-grip{flex:none;position:relative;height:9px;z-index:3;cursor:row-resize;touch-action:none;background:var(--side);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+ .bs-grip::after{content:"";position:absolute;left:50%;top:50%;width:36px;height:3px;margin:-1.5px 0 0 -18px;border-radius:2px;background:var(--line-strong);transition:background var(--dur-2)}
+ @media(hover:hover){.bs-grip:hover::after{background:var(--text-2)}}
+ .bs-grip:focus-visible{outline:none}
+ .bs-grip:focus-visible::after,.bs-grip.drag::after{background:var(--accent);width:56px;margin-left:-28px}
+ .bs-bot{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;display:flex;flex-direction:column}
+ .bs-bot:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+ .bs-lane{display:grid;grid-template-columns:var(--bsHead) minmax(0,1fr);flex:1 1 56px;min-height:52px;max-height:120px;border-top:1px solid var(--line)}
+ .bs-lane:first-child{border-top:0}
+ .bs-lh{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"nm ms" "rg vl";gap:4px 8px;align-content:center;padding:4px 10px 4px 16px;border-right:1px solid var(--line);background:var(--side);min-width:0}
+ .bs-lh::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c,var(--accent))}
+ .bs-nm{grid-area:nm;min-width:0;font-size:13px;font-weight:600;line-height:18px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .bs-ms{grid-area:ms;display:inline-flex;gap:4px}
+ .bs-ms button{width:28px;min-width:28px;height:28px;min-height:28px;padding:0;border:1px solid var(--line-strong);border-radius:var(--r-sm);background:transparent;color:var(--text);font:600 12px/1 var(--font-ui);cursor:pointer}
+ @media(hover:hover){.bs-ms button:hover{background:var(--raised)}}
+ .bs-ms button:active{background:var(--press)}
+ .bs-ms .bs-m[aria-pressed=true]{background:var(--text);color:var(--bg);border-color:var(--text)}
+ .bs-ms .bs-s[aria-pressed=true]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+ .bs-lh input[type=range]{grid-area:rg;width:100%;min-width:0;height:20px;margin:0;accent-color:var(--c,var(--accent))}
+ .bs-val{grid-area:vl;font-family:var(--mono);font-size:12px;line-height:18px;color:var(--text-2);min-width:3.1em;text-align:right}
+ .bs-sub{grid-column:1/-1;grid-row:2;font-size:11px;line-height:14px;color:var(--text-2)}
+ .bs-lh.off{opacity:.6}
+ .bs-lb{position:relative;min-width:0;min-height:0;background:var(--bg);touch-action:pan-y;cursor:pointer}
+ .bs-lb canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none}
+ .bs-lane.mut .bs-lb canvas.s{opacity:.3}
+ .bs-empty{margin:0;padding:var(--s4);font-size:13px;color:var(--text-2)}
+}
+@media(min-width:768px) and (max-width:1099px){:root{--bsHead:176px}}
+@media(min-width:768px) and (max-width:1439px){.bs-hint{display:none}}
+@media(prefers-reduced-motion:reduce){.bs-grip::after{transition:none}}
 </style>
 </head>
 <body>
@@ -1015,7 +1093,7 @@ body[data-tab=practice][data-acc="0"] :is(#home,.now,.scrub),body[data-tab=pract
   <button class="tab nv" role="tab" id="tabb-sing" data-tab="sing" data-nv="ear" aria-controls="tab-sing" aria-selected="false"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-ear"/></svg><span class="nvl">청음</span></button>
   <button class="nv" type="button" id="nv-home" data-nv="home"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-house"/></svg><span class="nvl">홈</span></button>
   <button class="nv" type="button" id="nv-projects" data-nv="projects"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-folder"/></svg><span class="nvl">내 프로젝트</span></button>
-  <button class="nv" type="button" id="nv-band" data-nv="band" aria-haspopup="dialog"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-sliders-horizontal"/></svg><span class="nvl">반주 스튜디오</span></button>
+  <button class="nv" type="button" id="nv-band" data-nv="band"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-sliders-horizontal"/></svg><span class="nvl">반주 스튜디오</span></button>
   <button class="nv" type="button" id="nv-vault" data-nv="vault"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-list-music"/></svg><span class="nvl">녹음 라이브러리</span></button>
   <button class="nv" type="button" id="nv-tuner" data-nv="tuner" hidden><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-gauge"/></svg><span class="nvl">튜너</span></button>
   <div class="nv-sep" id="nvSep" aria-hidden="true"></div>
@@ -1202,6 +1280,23 @@ body[data-tab=practice][data-acc="0"] :is(#home,.now,.scrub),body[data-tab=pract
    </div>
    </div>
   </div></dialog>
+</div></div>
+
+<div class="tabpanel" id="tab-band" role="tabpanel" tabindex="0" aria-labelledby="bsT" hidden><div class="in">
+  <div class="head bs-head"><div class="head-t"><h2 id="bsT">반주 스튜디오</h2><nav class="head-go" aria-label="관련 화면"><a class="btn sm" href="#metro">메트로놈</a><a class="btn sm" href="#song/analysis">악보 스튜디오</a></nav></div>
+    <div class="bs-tools" role="toolbar" aria-label="타임라인 보기">
+      <div class="seg" id="bsZoom" role="group" aria-label="보이는 마디 수"></div>
+      <div class="bs-pager"><button class="ibtn" type="button" id="bsPrev" aria-label="앞 마디들 보기" title="앞 마디들 보기"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron-left"/></svg></button><span class="bs-range" id="bsRange" role="status"></span><button class="ibtn" type="button" id="bsNext" aria-label="뒤 마디들 보기" title="뒤 마디들 보기"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron-right"/></svg></button></div>
+      <button class="btn sm" type="button" id="bsFollow" aria-pressed="true" title="재생 위치가 화면 밖으로 나가면 다음 마디들로 넘깁니다">재생 따라가기</button>
+      <button class="btn sm" type="button" id="bsLoopClr" hidden>반복 해제</button>
+      <button class="btn sm" type="button" id="bsAccMore" hidden aria-haspopup="dialog">반주 설정 열기</button>
+      <span class="bs-hint" id="bsHint">마디 누르기 = 이동 · 끌기 = 반복 · Ctrl/⌘+휠 = 확대</span></div>
+    <p class="bs-note" id="bsNote" role="status"></p></div>
+  <div class="bs-split" id="bsSplit">
+    <section class="bs-top" id="bsTop" aria-label="코드 타임라인"><div class="bs-row"><div class="bs-corner"><b>코드</b><span id="bsCorner"></span></div><div class="bs-tl" id="bsTl"><div class="bs-cells bs-seek" id="bsCells" role="group" aria-label="마디별 코드. 누르면 그 마디로 이동, 끌면 구간 반복"></div><div class="bs-ph" id="bsTlPh" hidden></div></div></div></section>
+    <div class="bs-grip" id="bsGrip" role="separator" aria-orientation="horizontal" aria-label="코드 타임라인과 트랙 레인 높이 조절" aria-controls="bsTop bsLanes" aria-valuemin="20" aria-valuemax="80" aria-valuenow="34" tabindex="0"></div>
+    <section class="bs-bot" id="bsLanes" aria-label="트랙 레인" tabindex="0"></section>
+  </div>
 </div></div>
 
 <div class="tabpanel" id="tab-guide" role="tabpanel" tabindex="0" aria-labelledby="tabb-guide" hidden><div class="in">
@@ -1601,7 +1696,7 @@ body[data-tab=practice][data-acc="0"] :is(#home,.now,.scrub),body[data-tab=pract
 <script src="arrange.js"></script><script src="copy.js"></script>
 <script src="pulse.js"></script>
 <script src="sections.js"></script>
-<script src="tempomap.js"></script><script src="nav.js"></script><script src="store.js"></script>
+<script src="tempomap.js"></script><script src="nav.js"></script><script src="store.js"></script><script src="lanes.js"></script>
 <script>
 /* 업로드 분석에만 필요한 스크립트(TF.js·Basic Pitch·보컬 추정)는 필요할 때 한 번만 불러온다. 실패하면 다음 시도에서 다시 불러온다 */
 const LIBS={tf:{src:'https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@3.21.0/dist/tf.min.js',ok:()=>!!window.tf,ms:60000},bp:{src:'vendor/basicpitch.js',ok:()=>!!window.BasicPitchLib,ms:20000},vocal:{src:'vocal.js',ok:()=>!!window.VocalLine,ms:20000},vreduce:{src:'vreduce.js',ok:()=>!!window.VocalReduce,ms:20000},staff:{src:'staff.js',ok:()=>!!window.Staff,ms:20000},musicxml:{src:'musicxml.js',ok:()=>!!window.MusicXML,ms:20000}};
@@ -2073,7 +2168,7 @@ el('resumeX').onclick=()=>{el('resume').hidden=true;rsSave()};
 setInterval(rsSave,2000);addEventListener('pagehide',rsSave);
 el('goals').addEventListener('click',e=>{const b=e.target.closest('.goalb');if(b)applyGoal(b.dataset.goal)});
 el('stems').addEventListener('click',e=>{const b=e.target.closest('.mute,.solo');if(!b)return;b.classList.contains('mute')?toggleMute(b.dataset.p):toggleSolo(b.dataset.p)});
-el('stems').addEventListener('input',e=>{if(e.target.dataset.v){const p=e.target.dataset.v;msV()[p]=e.target.value/100;applyGain(p);const v=document.querySelector(`[data-val=${p}]`);if(v)v.textContent=e.target.value+'%'}});
+el('stems').addEventListener('input',e=>{if(e.target.dataset.v){const p=e.target.dataset.v;msV()[p]=e.target.value/100;applyGain(p);const v=document.querySelector(`[data-val=${p}]`);if(v)v.textContent=e.target.value+'%';App.emit('mixer')}});
 el('stems').addEventListener('change',e=>{if(e.target.dataset.d)drumOn[e.target.dataset.d]=e.target.checked});
 el('timbre').value=SAMP.on?'sample':'synth';el('lowcut').checked=SAMP.low;
 el('timbre').onchange=()=>{SAMP.on=el('timbre').value==='sample';try{localStorage.setItem('pr-timbre',SAMP.on?'sample':'synth')}catch(e){}if(SAMP.on){if(mode!=='real')loadSamples(PARTS)}else sampMsg('')};
@@ -2681,7 +2776,7 @@ function tpSync(){const b=el('play'),mt=metroMode(),on=mt?MT.on:S.playing;Icons.
 /* 반주 설정 시트(모달, <1024). 열릴 때 뒤 화면은 inert 라 Tab 이 시트 안에서만 돈다. ≥1024 에서는 인스펙터 「반주」 구역을 열고(필요하면 인스펙터도 연다) 그 구역에 초점 */
 function accAria(){const b=el('accBtn'),w=mqI1.matches;b.setAttribute('aria-expanded',accIsOpen());
  if(w){b.removeAttribute('aria-haspopup');b.setAttribute('aria-controls','inspAcc')}else{b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-controls','accSheet')}
- const nb=el('nv-band');if(nb){if(w)nb.removeAttribute('aria-haspopup');else nb.setAttribute('aria-haspopup','dialog')}}
+}
 function accOpen(focusMute){
  if(mqI1.matches){inspShow(true,{keep:true});const d=el('inspAcc');d.hidden=false;d.open=true;accAria();tpSync();
   if(focusMute){const b=document.querySelector('#stems .mute');if(b){b.scrollIntoView({block:'center'});b.focus();return true}}
@@ -3209,15 +3304,16 @@ let ready=false;
 function songPanels(){const t=document.body.dataset.tab;document.body.dataset.sub=t==='upload'?songSub:'';document.querySelectorAll('#songNav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ssub===songSub));
  document.querySelectorAll('#tab-upload [data-ssp]').forEach(p=>{p.hidden=p.dataset.ssp!==songSub});el('tab-score').hidden=!(t==='upload'&&songSub==='analysis');sideSync()}
 function songSubSet(v,save=true){if(!Nav.SONG_SUBS.includes(v))v='pick';songSub=v;if(save){try{localStorage.setItem('pr-song-sub',v)}catch(e){}}if(v!=='analysis'){try{fuStop()}catch(_){}}songPanels();if(document.body.dataset.tab==='upload'&&v==='analysis')draw()}
-function showTab(t){if(!TABS.includes(t))t='practice';const prev=document.body.dataset.tab,sheet=el('accSheet').open,fs=MT.fs; /* 시트(<1024)만 화면을 떠나면 닫힌다. 인스펙터(≥1024)는 화면과 상관없이 그대로 */
+function showTab(t){if(!TABS.includes(t)&&!Nav.VIEWS.includes(t))t='practice';const prev=document.body.dataset.tab,sheet=el('accSheet').open,fs=MT.fs; /* 시트(<1024)만 화면을 떠나면 닫힌다. 인스펙터(≥1024)는 화면과 상관없이 그대로 */
  if(t!=='sing'){try{mpStop()}catch(_){}}
  if(sheet&&t!=='practice')accClose(false);if(fs&&t!=='practice')mtFull(false,true);if(prev==='practice'&&t!=='practice'&&MT.on)mtStop(); /* 시트·크게 보기·메트로놈은 메트로놈 화면 안의 것이다 */
- document.body.dataset.tab=t;for(const n of TABS){el('tab-'+n).hidden=n!==t;const tb=el('tabb-'+n);tb.setAttribute('aria-selected',n===t);tb.tabIndex=n===t?0:-1}
+ document.body.dataset.tab=t;el('tab-band').hidden=t!=='band';for(const n of TABS){el('tab-'+n).hidden=n!==t;const tb=el('tabb-'+n);tb.setAttribute('aria-selected',n===t);tb.tabIndex=n===t?0:-1}
  songPanels();if(t==='upload'&&songSub==='analysis')draw();tpSync();
  if(window.onTabShown)window.onTabShown(t);
  if((sheet||fs)&&t!=='practice'){try{el('tab-'+t).focus({preventScroll:true})}catch(_){}} /* 숨을 단추 대신 목적지 화면으로 초점을 보낸다 */}
 /* 주소 → 화면. 옛 주소(#practice #score #guide #sing #upload)는 새 주소로 바꿔 쓴다(history.replaceState: 뒤로 가기 이력은 늘지 않음) */
-function navTo(h,o){const first=!!(o&&o.first),r=Nav.resolve(h,{first});
+function navTo(h,o){const first=!!(o&&o.first);let r=Nav.resolve(h,{first});
+ if(r&&r.tab==='band'&&!mqSide.matches)r={tab:'practice',sub:null,canon:'metro',alias:true,acc:true,sheet:true}; /* 5-B: 휴대폰(<768)에는 반주 스튜디오 화면이 없다. 메트로놈 + 반주 켜기 + 반주 시트로 보낸다 */
  if(!r){if(first)showTab('practice');return null}
  if(r.special==='plans'){setTimeout(()=>el('plans').scrollIntoView(),50);return r}
  if(r.acc)accSet(true);
@@ -3225,6 +3321,7 @@ function navTo(h,o){const first=!!(o&&o.first),r=Nav.resolve(h,{first});
  if(r.tab==='sing'&&r.sub)setSub(r.sub,true);
  showTab(r.tab);
  if(r.canon&&location.hash!=='#'+r.canon){try{history.replaceState(null,'','#'+r.canon)}catch(_){}}
+ if(r.sheet)accOpen();
  return r}
 function fromHash(first){sideHint=null;const r=navTo(location.hash,{first});
  if(r&&r.canon&&!tabClick){const w=el('work');if(window.scrollY<w.offsetTop-4)w.scrollIntoView();else if(window.scrollY>w.offsetTop)window.scrollTo(0,w.offsetTop)/* 주소·링크로 탭이 바뀌면 위쪽 안내·샘플 줄이 접혀 길이가 줄므로, 새 탭은 작업 영역 맨 위부터 보인다(탭 누름은 누름 처리기가 이미 맞춤) */}
@@ -3235,7 +3332,6 @@ let sideHint=null; /* 홈·내 프로젝트는 같은 화면(곡 고르기)이�
 function sideGo(h,hint){const r=Nav.resolve(h);if(!r)return;sideHint=hint||null;const c=r.canon||h;if(location.hash!=='#'+c){try{history.pushState(null,'','#'+c)}catch(_){}}navTo(h);const w=el('work');if(window.scrollY>w.offsetTop)window.scrollTo(0,w.offsetTop)}
 function sideItem(id){const it=Nav.SIDE.find(x=>x.id===id);if(!it)return;
  if(it.popover){setPopToggle();return}
- if(it.id==='band'){sideGo('metro');accSet(true);accOpen();return}
  sideGo(it.go,it.id==='home'||it.id==='projects'?it.id:null)}
 el('tabs').addEventListener('click',e=>{const n=e.target.closest('.nv:not(.tab)');if(n){if(n.getAttribute('aria-disabled')==='true')return;if(n.dataset.nv!=='settings')setPopClose();if(sbTmp)sbSet(false);sideItem(n.dataset.nv);return}
  const b=e.target.closest('.tab');if(!b)return;sideHint=null;if(sbTmp)sbSet(false);setPopClose();const t=b.dataset.tab,h=Nav.hashOf(t,t==='upload'?(mqSide.matches?'analysis':songSub):null);if(t==='upload'&&mqSide.matches)songSubSet('analysis');tabClick=true;showTab(t);const w=el('work');if(window.scrollY>w.offsetTop)window.scrollTo(0,w.offsetTop);if(location.hash!=='#'+h)location.hash=h;else tabClick=false});
@@ -3294,7 +3390,7 @@ el('songPop').addEventListener('focusout',e=>{const n=e.relatedTarget;if(n&&!el(
 el('songsel').addEventListener('click',e=>{if(e.target.closest('button'))setTimeout(()=>songPopClose(),0)});
 el('songMore').addEventListener('change',()=>setTimeout(()=>songPopClose(),0));
 el('projPick').addEventListener('keydown',e=>{if(e.key==='Escape'&&!el('songPop').hidden){e.stopPropagation();songPopClose(true);return}if(e.key==='ArrowDown'&&songPopOpen()){e.preventDefault();const b=el('songsel').querySelector('button[aria-pressed=true]')||el('songsel').querySelector('button');if(b)b.focus()}});
-function layoutSideEv(){if(!mqXL.matches||!mqSide.matches)sbTmp=false;layoutSide()}
+function layoutSideEv(){if(!mqXL.matches||!mqSide.matches)sbTmp=false;layoutSide();if(!mqSide.matches&&document.body.dataset.tab==='band')navTo('metro')} /* 5-B: 반주 스튜디오를 연 채 768 미만으로 줄이면 메트로놈 + 반주 시트로 */
 for(const m of [mqSide,mqXL]){if(m.addEventListener)m.addEventListener('change',layoutSideEv);else if(m.addListener)m.addListener(layoutSideEv)}
 layoutSide();
 el('tabs').addEventListener('keydown',e=>{if(mqSide.matches)return; /* 넓은 화면은 탭 목록이 아니라 내비 목록: Tab 키로 항목을 지난다 */const v=el('tabs').getAttribute('aria-orientation')==='vertical',prev=v?'ArrowUp':'ArrowLeft',next=v?'ArrowDown':'ArrowRight';if(![prev,next,'Home','End'].includes(e.key))return;const bs=[...document.querySelectorAll('#tabs .tab')],i=bs.indexOf(document.activeElement);if(i<0)return;e.preventDefault();e.stopPropagation();const n=e.key==='Home'?bs[0]:e.key==='End'?bs[bs.length-1]:bs[(i+(e.key===prev?-1:1)+bs.length)%bs.length];n.focus();n.click()});
@@ -3380,13 +3476,157 @@ function inspNowUpd(){if(!inspShown()||!el('inspNow').open)return;const st=App.s
  setTxt(el('inspNowSong'),st.title);setTxt(el('inspNowKey'),st.key);setTxt(el('inspNowBpm'),String(Math.round(st.bpm)));setTxt(el('inspNowMeter'),st.meter);
  setTxt(el('inspNowPos'),'마디 '+st.bar+' · '+st.beat+'박');setTxt(el('inspNowSpeed'),sp+'%'+(sp!==100?' · '+Math.round(st.bpmNow)+' BPM':''));
  setTxt(el('inspNowLoop'),st.loopOn?st.loopA+'–'+st.loopB+'마디':'없음')}
-const INSP_SUBN={pick:'곡 고르기',analysis:'분석 보기',upload:'내 곡 올리기'},INSP_TABN={practice:'메트로놈',guide:'코드',rec:'녹음',sing:'청음'};
+const INSP_SUBN={pick:'곡 고르기',analysis:'분석 보기',upload:'내 곡 올리기'},INSP_TABN={practice:'메트로놈',band:'반주 스튜디오',guide:'코드',rec:'녹음',sing:'청음'};
 function inspHead(){const t=document.body.dataset.tab,n=t==='upload'?(INSP_SUBN[songSub]||'곡'):(INSP_TABN[t]||'');setTxt(el('inspTarget'),n)}
 {const _t=tpTimeUpd;tpTimeUpd=function(sec){_t(sec);if(window.INSPINIT&&inspShown())inspNowUpd()}}
 el('inspNow').addEventListener('toggle',inspNowUpd);
 {const _sy=sideSync;sideSync=function(){_sy.apply(this,arguments);inspHead()}}
 App.on(()=>inspNowUpd());
 window.INSPINIT=true;inspHead();inspNowUpd();
+/* ---------- 5-B 반주 스튜디오(#band, ≥768). 순수 계산은 lanes.js. 위 = 코드 타임라인(마디 칸 DOM), 아래 = 파트 레인(머리 DOM + 정적 캔버스 + 플레이헤드 캔버스).
+   믹서 상태 벌(msM/msS/msV: 스템 보기면 ST.m·s·v, 합성이면 mute·solo·vol)을 그대로 읽고 쓴다: M/S 는 toggleMute/toggleSolo, 볼륨은 setPartVol(인스펙터 믹서와 같은 처리기). 화면 갱신은 syncMS 뒤·App.on 알림·#stems 잠금 관찰로만(구독자는 emit 하지 않음).
+   재생 중 레인은 정적 캔버스를 다시 그리지 않고 플레이헤드 캔버스만 다시 그린다(draw 의 tpTimeUpd 에 얹음). 스템 파형은 디코드된 버퍼(ST.buf)의 합에서 계산하고, 버퍼가 없으면 파형 레인을 만들지 않는다 ---------- */
+const BS={start:0,want:8,split:34,follow:true,view:{start:0,len:8},drag:null,anchor:null,lanes:[],laneKey:'',tlKey:'',statKey:'',dynKey:'',markKey:'',wave:null,dirty:true,busy:false,ro:null,wheelAt:0};
+try{const v=+localStorage.getItem('pr-split-band');if(Number.isFinite(v)&&v>=20&&v<=80)BS.split=Math.round(v)}catch(e){}
+const bsShown=()=>document.body.dataset.tab==='band';
+const bsDpr=()=>Math.min(2,window.devicePixelRatio||1);
+function bsViewNow(){const len=BS.want===0?BARS:Math.min(BS.want,BARS),v=Lanes.viewRange(BS.start,len,BARS);BS.start=v.start;BS.view=v;return v}
+/* 믹서 처리기 하나: 볼륨. 인스펙터 믹서(#stems 의 슬라이더·값)도 같이 맞춘다 */
+function setPartVol(p,pct){if(!PARTS.includes(p))return;pct=Math.max(0,Math.min(100,Math.round(+pct)||0));msV()[p]=pct/100;applyGain(p);
+ const r=document.querySelector(`#stems [data-v=${p}]`),v=document.querySelector(`#stems [data-val=${p}]`);if(r&&+r.value!==pct)r.value=pct;if(v)v.textContent=pct+'%';App.emit('mixer')}
+/* ── 머리·몸통 틀: 파트 목록이 바뀔 때만 다시 만든다 ── */
+function bsWaveOn(){const w=BS.wave;return !!(w&&stView()&&ST.ready&&ST.song===song.id&&w.id===song.id&&w.pyr.done>=w.pyr.nb&&w.pyr.nb>0)}
+function bsBuildLanes(){const key=song.id+'|'+PARTS.join()+'|'+(bsWaveOn()?'w':''),host=el('bsLanes');if(key===BS.laneKey)return;BS.laneKey=key;host.textContent='';BS.lanes=[];
+ const mk=(p,wave)=>{const d=document.createElement('div');d.className='bs-lane'+(wave?' bs-wave':'');if(wave)d.dataset.lane='wave';else d.dataset.p=p;d.style.setProperty('--c',wave?'var(--text-2)':`var(--${p})`);
+  const nm=wave?audioName('src')+' 파형':pn(p);
+  d.innerHTML=wave?`<div class="bs-lh"><span class="bs-nm">${nm}</span><span class="bs-sub">파트별 소리를 합한 모양</span></div>`
+   :`<div class="bs-lh"><span class="bs-nm" title="${nm}">${nm}</span><span class="bs-ms"><button class="bs-m" type="button" aria-pressed="false" data-p="${p}" aria-label="${nm} 끄기" title="${nm} 끄기">M</button><button class="bs-s" type="button" aria-pressed="false" data-p="${p}" aria-label="${nm}만 듣기" title="${nm}만 듣기">S</button></span><input class="bs-v" type="range" min="0" max="100" value="100" data-bv="${p}" aria-label="${nm} 볼륨"><span class="bs-val" data-bval="${p}">100%</span></div>`;
+  const lb=document.createElement('div');lb.className='bs-lb bs-seek';const s=document.createElement('canvas'),h=document.createElement('canvas');s.className='s';h.className='h';s.setAttribute('aria-hidden','true');h.setAttribute('aria-hidden','true');lb.append(s,h);d.append(lb);host.append(d);
+  BS.lanes.push({p:wave?'wave':p,wave,d,lb,cs:s,ch:h,head:d.querySelector('.bs-lh'),mb:d.querySelector('.bs-m'),sb:d.querySelector('.bs-s'),rg:d.querySelector('.bs-v'),vl:d.querySelector('.bs-val')})};
+ if(bsWaveOn())mk('wave',true);for(const p of PARTS)mk(p,false);BS.statKey=''}
+/* ── 위 코드 타임라인(보이는 마디만 칸으로) ── */
+function bsBuildTl(){const v=BS.view,tl=el('bsTl'),cells=el('bsCells'),key=[song.id,v.start,v.len,transpose,song.chords.join(),song.split?JSON.stringify(song.split):''].join('|');
+ const W=tl.clientWidth,dn=Lanes.density(W/v.len);if(tl.dataset.dn!==dn)tl.dataset.dn=dn;
+ {let mx=3;for(let i=v.start;i<v.start+v.len;i++)mx=Math.max(mx,chordFull(i).length);const fs=Math.max(11,Math.min(30,(W/v.len-14)/(.62*mx))).toFixed(1)+'px';if(cells.style.getPropertyValue('--bsFs')!==fs)cells.style.setProperty('--bsFs',fs)} /* 코드 글자 크기: 가장 긴 코드 이름이 칸 안에 들어오게 */
+ if(key===BS.tlKey)return;BS.tlKey=key;const lab=BARS>8?formLabels():null;cells.style.setProperty('--n',String(v.len));
+ let h='';for(let i=v.start;i<v.start+v.len;i++){const g=lab&&i%4===0?lab[i/4]:null,L=g&&g.l!=='·'?g.l:'';
+  h+=`<button class="bs-cell" type="button" data-i="${i}" aria-label="${i+1}마디 ${chordFull(i)}${L?` ${L} 구간 시작`:''}"><span class="n">${i+1}${L?' '+L:''}</span><span class="c">${chordFull(i)}</span><span class="r">${romanFull(i)}</span></button>`}
+ cells.innerHTML=h;BS.markKey='';BS.dynKey=''}
+/* ── 캔버스 크기·정적 층 ── */
+function bsSize(){let ch=false;const d=bsDpr();for(const L of BS.lanes){const w=L.lb.clientWidth,h=L.lb.clientHeight,pw=Math.max(1,Math.round(w*d)),ph=Math.max(1,Math.round(h*d));for(const c of [L.cs,L.ch])if(c.width!==pw||c.height!==ph){c.width=pw;c.height=ph;ch=true}L.w=w;L.h=h}return ch}
+function bsDrawStatic(){const v=BS.view,d=bsDpr(),cLine=css('--line'),cStrong=css('--line-strong');
+ for(const L of BS.lanes){const g=L.cs.getContext('2d');if(!g)continue;g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,L.w,L.h);const W=L.w,H=L.h;if(!(W>0&&H>0))continue;
+  const ppb=W/(v.len*4); /* 박 선: 한 박이 6px 이상일 때만 */
+  g.lineWidth=1;g.strokeStyle=cLine;if(ppb>=6){g.globalAlpha=.55;g.beginPath();for(let b=v.start*4;b<=(v.start+v.len)*4;b++){if(b%4===0)continue;const x=Math.round(Lanes.beatX(b,v,W))+.5;g.moveTo(x,0);g.lineTo(x,H)}g.stroke()}
+  g.globalAlpha=1;g.strokeStyle=cStrong;g.globalAlpha=.7;g.beginPath();for(let i=v.start;i<=v.start+v.len;i++){const x=Math.min(W-.5,Math.round(Lanes.beatX(i*4,v,W))+.5);g.moveTo(x,0);g.lineTo(x,H)}g.stroke();g.globalAlpha=1;
+  if(L.wave){const w=BS.wave;if(!bsWaveOn())continue;const p=w.pyr,sr=w.sr,cols=Math.max(1,Math.floor(W)),pk=Lanes.peakCols(p,cols,i=>Math.round(sOf(Lanes.beatOfX(i/cols*W,v,W))*sr)),mid=H/2,amp=(H/2-3)/(w.norm||1);
+   g.fillStyle=css('--text-2');for(let i=0;i<cols;i++){const a=pk.max[i]*amp,b=pk.min[i]*amp;if(a===0&&b===0)continue;g.fillRect(i,mid-a,1,Math.max(1,a-b))}
+   g.globalAlpha=.5;g.fillRect(0,mid,W,1);g.globalAlpha=1;continue}
+  const notes=song.parts[L.p]||[],col=css('--'+L.p);g.fillStyle=col;
+  if(L.p==='drums'){for(const r of Lanes.drumRects(notes,v,W,H))g.fillRect(r[0],r[1],r[2],r[3])}
+  else{const pr=Lanes.pitchRange(notes);if(pr)for(const r of Lanes.noteRects(notes,v,W,H,pr))g.fillRect(r[0],r[1],r[2],r[3])}}}
+/* ── 동적 층(플레이헤드·지금 마디·반복 구간·끌기 미리보기) + 위 타임라인 표시 ── */
+function bsLoopBars(){if(!S.loop)return null;return [Math.floor(S.a/4+1e-6),Math.ceil(S.b/4-1e-6)-1]}
+function bsDragBars(){const d=BS.drag;return d&&d.moved?[Math.min(d.a,d.b),Math.max(d.a,d.b)]:null}
+function bsMarks(bar){const lp=bsLoopBars(),dr=bsDragBars(),key=bar+'|'+(lp||'')+'|'+(dr||'');if(key===BS.markKey)return;BS.markKey=key;
+ const cells=el('bsCells');cells.classList.toggle('looping',!!lp||!!dr);cells.querySelectorAll('.bs-cell').forEach(c=>{const i=+c.dataset.i;c.classList.toggle('cur',i===bar);c.classList.toggle('inl',!!lp&&i>=lp[0]&&i<=lp[1]);c.classList.toggle('sel',!!dr&&i>=dr[0]&&i<=dr[1])});
+ el('bsLoopClr').hidden=!lp}
+function bsFrame(force){if(!bsShown()||BS.busy||!BS.lanes.length&&!el('bsCells').children.length)return;
+ let v=BS.view;const b=Math.max(0,Math.min(TOTAL,nowBeat())),bar=Math.min(BARS-1,Math.floor(b/4+1e-6));
+ if(S.playing&&BS.follow&&!BS.drag&&BS.want!==0){const ns=Lanes.pageStart(bar,v,BARS);if(ns!==v.start){BS.start=ns;bsRefresh(true);return}}
+ bsMarks(bar);
+ const lp=bsLoopBars(),dr=bsDragBars(),W0=BS.lanes.length?BS.lanes[0].w:0,key=[v.start,v.len,b.toFixed(3),lp||'',dr||'',bar,W0,BS.lanes.length].join('|');if(!force&&key===BS.dynKey)return;BS.dynKey=key;
+ const tl=el('bsTl'),tw=tl.clientWidth,px=Lanes.playheadX(b,v,tw),ph=el('bsTlPh');if(px==null){if(!ph.hidden)ph.hidden=true}else{if(ph.hidden)ph.hidden=false;ph.style.transform=`translateX(${px.toFixed(1)}px)`}
+ const d=bsDpr(),acc=css('--accent'),loopc=css('--loop');
+ for(const L of BS.lanes){const g=L.ch.getContext('2d');if(!g)continue;g.setTransform(d,0,0,d,0,0);const W=L.w,H=L.h;g.clearRect(0,0,W,H);if(!(W>0&&H>0))continue;
+  const one=(a,z,alpha,col)=>{const r=Lanes.barRect(a,z,v,W);if(r){g.globalAlpha=alpha;g.fillStyle=col;g.fillRect(r.x,0,r.w,H);g.globalAlpha=1}};
+  one(bar,bar,.09,acc);
+  if(lp){one(lp[0],lp[1],.14,loopc);g.strokeStyle=loopc;g.lineWidth=2;g.beginPath();for(const bt of [lp[0]*4,(lp[1]+1)*4]){const x=Lanes.playheadX(bt,v,W);if(x!=null){const xx=Math.min(W-1,Math.max(1,x));g.moveTo(xx,0);g.lineTo(xx,H)}}g.stroke()}
+  if(dr)one(dr[0],dr[1],.28,loopc);
+  const x=Lanes.playheadX(b,v,W);if(x!=null){g.strokeStyle=acc;g.lineWidth=2;g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke()}}}
+/* ── 머리(M/S·볼륨·잠금) 동기: 믹서 상태 벌에서 다시 읽는다 ── */
+function bsSyncHeads(){if(!BS.lanes.length)return;const M=msM(),S_=msS(),V=msV(),lock=el('stems').classList.contains('off')||el('stems').inert;
+ for(const L of BS.lanes){if(L.wave)continue;const p=L.p,m=!!M[p],s=!!S_[p],pct=Math.round((V[p]??1)*100);
+  if(L.mb.getAttribute('aria-pressed')!==String(m))L.mb.setAttribute('aria-pressed',m);if(L.sb.getAttribute('aria-pressed')!==String(s))L.sb.setAttribute('aria-pressed',s);
+  if(+L.rg.value!==pct)L.rg.value=pct;setTxt(L.vl,pct+'%');L.d.classList.toggle('mut',!Lanes.audible(M,S_,p));L.head.classList.toggle('off',lock);L.head.inert=lock}
+ const lk=el('stLock');setTxt(el('bsNote'),!lk.hidden&&el('stLockTx').textContent?el('stLockTx').textContent:'')}
+/* ── 도구줄(확대 단추·범위·쪽 넘김) ── */
+function bsTools(){const v=BS.view,L=Lanes.zoomLevels(BARS),z=el('bsZoom'),key=L.join();
+ if(z.dataset.k!==key){z.dataset.k=key;z.innerHTML=L.map((n,i)=>`<button type="button" data-n="${i===L.length-1?0:n}" aria-pressed="false">${i===L.length-1?'전체':n+'마디'}</button>`).join('')}
+ z.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(L[i]===v.len)));
+ setTxt(el('bsRange'),`${v.start+1}–${v.start+v.len} / ${BARS}마디`);el('bsPrev').disabled=v.start<=0;el('bsNext').disabled=v.start+v.len>=BARS;
+ setTxt(el('bsCorner'),`${tn(KEY)} · ${BARS}마디`);const w=!mqI1.matches;el('bsAccMore').hidden=!w;
+ el('bsFollow').disabled=BS.want===0||v.len>=BARS;el('bsFollow').setAttribute('aria-pressed',String(BS.follow))}
+/* ── 전체 갱신(화면 열림·곡·보기·크기·테마가 바뀔 때). 재생 중 프레임마다는 bsFrame 만 ── */
+function bsRefresh(force){if(!bsShown()){BS.dirty=true;return}if(BS.busy)return;BS.busy=true;try{
+  BS.dirty=false;const v=bsViewNow();bsBuildLanes();bsBuildTl();const ch=bsSize();
+  const sk=[song.id,v.start,v.len,BS.lanes.map(L=>L.w+'x'+L.h).join(),css('--bg'),css('--text-2'),PARTS.map(p=>(song.parts[p]||[]).length).join(),bsWaveOn()?BS.wave.norm:0].join('|');
+  if(force||ch||sk!==BS.statKey){BS.statKey=sk;bsDrawStatic()}
+  bsSyncHeads();bsTools();BS.dynKey='';BS.markKey=''}finally{BS.busy=false}
+ bsFrame(true)}
+/* ── 스템 파형 피크: 디코드 버퍼(ST.buf)의 합을 조금씩 나눠 계산(긴 작업 없음). 버퍼가 없으면 BS.wave=null → 파형 레인 없음 ── */
+function bsWaveSync(){if(!bsShown())return; /* 화면이 안 보이면 계산하지 않는다(bsEnter 가 열릴 때 부른다) */const ok=stView()&&ST.ready&&ST.song===song.id&&ST.buf&&PARTS.some(p=>ST.buf[p]);
+ if(!ok){if(BS.wave){BS.wave=null;if(bsShown())bsRefresh()}return}
+ const bufs=PARTS.map(p=>ST.buf[p]).filter(Boolean),key=song.id+'|'+bufs.length+'|'+bufs[0].length;if(BS.wave&&BS.wave.key===key)return;
+ const chans=[];for(const b of bufs){const L=b.getChannelData(0);chans.push(L,b.numberOfChannels>1?b.getChannelData(1):L)}
+ const w={key,id:song.id,sr:bufs[0].sampleRate,pyr:Lanes.pyramidNew(bufs[0].length,256),norm:1};BS.wave=w;
+ const step=()=>{if(BS.wave!==w)return;const fin=Lanes.pyramidFill(w.pyr,chans,.5,400);
+  if(fin){let m=0;for(let i=0;i<w.pyr.nb;i++){m=Math.max(m,Math.abs(w.pyr.min[i]),Math.abs(w.pyr.max[i]))}w.norm=m>0?m:1;if(bsShown())bsRefresh(true)}else setTimeout(step,0)};
+ setTimeout(step,0)}
+function bsEnter(){try{if(stWant()&&!(ST.song===song.id&&(ST.ready||ST.loading||ST.fail)))stLater()}catch(_){}
+ if(mqI1.matches){const d=el('inspAcc');d.hidden=false;d.open=true;accAria()} /* 인스펙터 「반주」 구역은 #band 에서 기본으로 펼침 */
+ bsSplitApply();bsWaveSync();bsObserve();bsRefresh(true)}
+/* ── 분할 막대: 값 = 위 칸 비율(%), 20–80, pr-split-band 저장. 끌기·화살표·Home/End·PageUp/Down ── */
+function bsSplitApply(v){if(v!=null)BS.split=Lanes.splitClamp(v);el('bsSplit').style.setProperty('--bsTop',BS.split+'%');el('bsGrip').setAttribute('aria-valuenow',String(BS.split))}
+const bsSplitSave=()=>{try{localStorage.setItem('pr-split-band',String(BS.split))}catch(e){}};
+{const g=el('bsGrip');let on=false;
+ g.addEventListener('pointerdown',e=>{if(e.button)return;on=true;g.classList.add('drag');try{g.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault();g.focus({preventScroll:true})});
+ g.addEventListener('pointermove',e=>{if(!on)return;const r=el('bsSplit').getBoundingClientRect();bsSplitApply(Lanes.splitFromY(e.clientY,r.top,r.height));bsResizeSoon()});
+ const end=e=>{if(!on)return;on=false;g.classList.remove('drag');try{g.releasePointerCapture(e.pointerId)}catch(_){}bsSplitSave();bsResizeSoon()};
+ g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);
+ g.addEventListener('keydown',e=>{const v=Lanes.splitKey(e.key,BS.split,2);if(v==null)return;e.preventDefault();bsSplitApply(v);bsSplitSave();bsResizeSoon()});
+ g.addEventListener('dblclick',()=>{bsSplitApply(34);bsSplitSave();bsResizeSoon()})}
+/* ── 크기·테마 관찰(캔버스 다시 그리기). 화면이 안 보이면 아무것도 하지 않는다 ── */
+let bsRaf=0;function bsResizeSoon(){if(bsRaf||!bsShown())return;bsRaf=requestAnimationFrame(()=>{bsRaf=0;if(bsShown())bsRefresh(false)})}
+function bsObserve(){if(BS.ro)return;BS.ro=true;
+ if(window.ResizeObserver){const ro=new ResizeObserver(bsResizeSoon);ro.observe(el('bsLanes'));ro.observe(el('bsTl'))}else addEventListener('resize',bsResizeSoon);
+ new MutationObserver(()=>{if(bsShown())bsRefresh(true)}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+ const sync=()=>{if(bsShown())bsSyncHeads()},mo=new MutationObserver(sync);mo.observe(el('stems'),{attributes:true,attributeFilter:['class','inert']});mo.observe(el('stLock'),{attributes:true,childList:true,subtree:true,characterData:true})}
+/* ── 상호작용: 마디 누르기 = 위치 이동(App.cmd.seekBar), 끌기 = 반복 구간(setLoopBars) — 위 칸과 레인 몸통 모두 ── */
+{const root=el('tab-band');
+ const barAt=(e,a)=>{const r=a.getBoundingClientRect();return Lanes.barOfX(e.clientX-r.left,BS.view,r.width)};
+ root.addEventListener('pointerdown',e=>{if(e.button)return;const a=e.target.closest&&e.target.closest('.bs-seek');if(!a)return;const i=barAt(e,a);BS.drag={a:i,b:i,moved:false,area:a,x:e.clientX,id:e.pointerId};try{a.setPointerCapture(e.pointerId)}catch(_){}});
+ root.addEventListener('pointermove',e=>{const d=BS.drag;if(!d||e.pointerId!==d.id)return;const i=barAt(e,d.area);if(i!==d.b||!d.moved&&i!==d.a){d.b=i;d.moved=d.moved||i!==d.a;bsFrame(true)}});
+ const end=(e,cancel)=>{const d=BS.drag;if(!d||e.pointerId!==d.id)return;BS.drag=null;try{d.area.releasePointerCapture(e.pointerId)}catch(_){}
+  if(!cancel){if(d.moved){const l=Lanes.dragLoop(d.a,d.b);d.noClick=true;BS.noClick=true;setTimeout(()=>BS.noClick=false,60);setLoopBars(l.a,l.b);BS.anchor=d.a}
+   else if(e.shiftKey&&BS.anchor!=null){const l=Lanes.dragLoop(BS.anchor,d.a);BS.noClick=true;setTimeout(()=>BS.noClick=false,60);setLoopBars(l.a,l.b)}
+   else{BS.anchor=d.a;BS.noClick=true;setTimeout(()=>BS.noClick=false,60);App.cmd.seekBar(d.a+1)}}
+  BS.markKey='';BS.dynKey='';bsFrame(true)};
+ root.addEventListener('pointerup',e=>end(e,false));root.addEventListener('pointercancel',e=>end(e,true));
+ /* 키보드(Enter·Space)로 누른 칸 = 클릭 이벤트(detail 0). 마우스 클릭은 위 pointerup 이 이미 처리했다 */
+ root.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('.bs-cell');if(!c||BS.noClick)return;const i=+c.dataset.i;
+  if(e.shiftKey&&BS.anchor!=null){const l=Lanes.dragLoop(BS.anchor,i);setLoopBars(l.a,l.b)}else{BS.anchor=i;App.cmd.seekBar(i+1)}});
+ /* Ctrl/⌘ + 휠 = 확대·축소(커서 아래 마디를 그대로 둠), 가로 휠 = 쪽 넘김 */
+ root.addEventListener('wheel',e=>{if(!bsShown())return;const v=BS.view;
+  if(e.ctrlKey||e.metaKey){e.preventDefault();const t=performance.now();if(t-BS.wheelAt<110)return;BS.wheelAt=t;const tl=el('bsTl').getBoundingClientRect(),x=Math.max(0,Math.min(tl.width,e.clientX-tl.left)),anchor=v.start+x/Math.max(1,tl.width)*v.len;
+   bsZoomSet(Lanes.zoomStep(v.len,BARS,e.deltaY<0?1:-1),anchor);return}
+  if(Math.abs(e.deltaX)>Math.abs(e.deltaY)*1.5&&e.deltaX!==0&&v.len<BARS){e.preventDefault();const t=performance.now();if(t-BS.wheelAt<150)return;BS.wheelAt=t;bsPage(e.deltaX>0?1:-1)}},{passive:false})}
+function bsZoomSet(len,anchor){const v=BS.view,all=len>=BARS;if(anchor==null){const cb=Math.max(0,Math.min(BARS-1,Math.floor(nowBeat()/4+1e-6)));anchor=cb>=v.start&&cb<v.start+v.len?cb:v.start+v.len/2} /* 단추: 지금 마디가 화면 안이면 그 마디를, 아니면 화면 가운데를 기준으로 */const nv=Lanes.zoomTo(v,BARS,len,anchor);BS.want=all?0:len;BS.start=nv.start;bsRefresh(true)}
+function bsPage(dir){BS.start=Lanes.pageBy(BS.view,BARS,dir);bsRefresh(true)}
+el('bsZoom').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const n=+b.dataset.n;bsZoomSet(n===0?BARS:n)});
+el('bsPrev').onclick=()=>bsPage(-1);el('bsNext').onclick=()=>bsPage(1);
+el('bsFollow').onclick=()=>{BS.follow=!BS.follow;bsTools();if(BS.follow)bsFrame(true)};
+el('bsLoopClr').onclick=()=>clearLoop();
+el('bsAccMore').onclick=()=>{navTo('metro');accOpen()};
+el('bsLanes').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.bs-m,.bs-s');if(!b)return;b.classList.contains('bs-m')?toggleMute(b.dataset.p):toggleSolo(b.dataset.p)});
+el('bsLanes').addEventListener('input',e=>{const p=e.target.dataset&&e.target.dataset.bv;if(p)setPartVol(p,e.target.value)});
+/* 알림·믹서·재생 위치 연결 */
+{const _t=tpTimeUpd;tpTimeUpd=function(sec){_t(sec);if(bsShown())bsFrame()}}
+{const _s=syncMS;syncMS=function(){_s.apply(this,arguments);if(bsShown())bsSyncHeads()}}
+{const _b=buildStems;buildStems=function(){_b.apply(this,arguments);bsWaveSync();if(bsShown())bsRefresh(true)}}
+{const _u=stUi;stUi=function(){_u.apply(this,arguments);bsWaveSync();if(bsShown())bsSyncHeads()}}
+App.on(k=>{if(!bsShown())return;if(k.includes('song')){BS.start=0;bsWaveSync();bsRefresh(true)}else{if(k.includes('mixer')||k.includes('acc')||k.includes('tempo'))bsSyncHeads();bsFrame()}});
+
 
 /* ---------- 시창·청음 탭 (sing.js). 마이크 소리는 음높이로만 계산하고 저장·전송하지 않는다. 신호 기반 판정 ---------- */
 Object.assign(sing,{lat:0,bars:4,genBars:4,src:'gen',rangeSong:null,range:[52,67],level:1,keyMode:'song',ex:[],track:[],t0:0,spb:.5,head:null,res:null,iv:0,liv:0,abort:null});
@@ -4131,7 +4371,7 @@ el('rtStart').onclick=()=>rtStart();el('rtSkip').onclick=()=>rtBlock(RT.bi+1);el
 el('arrMore').onclick=()=>{const sm=el('arrSum');sm.classList.toggle('open');renderArr()};
 el('pmGoCal').onclick=()=>{setSub('sight',true);const b=el('sCal');b.scrollIntoView({block:'center'});b.focus()};
 try{const d=el('sDetail');d.open=localStorage.getItem('pr-sdetail')==='1';d.addEventListener('toggle',()=>{try{localStorage.setItem('pr-sdetail',d.open?'1':'0')}catch(e){}})}catch(e){}
-window.onTabShown=t=>{if(t==='practice'&&stWant()&&!(ST.song===song.id&&(ST.ready||ST.loading||ST.fail)))stLater(); /* (첫 로드 중에는 stLater 가 선받기 지연을 지킨다) 청음이 다른 샘플 스템으로 공유 캐시를 바꿨으면 돌아올 때 현재 곡 스템을 다시 받는다 */if(t!=='sing')sdStop();if(t==='sing'&&singSub==='dict')sdShow();if(t!=='sing')pmDroneStop();if(t!=='sing'&&RT.on)rtFinish('탭을 떠나 중단했습니다');if(t!=='sing')rhyAbort();if(t!=='sing'&&sing.abort)sing.abort();if(!(t==='upload'&&songSub==='analysis'))fuStop();if(t==='sing'){el('sKeySong').textContent=`곡 키 (${tn(KEY)})`;if(sing.src==='song'&&!sing.busy)singNew();else singDraw();statRender()}};
+window.onTabShown=t=>{if(t==='band')bsEnter();if((t==='practice'||t==='band')&&stWant()&&!(ST.song===song.id&&(ST.ready||ST.loading||ST.fail)))stLater(); /* (첫 로드 중에는 stLater 가 선받기 지연을 지킨다) 청음이 다른 샘플 스템으로 공유 캐시를 바꿨으면 돌아올 때 현재 곡 스템을 다시 받는다 */if(t!=='sing')sdStop();if(t==='sing'&&singSub==='dict')sdShow();if(t!=='sing')pmDroneStop();if(t!=='sing'&&RT.on)rtFinish('탭을 떠나 중단했습니다');if(t!=='sing')rhyAbort();if(t!=='sing'&&sing.abort)sing.abort();if(!(t==='upload'&&songSub==='analysis'))fuStop();if(t==='sing'){el('sKeySong').textContent=`곡 키 (${tn(KEY)})`;if(sing.src==='song'&&!sing.busy)singNew();else singDraw();statRender()}};
 
 /* ---------- 샘플로 배우는 5분 수업 ----------
    대표 샘플 3곡(song.recipe 가 있는 곡)에서 기존 기능을 5단계로 엮는다. 새 소리·새 판정은 없고, 각 단계 버튼은 기존 상태 함수(loadSong·showTab·setSub·파트 솔로·setLoopBars·청음 빠진 파트 찾기·곡 받아쓰기 버튼)를 부른다.
