@@ -1008,6 +1008,25 @@ body[data-tab=practice][data-acc="0"] :is(#home,.now,.scrub),body[data-tab=pract
  #takes li .mono{flex:none}
  #takes .tk-act{justify-content:flex-end}
 }
+/* ── 6-D 연습 피드백(#vfSec): 약한 구간 목록 · 측정/추정 줄 · 음별 표. 색은 토큰만. 측정 = 실선 배지, 추정 = 점선 배지 ── */
+.vf-h{margin:var(--s3) 0 var(--s1);font-size:13px;font-weight:600;display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap}
+.vf-tg{font-size:11px;font-weight:600;line-height:1;padding:.2rem .5rem;border-radius:999px;border:1px solid var(--text-muted);color:var(--text-muted);background:var(--surface);white-space:nowrap}
+.vf-tg[data-k="추정"]{border-style:dashed}
+.vf-list,.vf-lines{list-style:none;margin:0;padding:0;display:grid;gap:var(--s2)}
+.vf-list>li,.vf-lines>li{min-width:0;display:grid;gap:var(--s1);padding:var(--s2) var(--s3);background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md)}
+.vf-list>li.vf-w{border-left:4px solid var(--warn)}
+.vf-list p,.vf-lines p{margin:0;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.vf-wh{display:flex;align-items:baseline;gap:var(--s1) var(--s3);flex-wrap:wrap;font-size:12px;color:var(--text-2)}
+.vf-wh b{font-size:14px;color:var(--text)}
+.vf-lh{display:flex;align-items:center;gap:var(--s2);font-size:12px;font-weight:600}
+.vf-rep{justify-self:start}
+.vf-rep[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+.vf-d{margin-top:var(--s3)}
+.vf-d>summary{cursor:pointer;font-size:13px;font-weight:600;min-height:var(--hit);display:flex;align-items:center}
+.vf-tw{overflow:auto;max-height:18rem;border:1px solid var(--border);border-radius:var(--r-md)}
+.vf-tw .stt{margin-top:0}
+.vf-tw .stt th{position:sticky;top:0;background:var(--surface);z-index:1}
+@media(min-width:768px){.vf-list>li{grid-template-columns:minmax(0,1fr) auto;align-items:center}.vf-list>li .vf-wh{grid-column:1/-1}}
 /* ── 6-C 녹음 라이브러리(#rec/takes)·마이크 레벨 미터·테이크 파형(wave.js). 파형·미터는 토큰 색만 쓴다 ── */
 .head-go [hidden]{display:none}
 .tk-wave{display:block;width:100%;height:100%}
@@ -1518,6 +1537,16 @@ body[data-tab=practice][data-acc="0"] :is(#home,.now,.scrub),body[data-tab=pract
     <p class="note" id="fuMsg" role="status" style="margin:0">멜로디(채보 윗선)에 맞춰 부르면 내 음높이가 아래 음높이 그래프에 선으로 그려집니다.</p>
     <details class="help"><summary>도움말</summary><p>이어폰을 쓰면 반주가 마이크로 새어 들어가지 않아 더 정확합니다. 마이크 소리는 브라우저 안에서만 처리하고 저장하거나 보내지 않습니다. 정지하면 마이크가 꺼지고 마디별 결과가 나옵니다.</p></details>
     <div id="fuSumm" style="overflow-x:auto"></div></div></details>
+  <section class="sec wide vf" id="vfSec" aria-labelledby="hVf"><h3 class="sh" id="hVf">연습 피드백</h3>
+    <p class="note small" id="vfEmpty" style="margin:0">따라 부르기를 켜고 재생하며 부른 뒤 정지하면, 이 구역에 약한 구간·음별 안정성·비브라토·시작 시각이 나옵니다.</p>
+    <div id="vfBody" hidden>
+      <h4 class="vf-h" id="hVfWeak">약한 구간 <span class="vf-tg" data-k="측정">측정</span></h4>
+      <ul class="vf-list" id="vfWeak" aria-labelledby="hVfWeak"></ul>
+      <h4 class="vf-h" id="hVfLines">음 단위 요약</h4>
+      <ul class="vf-lines" id="vfLines" aria-labelledby="hVfLines"></ul>
+      <details class="vf-d" id="vfNotesD" open><summary id="vfNotesSum">음별 결과</summary><div class="vf-tw" tabindex="0" role="region" aria-label="음별 결과 표"><table class="stt" id="vfTbl"><caption class="note" style="text-align:left;caption-side:top;margin:0;padding:var(--s1) var(--s2)">음별 결과: 평균·표준편차는 측정, 비브라토와 시작 편차는 추정입니다</caption><thead><tr><th scope="col">마디</th><th scope="col">음</th><th scope="col">평균 편차(cent, 측정)</th><th scope="col">표준편차(cent, 측정)</th><th scope="col">비브라토(추정)</th><th scope="col">시작 편차(ms, 추정)</th></tr></thead><tbody id="vfRows"></tbody></table></div></details>
+      <p class="note small" id="vfNote" style="margin:var(--s2) 0 0"></p>
+    </div></section>
   <section class="sec wide" id="recOpt" aria-labelledby="hRec"><h3 class="sh" id="hRec">녹음해서 들어보기</h3>
     <div class="row"><label class="chk"><input type="checkbox" id="recOn"><span>녹음 켜기</span></label><label class="chk" title="스피커로 듣고 부를 때만 켜세요. 켜면 목소리가 깎이거나 반주가 섞일 수 있습니다"><input type="checkbox" id="recEc"><span>에코 제거 켜기</span></label></div>
     <div class="lvm" id="micMeter" role="meter" aria-label="마이크 입력 레벨(신호 기반)" aria-valuemin="0" aria-valuemax="12" aria-valuenow="0" hidden><span class="lv-t">마이크 레벨</span><span class="lv-c" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
@@ -1842,6 +1871,8 @@ body[data-tab=practice][data-acc="0"] :is(#home,.now,.scrub),body[data-tab=pract
       <dl class="kv" id="inspMicList"></dl>
       <div class="isec-body" id="inspMicCtl"><div class="row"><button class="btn sm" type="button" id="vsGuideBtn" aria-pressed="true" title="가이드 멜로디 소리 켜기·끄기(믹서의 같은 파트 음소거)">가이드 멜로디 듣기</button></div>
         <label class="vs-gvol"><span id="vsGuideLb">가이드 볼륨</span><input type="range" id="vsGuideVol" min="0" max="100" value="100" aria-label="가이드 멜로디 볼륨"><output id="vsGuideVal" for="vsGuideVol">100%</output></label></div></details>
+    <details class="isec" id="inspFb" open hidden><summary id="inspFbSum">피드백 요약</summary>
+      <dl class="kv" id="inspFbList"></dl></details>
     <details class="isec" id="inspTake" open hidden><summary id="inspTakeSum">선택한 테이크</summary>
       <dl class="kv" id="inspTakeList"></dl></details>
     <details class="isec" id="inspAcc" hidden><summary id="inspAccSum">반주</summary><div class="isec-body" id="inspAccBody"></div></details>
@@ -1914,7 +1945,7 @@ body[data-tab=practice][data-acc="0"] :is(#home,.now,.scrub),body[data-tab=pract
 <script src="arrange.js"></script><script src="copy.js"></script>
 <script src="pulse.js"></script>
 <script src="sections.js"></script>
-<script src="tempomap.js"></script><script src="nav.js"></script><script src="projstore.js"></script><script src="store.js"></script><script src="lanes.js"></script><script src="pitchgraph.js"></script><script src="wave.js"></script>
+<script src="tempomap.js"></script><script src="nav.js"></script><script src="projstore.js"></script><script src="store.js"></script><script src="lanes.js"></script><script src="pitchgraph.js"></script><script src="voicefb.js"></script><script src="wave.js"></script>
 <script>
 /* 업로드 분석에만 필요한 스크립트(TF.js·Basic Pitch·보컬 추정)는 필요할 때 한 번만 불러온다. 실패하면 다음 시도에서 다시 불러온다 */
 const LIBS={tf:{src:'https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@3.21.0/dist/tf.min.js',ok:()=>!!window.tf,ms:60000},bp:{src:'vendor/basicpitch.js',ok:()=>!!window.BasicPitchLib,ms:20000},vocal:{src:'vocal.js',ok:()=>!!window.VocalLine,ms:20000},vreduce:{src:'vreduce.js',ok:()=>!!window.VocalReduce,ms:20000},staff:{src:'staff.js',ok:()=>!!window.Staff,ms:20000},musicxml:{src:'musicxml.js',ok:()=>!!window.MusicXML,ms:20000}};
@@ -4093,10 +4124,10 @@ async function fuStart(){if(fu.on||fu.busy)return;const msg=el('fuMsg');if(!wind
  try{if(ctx.state==='suspended')await ctx.resume();tr=await micTracker('follow',fuFrame,()=>{fuStop();el('fuMsg').textContent='마이크가 꺼졌습니다.'})}catch(e){fu.busy=false;el('fuOn').checked=false;App.emit('fu');const n=e&&e.name;
   msg.textContent=(n==='NotAllowedError'||n==='SecurityError')?'마이크 사용이 허용되지 않았습니다. 주소창의 사이트 설정에서 마이크를 허용한 뒤 다시 켜 주세요.':(n==='NotFoundError'||n==='OverconstrainedError')?'마이크를 찾지 못했습니다. 연결을 확인하세요.':'마이크를 열지 못했습니다'+(e&&e.message?': '+e.message:'')+'.';return}
  fu.busy=false;if(!el('fuOn').checked||document.hidden||!fuHostShown()){tr.stop();el('fuOn').checked=false;App.emit('fu');return}
- fu.tr=tr;fu.on=true;fu.fr=[];fu.st={};fu.tot={n:0,k:0};fu.last=-1;fu.ui=0;const k=melSrc(song);fu.mel=k?topOf(song.parts[k]):[];el('fuSumm').innerHTML='';App.emit('fu');
+ fu.tr=tr;fu.on=true;fu.fr=[];fu.st={};fu.tot={n:0,k:0};fu.last=-1;fu.ui=0;const k=melSrc(song);fu.mel=k?topOf(song.parts[k]):[];el('fuSumm').innerHTML='';vfClear();App.emit('fu');
  msg.textContent=fu.mel.length?`마이크가 켜졌습니다. 재생하며 ${pn(k)} 윗선을 따라 부르세요. 다 부르면 정지를 누르세요.`:'마이크가 켜졌습니다. 이 곡에는 멜로디 기준 파트가 없어 가장 가까운 반음 기준으로만 보여 줍니다.';fuUi(null,0,null);draw()}
 function fuStop(){if(!fu.tr)return;const had=fu.tot.n;fu.tr.stop();fu.tr=null;fu.on=false;el('fuOn').checked=false;App.emit('fu');el('tuNote').textContent='–';el('tuNeedle').style.left='50%';el('tuNeedle').className='';
- el('tuTxt').textContent='마이크가 꺼져 있습니다.';fuSumm();el('fuMsg').textContent=had?'끝났습니다. 신호 기반 판정이며 사람 평가가 아닙니다. 마이크 소리는 저장하지 않았습니다.':'마이크를 껐습니다. 목표 음이 있는 구간에서 잡힌 소리가 없어 결과 표는 없습니다.';draw()}
+ el('tuTxt').textContent='마이크가 꺼져 있습니다.';fuSumm();vfFromFu();el('fuMsg').textContent=had?'끝났습니다. 신호 기반 판정이며 사람 평가가 아닙니다. 마이크 소리는 저장하지 않았습니다.':'마이크를 껐습니다. 목표 음이 있는 구간에서 잡힌 소리가 없어 결과 표는 없습니다.';draw()}
 el('fuOn').onchange=()=>el('fuOn').checked?fuStart():fuStop();
 el('fuFold').onchange=()=>{if(!S.playing)draw()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)fuStop()});addEventListener('pagehide',fuStop);
@@ -4174,6 +4205,51 @@ el('vsGuideBtn').onclick=()=>{const k=melSrc(song);if(k)toggleMute(k)};
 el('vsGuideVol').oninput=()=>{const k=melSrc(song);if(k)setPartVol(k,+el('vsGuideVol').value)};
 App.on(()=>inspMicUpd());
 inspMicSync();
+/* ---------- 6-D 연습 피드백: 따라 부르기가 끝났을 때(fuStop) 그 표본(fu.fr)·목표 음(fu.mel)·마디 집계(fu.st)로 voicefb.js 가 계산한다. 화면은 그 결과를 그릴 뿐 새 판정이 없다.
+   결과는 곡 id 와 함께 보관하고, 곡이 바뀌거나 다시 켜면 비운다(다른 곡 마디로 반복하지 않게). 문장은 VoiceFb.SENT 표에서만 나온다 ---------- */
+const VF={res:null,sid:null,tr:0,fold:true};
+const VF_LB={s:'음별 안정성',v:'비브라토',o:'시작 시각'};
+function vfFromFu(){VF.res=null;if(!window.VoiceFb||typeof song==='undefined'||!song)return vfRender();
+ VF.sid=song.id;VF.tr=transpose;VF.fold=el('fuFold').checked;
+ try{VF.res=VoiceFb.build(fu.fr,fu.mel,fu.st,{spb:S.spb,fold:VF.fold,from:fu.ps,name:m=>fuNm(m+VF.tr)})}catch(e){console.warn('voicefb',e);VF.res=null}
+ vfRender()}
+function vfClear(){VF.res=null;vfRender()}
+const vfLive=()=>VF.res&&typeof song!=='undefined'&&song&&VF.sid===song.id?VF.res:null;
+const vfSgn=n=>VoiceFb.sgn(n);
+function vfRender(){const r=vfLive(),eb=el('vfEmpty'),bd=el('vfBody');eb.hidden=!!r;bd.hidden=!r;if(!r){vfInsp();return}
+ const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e},tag=k=>{const e=mk('span','vf-tg',k);e.dataset.k=k;return e};
+ const wl=el('vfWeak');wl.textContent='';
+ for(const it of r.items.filter(i=>i.id.startsWith('w_'))){const li=mk('li',it.seg?'vf-w':'vf-none');
+  if(it.seg){const s=r.weak.segs.find(x=>x.a===it.seg.a&&x.b===it.seg.b),h=mk('div','vf-wh');h.append(mk('b','mono',VoiceFb.rangeTxt(s.a,s.b)),mk('span',null,`맞은 비율 ${Math.round(100*s.ratio)}% · 평균 편차 ${vfSgn(s.mean)} cent · 프레임 ${s.n}`));li.append(h,mk('p',null,it.text));
+   const b=mk('button','btn sm vf-rep','이 구간 반복');b.type='button';b.dataset.a=s.a;b.dataset.b=s.b;b.setAttribute('aria-pressed','false');li.append(b)}
+  else li.append(mk('p',null,it.text));wl.append(li)}
+ const ln=el('vfLines');ln.textContent='';
+ for(const it of r.items.filter(i=>!i.id.startsWith('w_'))){const li=mk('li'),h=mk('div','vf-lh');h.append(tag(it.kind),mk('span',null,VF_LB[it.id[0]]));li.append(h,mk('p',null,it.text));ln.append(li)}
+ const tb=el('vfRows');tb.textContent='';let nr=0;
+ for(const w of r.an.rows){if(!w.n&&!w.vib&&w.onset==null)continue;nr++;const tr=mk('tr'),td=(x,c)=>{const e=mk('td',c||'n',x);tr.append(e)};
+  td(w.bar+1);td(fuNm(w.pitch+VF.tr),'');
+  td(w.sd!=null?vfSgn(w.mean):w.few?'표본 부족':'–');td(w.sd!=null?String(Math.round(w.sd)):w.few?'표본 부족':'–');
+  td(w.vib?(w.vib.kind==='vib'?`${w.vib.hz.toFixed(1)} Hz · ±${Math.round(w.vib.ext)}`:'없음'):'–');
+  td(w.onset!=null?vfSgn(w.onset):'–');tb.append(tr)}
+ setTxt(el('vfNotesSum'),`음별 결과 (${nr}개 음)`);
+ el('vfNote').textContent=VoiceFb.NOTE[0][1];
+ vfLoopSync();vfInsp()}
+/* 「이 구간 반복」: 지금 반복 구간이 그 구간이면 눌림 표시 */
+function vfLoopSync(){const bs=document.querySelectorAll('#vfWeak .vf-rep');if(!bs.length)return;const a=Math.round(S.a/4)+1,b=Math.round(S.b/4);
+ bs.forEach(x=>x.setAttribute('aria-pressed',String(!!S.loop&&+x.dataset.a===a&&+x.dataset.b===b)))}
+el('vfWeak').addEventListener('click',e=>{const b=e.target.closest('.vf-rep');if(!b)return;const a=+b.dataset.a,z=+b.dataset.b;setLoopBars(a,z);seekTo((a-1)*4);vfLoopSync()});
+/* 인스펙터 「피드백 요약」(보컬 스튜디오에서만, 결과가 있을 때만, 있는 값만) */
+function vfInsp(){const sec=el('inspFb'),r=vfLive(),on=!!r&&vsShown();sec.hidden=!on;if(!on||!inspShown()||!sec.open)return;
+ const rows=[],an=r.an;
+ if(r.weak.enough)rows.push(['약한 구간',r.weak.total?r.weak.total+'개 (측정)':'없음 (측정)']);
+ rows.push(['평균 편차',vfSgn(r.total.mean)+' cent (측정)']);
+ if(an.vib.long)rows.push(['비브라토',an.vib.yes?`${an.vib.yes}/${an.vib.long}음 · ${an.vib.hz.toFixed(1)} Hz (추정)`:'없음 (추정)']);
+ if(an.ons.n>=VoiceFb.C.ONS_MIN_N)rows.push(['시작 편차',vfSgn(an.ons.median)+' ms 중앙값 (추정)']);
+ const dl=el('inspFbList'),key=JSON.stringify(rows);if(dl.dataset.k===key)return;dl.dataset.k=key;dl.textContent='';
+ for(const [a,v] of rows){const d=document.createElement('div'),t=document.createElement('dt'),dd=document.createElement('dd');t.textContent=a;dd.textContent=v;dd.title=v;d.append(t,dd);dl.append(d)}}
+{const _ih=inspHead;inspHead=function(){_ih.apply(this,arguments);vfInsp()}}
+el('inspFb').addEventListener('toggle',()=>{el('inspFbList').dataset.k='';vfInsp()});
+App.on(()=>{if(VF.res){if(!vfLive())vfClear();else{vfLoopSync();vfInsp()}}});
 /* ---------- 녹음해서 들어보기: 마이크를 MediaRecorder 로 받아 메모리(blob URL)에만 둔다. 서버로 보내지 않는다. 듣기는 반주와 같은 시작 박에서 함께 틀고 지연(pr-miclat)을 뺀다 ---------- */
 const rec={st:null,mr:null,tk:[],n:0,tm:0,pb:null,busy:false};
 const RMIME=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus'],RMAX=5;
