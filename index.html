@@ -1405,7 +1405,7 @@ body[data-tab=practice][data-acc="0"] :is(#home,.now,.scrub),body[data-tab=pract
 <script src="arrange.js"></script><script src="copy.js"></script>
 <script src="pulse.js"></script>
 <script src="sections.js"></script>
-<script src="tempomap.js"></script><script src="nav.js"></script>
+<script src="tempomap.js"></script><script src="nav.js"></script><script src="store.js"></script>
 <script>
 /* 업로드 분석에만 필요한 스크립트(TF.js·Basic Pitch·보컬 추정)는 필요할 때 한 번만 불러온다. 실패하면 다음 시도에서 다시 불러온다 */
 const LIBS={tf:{src:'https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@3.21.0/dist/tf.min.js',ok:()=>!!window.tf,ms:60000},bp:{src:'vendor/basicpitch.js',ok:()=>!!window.BasicPitchLib,ms:20000},vocal:{src:'vocal.js',ok:()=>!!window.VocalLine,ms:20000},vreduce:{src:'vreduce.js',ok:()=>!!window.VocalReduce,ms:20000},staff:{src:'staff.js',ok:()=>!!window.Staff,ms:20000},musicxml:{src:'musicxml.js',ok:()=>!!window.MusicXML,ms:20000}};
@@ -1492,7 +1492,7 @@ function loadSong(id){if(S.playing)stop();queueMicrotask(()=>{try{guitarTone()}c
  el('songdesc').textContent=song.desc;renderGoals();rsOffer();el('inventory').textContent=song.inventory||'';el('cedNote').textContent='';
  el('kbParts').textContent=['bass','keys','drums','guitar'].map(p=>pn(p)).join('·')+' 끄기/켜기';el('legend').innerHTML=PARTS.map(p=>`<span style="--c:var(--${p})">${pn(p,'long')}${p==='drums'&&!isSamp()?' (킥·스네어·하이햇)':''}</span>`).join('');
  try{sdStop()}catch(_){} /* 곡을 바꾸면 받아쓰기 소리(옛 곡 스템 포함)를 끊는다. 처음 불러올 때는 sd 가 아직 없다 */if(song.stems){ST.m={};ST.s={};ST.v={};if(ST.song!==id&&!(ST.loading&&ST.fg)){ST.song=null;ST.ready=false;ST.loading=false;ST.fail=false}} /* 청음이 다른 샘플 스템을 받는 중이면 끊지 않는다(끝난 뒤 연습 탭에서 다시 받는다) */neReset();recRender();buildStems();applyMode();if(ctx)applyAllGains();updateTempoLabel();el('transVal').textContent=tvLabel();renderProg();renderCed();renderRoles();renderRecipe();if(window.lsRender)lsRender();renderTips();renderArr();renderBar();syncUserUi();updExp();draw();try{if(window.SingLab&&typeof RT!=='undefined'&&!RT.on&&prog.q)progNew()}catch(_){}
- try{if(ready&&document.body.dataset.tab==='sing'&&window.onTabShown)onTabShown('sing')}catch(_){} /* 시창 탭에서 머리띠로 곡을 바꾸면 곡 받아쓰기·현재 곡 시창을 새 곡으로 다시 만든다(예전엔 옛 곡 구간·정답이 남은 채 새 곡 소리로 재생) */}
+ App.emit('song');try{if(ready&&document.body.dataset.tab==='sing'&&window.onTabShown)onTabShown('sing')}catch(_){} /* 시창 탭에서 머리띠로 곡을 바꾸면 곡 받아쓰기·현재 곡 시창을 새 곡으로 다시 만든다(예전엔 옛 곡 구간·정답이 남은 채 새 곡 소리로 재생) */}
 
 /* ---------- 반주 생성 (스타일 프리셋 + 원곡 따라가기) ----------
    스타일: 발라드(피아노 아르페지오)·팝·록(파워 코드 기타 8분)·어쿠스틱(통기타 스트럼, 드럼 약하게).
@@ -1724,8 +1724,8 @@ function play(o){if(sing&&sing.busy)return;sdStop();mpStop();/* 받아쓰기 원
  S.stOn=false;if(stUsable()){stGraph();S.stOn=true;S.withAudio=false;stStart(aT(start),S.anchorT)}else if(stWant()){if(ST.fail&&ST.song===song.id){ST.fail=false;ST.song=null}stLoad(true)} /* 불러오기에 실패했어도 재생을 누를 때마다 다시 시도. 파트별 소리가 준비됐으면 그것으로, 아니면 한 파일로 재생하고 받아 둔다 */
  if(S.withAudio){real.currentTime=aT(start);stPend(ci*S.spb*1000)}
  if(mode==='synth'){seekIdx(start);S.timer=setInterval(tick,30)}
- recBegin();applyBack();draw()}
-function stop(){const b=nowBeat();S.playing=false;stHalt();S.stOn=false;sampStopAll();for(const o of S.cl)try{o.stop(0)}catch(_){}S.cl=[];clearInterval(S.timer);clearTimeout(S.pending);S.pending=null;real.pause();S.anchorB=Math.min(TOTAL,Math.max(0,b));Icons.setPlayIcon(el('play'),false);el('play').setAttribute('aria-label','재생');fuStop();recStop();draw()}
+ recBegin();applyBack();draw();App.emit('play')}
+function stop(){const b=nowBeat();S.playing=false;stHalt();S.stOn=false;sampStopAll();for(const o of S.cl)try{o.stop(0)}catch(_){}S.cl=[];clearInterval(S.timer);clearTimeout(S.pending);S.pending=null;real.pause();S.anchorB=Math.min(TOTAL,Math.max(0,b));Icons.setPlayIcon(el('play'),false);el('play').setAttribute('aria-label','재생');fuStop();recStop();draw();App.emit('stop')}
 real.addEventListener('ended',()=>{if(S.playing&&mode==='real'){stop();S.anchorB=0;draw()}});
 /* ---------- 박 지키기(pulse.js): 원곡(파트별 소리, 속도 100%) 위 박 클릭 · 클릭이 들릴 마디 · 반복마다 반주 줄이기(파트 끄기) · 탭 채점.
    시각은 모두 ctx 시간 한 기준. 한 파일(<audio>) 재생은 소리와 박을 샘플 단위로 맞출 수 없어 클릭·채점을 하지 않는다(이유를 화면에 보여 준다) ---------- */
@@ -1742,7 +1742,7 @@ function puEnsureRun(){if(PU.run)return;PU.run=true;PU.beats=[];PU.taps=[];PU.la
 function puBeat(t,b){puEnsureRun();PU.beats.push({t,b});if(PU.beats.length>4000)PU.beats.shift()}
 function puClick(t,b){PU.q.push(clickAt(t,b%4===0))}
 /* 메트로놈을 끄면 이미 예약한 것까지 모두 취소한다(합성·원곡 모두) */
-el('click').addEventListener('change',()=>{if(el('click').checked||!ctx)return;const now=ctx.currentTime;for(const o of PU.q.concat(S.cl))if(o._t>now){try{o.stop(0)}catch(_){}}PU.q=[]});
+el('click').addEventListener('change',()=>{App.emit('click');if(el('click').checked||!ctx)return;const now=ctx.currentTime;for(const o of PU.q.concat(S.cl))if(o._t>now){try{o.stop(0)}catch(_){}}PU.q=[]});
 /* 원곡 박 예약(25 ms 마다) */
 function puTick(){if(!song)return;puClickUi();
  if(!(S.playing&&ctx)){if(PU.run)puEnd();return}
@@ -1794,7 +1794,7 @@ function puEnd(){PU.run=false;PU.endT=ctx?ctx.currentTime:0;const tp=PU.taps.sli
  tb.appendChild(bd);const R=el('puRes');R.textContent='';R.appendChild(tb)}
 /* 모바일에서 백그라운드로 갔다 오면 AudioContext 가 멈춘 채일 수 있다(재생 중으로 보이는데 소리 없음). 돌아오면 다시 깨운다 */
 const ctxWake=()=>{if(!document.hidden&&S.playing&&ctx&&ctx.state!=='running'&&ctx.state!=='closed'){try{ctx.resume().catch(()=>{})}catch(_){}}};document.addEventListener('visibilitychange',ctxWake);addEventListener('pageshow',ctxWake);
-el('master').oninput=()=>{el('masterVal').textContent=el('master').value+'%';applyBack()};
+el('master').oninput=()=>{el('masterVal').textContent=el('master').value+'%';applyBack();App.emit('volume')};
 el('origVol').oninput=()=>{el('origVal').textContent=el('origVol').value+'%';if(mode==='synth'){real.volume=masterLevel()*origLevel();if(S.playing&&!S.withAudio&&origLevel()>0&&song.audio){S.withAudio=true;real.currentTime=aT(nowBeat());real.play().catch(()=>{})}}};
 /* 재생바 ▶ 와 Space 는 같은 함수: 메트로놈 화면(반주 꺼짐)에서는 메트로놈, 그 밖에는 곡. play() 자체는 곡 전용이다 */
 const metroMode=()=>document.body.dataset.tab==='practice'&&!ACC.on;
@@ -1802,18 +1802,18 @@ function tpToggle(){if(metroMode())mtToggle();else S.playing?stop():play()}
 el('play').onclick=tpToggle;
 function updateTempoLabel(){el('tempoVal').textContent=`${Math.round(song.bpm*rate())} BPM`;if(window.trUi)trUi();document.querySelectorAll('#transport .chipb').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.t===+el('tempo').value))}
 const tempoOk=()=>{const t=el('tempo'),v=+t.value;return t.value!==''&&v>=+t.min&&v<=+t.max};
-el('tempo').oninput=()=>{if(!tempoOk())return;updateTempoLabel();if(lsReady&&LS.on)lsRender(); /* 5분 수업의 베이스 솔로 단계는 속도 100%에서만 된다: 속도를 바꾸면 단계 안내·버튼을 바로 다시 그린다 */const r=rate();if(S.playing&&mode==='synth'&&ctx.currentTime>=S.anchorT){const b=nowBeat();S.anchorB=b;S.anchorT=ctx.currentTime;S.spb=spb0()/r}else S.spb=spb0()/r;real.playbackRate=r;stEngine()};
-el('transpose').oninput=()=>{transpose=+el('transpose').value;el('transVal').textContent=tvLabel();if(song&&song.id==='user')judgeUi();renderProg();renderCed();renderBar();renderTips();renderRoles();renderArr();draw()};
-el('loopOn').onchange=()=>{S.loop=el('loopOn').checked;draw()};
-for(const id of ['loopA','loopB']){el(id).onchange=()=>{let a=+el('loopA').value,b=+el('loopB').value;if(b<a){if(id==='loopA')b=a;else a=b;el('loopA').value=a;el('loopB').value=b}S.a=(a-1)*4;S.b=b*4;if(!S.loop){el('loopOn').checked=true;S.loop=true}}}
-function setLoopBars(a,b){el('loopA').value=a;el('loopB').value=b;S.a=(a-1)*4;S.b=b*4;el('loopOn').checked=true;S.loop=true;draw()}
-function clearLoop(){S.loop=false;el('loopOn').checked=false;S.a=0;S.b=TOTAL;el('loopA').value=1;el('loopB').value=BARS;draw()}
+el('tempo').oninput=()=>{App.emit('tempo');if(!tempoOk())return;updateTempoLabel();if(lsReady&&LS.on)lsRender(); /* 5분 수업의 베이스 솔로 단계는 속도 100%에서만 된다: 속도를 바꾸면 단계 안내·버튼을 바로 다시 그린다 */const r=rate();if(S.playing&&mode==='synth'&&ctx.currentTime>=S.anchorT){const b=nowBeat();S.anchorB=b;S.anchorT=ctx.currentTime;S.spb=spb0()/r}else S.spb=spb0()/r;real.playbackRate=r;stEngine()};
+el('transpose').oninput=()=>{transpose=+el('transpose').value;App.emit('transpose');el('transVal').textContent=tvLabel();if(song&&song.id==='user')judgeUi();renderProg();renderCed();renderBar();renderTips();renderRoles();renderArr();draw()};
+el('loopOn').onchange=()=>{S.loop=el('loopOn').checked;draw();App.emit('loop')};
+for(const id of ['loopA','loopB']){el(id).onchange=()=>{let a=+el('loopA').value,b=+el('loopB').value;if(b<a){if(id==='loopA')b=a;else a=b;el('loopA').value=a;el('loopB').value=b}S.a=(a-1)*4;S.b=b*4;if(!S.loop){el('loopOn').checked=true;S.loop=true}App.emit('loop')}}
+function setLoopBars(a,b){el('loopA').value=a;el('loopB').value=b;S.a=(a-1)*4;S.b=b*4;el('loopOn').checked=true;S.loop=true;draw();App.emit('loop')}
+function clearLoop(){S.loop=false;el('loopOn').checked=false;S.a=0;S.b=TOTAL;el('loopA').value=1;el('loopB').value=BARS;draw();App.emit('loop')}
 /* 단계 연습: 반복이 reps 바퀴 돌 때마다 템포 +step %p, 목표(to)까지. 설정은 ⚙ 팝오버(localStorage 'pr-trainer'), 반복 끝에서 stepUp()이 불린다 */
 const TR={from:60,to:100,step:5,reps:1,cnt:0};
 try{Object.assign(TR,JSON.parse(localStorage.getItem('pr-trainer'))||{})}catch(e){}
 function trFix(){const c=(v,a,b,d)=>{v=Math.round(+v);return isFinite(v)?Math.max(a,Math.min(b,v)):d};TR.from=c(TR.from,25,110,60);TR.to=Math.max(TR.from,c(TR.to,25,110,100));TR.step=c(TR.step,1,25,5);TR.reps=c(TR.reps,1,16,1)}
 function trUi(){for(const k of ['From','To','Step','Reps'])el('tr'+k).value=TR[k.toLowerCase()];const t=`반복이 ${TR.reps}번 돌 때마다 속도 +${TR.step}%p, ${TR.from}%에서 ${TR.to}%까지`;el('stepLab').title=t;el('trNote').textContent=t+'. 구간 반복이 켜져 있을 때만 올라갑니다.';el('stepInd').hidden=!(el('stepOn').checked&&+el('tempo').value<TR.to)}
-function stepUp(){if(window.puWrap)puWrap();if(!el('stepOn').checked)return;if(+el('tempo').value<TR.to&&++TR.cnt>=TR.reps){TR.cnt=0;el('tempo').value=Math.min(TR.to,+el('tempo').value+TR.step);updateTempoLabel();S.spb=spb0()/rate();real.playbackRate=rate()}trUi();stEngine()} /* 단계 연습으로 100%에 닿으면 한 파일에서 스템으로 돌아온다 */
+function stepUp(){if(window.puWrap)puWrap();if(!el('stepOn').checked)return;if(+el('tempo').value<TR.to&&++TR.cnt>=TR.reps){TR.cnt=0;el('tempo').value=Math.min(TR.to,+el('tempo').value+TR.step);updateTempoLabel();S.spb=spb0()/rate();real.playbackRate=rate();App.emit('tempo')}trUi();stEngine()} /* 단계 연습으로 100%에 닿으면 한 파일에서 스템으로 돌아온다 */
 trFix();
 el('stepOn').onchange=()=>{TR.cnt=0;if(el('stepOn').checked)setTempo(TR.from);trUi()};
 el('stepMenu').addEventListener('change',e=>{if(!e.target.id||!e.target.id.startsWith('tr'))return;TR.from=el('trFrom').value;TR.to=el('trTo').value;TR.step=el('trStep').value;TR.reps=el('trReps').value;trFix();TR.cnt=0;try{localStorage.setItem('pr-trainer',JSON.stringify({from:TR.from,to:TR.to,step:TR.step,reps:TR.reps}))}catch(_){}trUi()});
@@ -1821,10 +1821,14 @@ el('stepMenu').addEventListener('change',e=>{if(!e.target.id||!e.target.id.start
 function seekTo(beat){beat=Math.max(0,Math.min(TOTAL-.01,beat));selBar=Math.floor(beat/4);
  if(S.playing){if(mode==='synth'){S.anchorB=beat;S.anchorT=ctx.currentTime+.03;seekIdx(beat);if(S.pending){clearTimeout(S.pending);S.pending=null;if(S.withAudio)real.play().catch(()=>{})}}if(S.stOn)stStart(aT(beat),ctx.currentTime+.02);else if(mode==='real'||S.withAudio)real.currentTime=aT(beat)}else S.anchorB=beat;
  renderBar();draw()}
-const setTempo=v=>{el('tempo').value=Math.max(+el('tempo').min,Math.min(+el('tempo').max,Math.round(v)));el('tempo').oninput()};
+const setTempo=v=>{el('tempo').value=Math.max(+el('tempo').min,Math.min(+el('tempo').max,Math.round(v)));el('tempo').oninput();App.emit('tempo')};
 el('tempo').onchange=()=>setTempo(+el('tempo').value||100);
+el('countIn').addEventListener('change',()=>App.emit('countIn'));
 el('tempoDn').onclick=()=>setTempo(+el('tempo').value-5);el('tempoUp').onclick=()=>setTempo(+el('tempo').value+5);
 el('transport').addEventListener('click',e=>{const b=e.target.closest('.chipb');if(b)setTempo(+b.dataset.t)});
+/* 단축키 L·M 과 App.cmd 가 같이 쓴다: checked 만 뒤집는 경로라 알림을 직접 낸다 */
+function toggleLoop(){el('loopOn').checked=!el('loopOn').checked;S.loop=el('loopOn').checked;draw();App.emit('loop')}
+function toggleClick(){if(el('click').disabled)return;el('click').checked=!el('click').checked;App.emit('click')}
 const setKey=d=>{const t=el('transpose');if(t.disabled)return;t.value=Math.max(-6,Math.min(6,+t.value+d));t.oninput()};
 el('keyDn').onclick=()=>setKey(-1);el('keyUp').onclick=()=>setKey(1);
 el('home').onclick=()=>seekTo(0);
@@ -1839,8 +1843,8 @@ document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||typin
  else if(k==='?')el('keysheet').showModal()
  else if(k==='Left'||k==='Right'){const cur=Math.floor(nowBeat()/4+1e-6);seekTo(Math.max(0,Math.min(BARS-1,cur+(k==='Left'?-1:1)))*4)}
  else if(k==='['||k===']')setTempo(+el('tempo').value+(k==='['?-5:5))
- else if(k==='L'){el('loopOn').checked=!el('loopOn').checked;S.loop=el('loopOn').checked;draw()}
- else if(k==='M'&&!el('click').disabled)el('click').checked=!el('click').checked
+ else if(k==='L')toggleLoop()
+ else if(k==='M')toggleClick()
  else if(MS_KEYS[k]&&(mode==='synth'||(stView()&&stUsable()))){e.shiftKey?toggleSolo(MS_KEYS[k]):toggleMute(MS_KEYS[k])}});
 document.addEventListener('keyup',e=>{if(e.code==='Space'&&!typing(e.target)&&!el('keysheet').open&&!spaceYield(e.target))e.preventDefault()}); // 포커스된 버튼이 Space로 또 눌리는 것을 막는다
 
@@ -1850,8 +1854,8 @@ function applyMode(){const r=mode==='real';stLockUi();el('origVol').closest('.ch
 function buildStems(){queueMicrotask(renderGoals); /* 보기(스템/합성)가 바뀌면 기본 켬/끔과 칩 목록도 달라진다 */const w=el('stems');w.innerHTML='';ST.vw=stView();const M_=msM(),S_=msS(),V_=msV();for(const p of PARTS){const d=document.createElement('div');d.className='ch';d.style.setProperty('--c',`var(--${p})`);const nm=pn(p);
  d.innerHTML=`<span class="name">${nm}</span><span class="ms"><button class="mute" type="button" aria-pressed="${!!M_[p]}" data-p="${p}" title="${nm} 끄기">M</button><button class="solo" type="button" aria-pressed="${!!S_[p]}" data-p="${p}" title="${nm}만 듣기">S</button></span><input type="range" min="0" max="100" value="${Math.round((V_[p]??1)*100)}" aria-label="${nm} 볼륨" data-v="${p}"><span class="val" data-val="${p}">${Math.round((V_[p]??1)*100)}%</span>`+(p==='drums'?`<div class="sub"><label class="chk"><input type="checkbox" ${drumOn[36]?'checked':''} data-d="36"> 킥</label><label class="chk"><input type="checkbox" ${drumOn[38]?'checked':''} data-d="38"> 스네어</label><label class="chk"><input type="checkbox" ${drumOn[42]?'checked':''} data-d="42"> 하이햇</label></div>`:`<div class="sub hint">${partHint(p)}</div>`);w.appendChild(d)}if(ST.vw)w.querySelectorAll('[data-d]').forEach(c=>{c.disabled=true;c.title='파트별 소리에서는 드럼을 킥·스네어·하이햇으로 나눠 끄지 못합니다'})}
 function syncMS(){const M_=msM(),S_=msS();document.querySelectorAll('#stems .mute').forEach(b=>b.setAttribute('aria-pressed',!!M_[b.dataset.p]));document.querySelectorAll('#stems .solo').forEach(b=>b.setAttribute('aria-pressed',!!S_[b.dataset.p]));goalSync()}
-function toggleMute(p){if(!PARTS.includes(p))return;const M_=msM();M_[p]=!M_[p];syncMS();applyAllGains();draw();updExp()}
-function toggleSolo(p){if(!PARTS.includes(p))return;const S_=msS();S_[p]=!S_[p];syncMS();applyAllGains();draw();updExp()}
+function toggleMute(p){if(!PARTS.includes(p))return;const M_=msM();M_[p]=!M_[p];syncMS();applyAllGains();draw();updExp();App.emit('mixer')}
+function toggleSolo(p){if(!PARTS.includes(p))return;const S_=msS();S_[p]=!S_[p];syncMS();applyAllGains();draw();updExp();App.emit('mixer')}
 /* 목적별 한 번에 설정: 「○○ 빼고」= 그 파트만 끄고 나머지는 기본 켬, 솔로는 모두 풀기. 「전체 듣기」= 곡의 기본 켬/끔으로 */
 function goalBase(p){if(stView())return false; /* 파트별 소리(스템) 보기는 처음에 모두 켬(ST.m={}) */return song.muteDef&&p in song.muteDef?!!song.muteDef[p]:(p==='vocal'||p==='score')} /* 기본으로 꺼 두는 파트(채보 음·추정 보컬) */
 function goalParts(){return PARTS.filter(p=>!goalBase(p))}
@@ -1950,7 +1954,7 @@ function neCommit(msg,l){l=l||ne.layer;ne.dc={};if(song.id==='user'){const d=neD
  afterSongEdit();try{if(sing&&sing.src==='song'&&!sing.busy)singNew()}catch(_){}neHear(l);neUi((msg||'')+(ne.sel>=0?' '+neSelTxt():''));draw()}
 /* 고친 음 미리 듣기: 정지 중일 때만 고른 음을 0.35초 울린다(재생 중엔 곡과 겹치므로 생략) */
 function neHear(l){try{const n=ne.sel>=0&&song.parts[l][ne.sel];if(!n||S.playing)return;ensureCtx();if(ctx.state!=='running')ctx.resume();tone(l,ctx.currentTime+.02,.35,n[2],100)}catch(_){}}
-function neEnsureAudible(l){if(mute[l]){mute[l]=false;syncMS();applyAllGains();updExp();return true}return false}
+function neEnsureAudible(l){if(mute[l]){mute[l]=false;syncMS();applyAllGains();updExp();App.emit('mixer');return true}return false}
 function neToggle(on){if(on&&!ne.layer)return;ne.on=on;ne.sel=-1;ne.cur=null;ne.drag=null;if(on){neOrig(ne.layer);const u=neEnsureAudible(ne.layer);neUi(`음 고치기를 켰습니다(${neName(ne.layer)}). 빈 칸을 누르면 음을 넣고, 음을 누르면 고릅니다.${u?' 들으며 고치도록 이 층을 켰습니다.':''}`)}else neUi('음 고치기를 껐습니다.');draw()}
 function neSetLayer(l){if(!neLayers().includes(l)||l===ne.layer)return;ne.layer=l;ne.sel=-1;ne.cur=null;neOrig(l);const u=ne.on&&neEnsureAudible(l);neUi(`고칠 층: ${neName(l)}.${u?' 들으며 고치도록 이 층을 켰습니다.':''}`);draw()}
 const neVel=(ns,b)=>ns.length?ns.reduce((a,n)=>Math.abs(n[0]-b)<Math.abs(a[0]-b)?n:a)[3]:96;
@@ -2465,7 +2469,7 @@ const accIsOpen=()=>el('accSheet').open;
 function accSet(on,save=true){on=!!on;const ch=ACC.on!==on;ACC.on=on;if(save){try{localStorage.setItem('pr-acc',on?'1':'0')}catch(e){}}
  document.body.dataset.acc=on?'1':'0';el('accOn').checked=on;el('mtStage').dataset.src=on?'song':'metro';
  if(ch){if(!on){if(S.playing)stop()}else if(MT.on)mtStop()} /* 켜면 메트로놈이 멈추고, 끄면 곡이 멈춘다(다른 엔진이 저절로 시작하지 않는다) */
- accSongUpd();el('accOffNote').hidden=on;stageRender();tpSync();mtWake()}
+ accSongUpd();el('accOffNote').hidden=on;stageRender();tpSync();mtWake();App.emit('acc')}
 function accSongUpd(){const w=el('accSong');w.textContent='';if(!ACC.on||!song)return;w.append('반주: '+(song.short||song.title)+' · ');const a=document.createElement('a');a.href='#song/pick';a.textContent='곡 바꾸기';w.append(a)}
 function recSongUpd(){const w=el('recSong');w.textContent='';if(!song)return;w.append('지금 곡: '+(song.short||song.title)+' · ');const a=document.createElement('a');a.href='#song/pick';a.textContent='곡 바꾸기';w.append(a)}
 function tpSync(){const b=el('play'),mt=metroMode(),on=mt?MT.on:S.playing;Icons.setPlayIcon(b,on);b.setAttribute('aria-label',mt?(on?'메트로놈 정지':'메트로놈 시작'):(on?'정지':'재생'));b.title=mt?'메트로놈 시작/정지 (Space)':'재생/정지 (Space)';
@@ -2564,7 +2568,7 @@ function msRender(){if(!ACC.on||!song)return;const secs=STM.secs,n=secs.length;i
 window.msHook=function(b){if(!ACC.on)return;const beat=S.playing?Math.floor(b%4):-1,bar=Math.floor(b/4+1e-6),k=bar+'|'+beat+'|'+(S.playing?1:0);if(k===MS.k)return;MS.k=k;
  const box=el('mtBeat');if(box.children.length!==4||box.dataset.src!=='song'){box.dataset.src='song';box.innerHTML=mtBeatBuild(4,[2,0,0,0])}mtBeatOn(beat);msRender()};
 function stageRender(){if(ACC.on){const box=el('mtBeat');if(box.dataset.src!=='song'){box.dataset.src='song';box.innerHTML=mtBeatBuild(4,[2,0,0,0])}MS.k='';MS.ui={};msRender();if(!S.playing)mtBeatOn(-1);el('tpMt').textContent=''}else{el('mtBeat').dataset.src='metro';MT.ui={};mtRenderStage()}}
-function mtPlayUi(){const b=el('mtPlay');Icons.setPlayIcon(b,MT.on);b.setAttribute('aria-label',MT.on?'메트로놈 정지':'메트로놈 시작');b.setAttribute('aria-pressed',MT.on);tpSync()}
+function mtPlayUi(){const b=el('mtPlay');Icons.setPlayIcon(b,MT.on);b.setAttribute('aria-label',MT.on?'메트로놈 정지':'메트로놈 시작');b.setAttribute('aria-pressed',MT.on);tpSync();App.emit('metro')}
 /* 화면: 소리와 맞추려고 출력 지연만큼 늦춰 본다 */
 function mtBeatBuild(nb,acc){return Nav.beatCells(nb,acc,-1).map(c=>`<i class="mb ${c.k}"></i>`).join('')}
 const mtSecName=sec=>/^\d+$/.test(String(sec.name))?'구간 '+sec.name:sec.name||'구간';
@@ -2709,7 +2713,7 @@ const DB={open(){return new Promise((res,rej)=>{try{const r=indexedDB.open('prac
  async op(m,fn){const db=await this.open();try{return await new Promise((res,rej)=>{const t=db.transaction('kv',m),q=fn(t.objectStore('kv'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})}finally{db.close()}},
  get(k){return this.op('readonly',s=>s.get(k))},put(k,v){return this.op('readwrite',s=>s.put(v,k))},del(k){return this.op('readwrite',s=>s.delete(k))}};
 let saveT=0;
-function persist(){if(!raw)return;clearTimeout(saveT);saveT=setTimeout(async()=>{try{await DB.put('last',{v:1,name:raw.name,duration:raw.duration,bpm:U.bpm,off:U.off,style:U.style,inst:U.inst||null,edits:{...U.edits},nedit:U.nedit||null,swing:U.swing?1:0,notes:raw.notes.map(n=>[n.startTimeSeconds,n.durationSeconds,n.pitchMidi,n.amplitude]),chroma:raw.chroma||null,vocal:raw.vocal||null,bands:raw.bands||null,sections:(SONGS.user&&SONGS.user.sections)||null,beats:U.beats||null,beatsAuto:raw.beatsAuto||null,at:Date.now()});el('saveNote').textContent='분석 결과를 이 브라우저에 저장했습니다(원본 파일은 저장하지 않음).'}catch(e){el('saveNote').textContent='이 브라우저에서는 분석 결과를 저장하지 못했습니다(사생활 보호 모드 등). 연습은 그대로 됩니다.'}},400)}
+function persist(){if(!raw)return;App.saveState='saving';App.emit('persist');clearTimeout(saveT);saveT=setTimeout(async()=>{try{await DB.put('last',{v:1,name:raw.name,duration:raw.duration,bpm:U.bpm,off:U.off,style:U.style,inst:U.inst||null,edits:{...U.edits},nedit:U.nedit||null,swing:U.swing?1:0,notes:raw.notes.map(n=>[n.startTimeSeconds,n.durationSeconds,n.pitchMidi,n.amplitude]),chroma:raw.chroma||null,vocal:raw.vocal||null,bands:raw.bands||null,sections:(SONGS.user&&SONGS.user.sections)||null,beats:U.beats||null,beatsAuto:raw.beatsAuto||null,at:Date.now()});App.saveState='saved';App.emit('persist');el('saveNote').textContent='분석 결과를 이 브라우저에 저장했습니다(원본 파일은 저장하지 않음).'}catch(e){App.saveState='error';App.emit('persist');el('saveNote').textContent='이 브라우저에서는 분석 결과를 저장하지 못했습니다(사생활 보호 모드 등). 연습은 그대로 됩니다.'}},400)}
 const okBeats=a=>Array.isArray(a)&&a.length>=16&&a.every((x,i)=>isFinite(x)&&(!i||x>a[i-1]))?a:null; /* 저장된 박 지도 검사(오름차순 숫자) */
 async function checkSaved(){try{const r=await DB.get('last');if(!r||!Array.isArray(r.notes)||!(r.bpm>=40&&r.bpm<=220)||!isFinite(r.off)||!(r.duration>0)||r.notes.some(n=>!Array.isArray(n)||n.length<4))return;saved=r;el('restore').hidden=false;el('restoreInfo').textContent=`${r.name} · ${r.bpm} BPM · 채보 ${r.notes.length}음 · 고친 코드 ${Object.keys(r.edits||{}).length}개${neN(r.nedit)?` · 고친 음 ${neN(r.nedit)}개`:''}${Array.isArray(r.vocal)&&r.vocal.length?` · 보컬 멜로디(추정) ${r.vocal.length}음`:''} · ${new Date(r.at).toLocaleString('ko-KR')} 저장. 원본 파일은 저장하지 않았으니 원곡 소리는 다시 고르면 됩니다.`}catch(e){}}
 el('restoreGo').onclick=async()=>{const r=saved;if(!r||running)return;if(Array.isArray(r.vocal)&&r.vocal.length){try{await loadLib('vocal')}catch(e){}if(saved!==r||running)return} /* 보컬 음 보정값 계산에만 vocal.js 필요(모델·TF 불필요) */raw={notes:r.notes.map(([a,b,c,d])=>({startTimeSeconds:a,durationSeconds:b,pitchMidi:c,amplitude:d})),duration:r.duration,name:r.name,chroma:r.chroma||null,bands:(window.Bands?Bands.unpack(r.bands):null),secSaved:r.sections||null,beatsAuto:okBeats(r.beatsAuto),vocal:Array.isArray(r.vocal)&&r.vocal.every(n=>Array.isArray(n)&&n.length>=3&&isFinite(n[0]+n[1]+n[2]))?r.vocal:null};if(userUrl){URL.revokeObjectURL(userUrl);userUrl=null}picked=null;U={bpm:r.bpm,off:r.off,beats:okBeats(r.beats),style:r.style||'pop',inst:r.inst==='guitar'||r.inst==='keys'?r.inst:null,edits:r.edits||{},nedit:neClean(r.nedit),swing:r.swing?1:0};
@@ -3142,14 +3146,14 @@ function fuLine(x,y,rh){const g=cx,fold=el('fuFold').checked,c0=(lo+hi)/2,tone=!
   seg.push([x(f[0]),y(p)]);prev=f}flush()}
 function fuSumm(){const bs=Object.keys(fu.st).map(Number).sort((a,b)=>a-b),T=fu.tot,tc=!!(window.cdToneOn&&cdToneOn()&&bs.some(b=>fu.st[b].cn));
  el('fuSumm').innerHTML=bs.length?`<table class="stt"><caption class="note" style="text-align:left;caption-side:top;margin:0">마디별 결과 (±50 cent 안 비율${el('fuFold').checked?', 옥타브 무시':''}) · 전체 <b>${Math.round(100*T.k/T.n)}%</b></caption><tr><th scope="col">마디</th><th scope="col">맞은 비율</th><th scope="col">평균 편차(cent)</th><th scope="col">프레임</th>${tc?'<th scope="col">코드 구성음 비율</th>':''}</tr>${bs.map(b=>{const o=fu.st[b];return `<tr><td class="n">${b+1}</td><td class="n">${Math.round(100*o.k/o.n)}%</td><td class="n">${o.sum/o.n>0?'+':''}${Math.round(o.sum/o.n)}</td><td class="n">${o.n}</td>${tc?`<td class="n">${o.cn?Math.round(100*o.ck/o.cn)+'%':'–'}</td>`:''}</tr>`}).join('')}</table>`:''}
-async function fuStart(){if(fu.on||fu.busy)return;const msg=el('fuMsg');if(!window.SingLab){el('fuOn').checked=false;msg.textContent='시창 모듈(sing.js)을 불러오지 못했습니다.';return}
+async function fuStart(){if(fu.on||fu.busy)return;const msg=el('fuMsg');if(!window.SingLab){el('fuOn').checked=false;App.emit('fu');msg.textContent='시창 모듈(sing.js)을 불러오지 못했습니다.';return}
  fu.busy=true;ensureCtx();let tr;
- try{if(ctx.state==='suspended')await ctx.resume();tr=await micTracker('follow',fuFrame,()=>{fuStop();el('fuMsg').textContent='마이크가 꺼졌습니다.'})}catch(e){fu.busy=false;el('fuOn').checked=false;const n=e&&e.name;
+ try{if(ctx.state==='suspended')await ctx.resume();tr=await micTracker('follow',fuFrame,()=>{fuStop();el('fuMsg').textContent='마이크가 꺼졌습니다.'})}catch(e){fu.busy=false;el('fuOn').checked=false;App.emit('fu');const n=e&&e.name;
   msg.textContent=(n==='NotAllowedError'||n==='SecurityError')?'마이크 사용이 허용되지 않았습니다. 주소창의 사이트 설정에서 마이크를 허용한 뒤 다시 켜 주세요.':(n==='NotFoundError'||n==='OverconstrainedError')?'마이크를 찾지 못했습니다. 연결을 확인하세요.':'마이크를 열지 못했습니다'+(e&&e.message?': '+e.message:'')+'.';return}
- fu.busy=false;if(!el('fuOn').checked||document.hidden||el('tab-score').hidden){tr.stop();el('fuOn').checked=false;return}
- fu.tr=tr;fu.on=true;fu.fr=[];fu.st={};fu.tot={n:0,k:0};fu.last=-1;fu.ui=0;const k=melSrc(song);fu.mel=k?topOf(song.parts[k]):[];el('fuSumm').innerHTML='';
+ fu.busy=false;if(!el('fuOn').checked||document.hidden||el('tab-score').hidden){tr.stop();el('fuOn').checked=false;App.emit('fu');return}
+ fu.tr=tr;fu.on=true;fu.fr=[];fu.st={};fu.tot={n:0,k:0};fu.last=-1;fu.ui=0;const k=melSrc(song);fu.mel=k?topOf(song.parts[k]):[];el('fuSumm').innerHTML='';App.emit('fu');
  msg.textContent=fu.mel.length?`마이크가 켜졌습니다. 재생하며 ${pn(k)} 윗선을 따라 부르세요. 다 부르면 정지를 누르세요.`:'마이크가 켜졌습니다. 이 곡에는 멜로디 기준 파트가 없어 가장 가까운 반음 기준으로만 보여 줍니다.';fuUi(null,0,null);draw()}
-function fuStop(){if(!fu.tr)return;const had=fu.tot.n;fu.tr.stop();fu.tr=null;fu.on=false;el('fuOn').checked=false;el('tuNote').textContent='–';el('tuNeedle').style.left='50%';el('tuNeedle').className='';
+function fuStop(){if(!fu.tr)return;const had=fu.tot.n;fu.tr.stop();fu.tr=null;fu.on=false;el('fuOn').checked=false;App.emit('fu');el('tuNote').textContent='–';el('tuNeedle').style.left='50%';el('tuNeedle').className='';
  el('tuTxt').textContent='마이크가 꺼져 있습니다.';fuSumm();el('fuMsg').textContent=had?'끝났습니다. 신호 기반 판정이며 사람 평가가 아닙니다. 마이크 소리는 저장하지 않았습니다.':'마이크를 껐습니다. 목표 음이 있는 구간에서 잡힌 소리가 없어 결과 표는 없습니다.';draw()}
 el('fuOn').onchange=()=>el('fuOn').checked?fuStart():fuStop();
 el('fuFold').onchange=()=>{if(!S.playing)draw()};
@@ -3225,13 +3229,13 @@ async function abSet(sel){if(!song.audio)return;if(AB.on&&AB.sel===sel){abOff();
  el('abNote').dataset.sel=sel}
 el('abSel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;abSet(b.dataset.ab)});
 async function recArm(){if(rec.st||rec.busy)return;
- if(!navigator.mediaDevices||!window.MediaRecorder){el('recOn').checked=false;recM('이 브라우저는 녹음(MediaRecorder)을 지원하지 않습니다.');return}
+ if(!navigator.mediaDevices||!window.MediaRecorder){el('recOn').checked=false;App.emit('rec');recM('이 브라우저는 녹음(MediaRecorder)을 지원하지 않습니다.');return}
  rec.busy=true;let st,ecNote='';
- try{const want=el('recEc').checked;st=await Mic.acquire('rec',{ec:want,onEnd:()=>{if(rec.mr)stop();recDisarm()}});if(Mic.ec!==want)ecNote=' (다른 기능이 마이크를 쓰는 중이라 에코 제거 '+(Mic.ec?'켬':'끔')+' 상태로 열렸습니다. 모두 끈 뒤 다시 켜면 바뀝니다.)'}catch(e){rec.busy=false;el('recOn').checked=false;const n=e&&e.name;
+ try{const want=el('recEc').checked;st=await Mic.acquire('rec',{ec:want,onEnd:()=>{if(rec.mr)stop();recDisarm()}});if(Mic.ec!==want)ecNote=' (다른 기능이 마이크를 쓰는 중이라 에코 제거 '+(Mic.ec?'켬':'끔')+' 상태로 열렸습니다. 모두 끈 뒤 다시 켜면 바뀝니다.)'}catch(e){rec.busy=false;el('recOn').checked=false;App.emit('rec');const n=e&&e.name;
   recM((n==='NotAllowedError'||n==='SecurityError')?'마이크 사용이 허용되지 않았습니다. 주소창의 사이트 설정에서 마이크를 허용한 뒤 다시 켜 주세요.':(n==='NotFoundError'||n==='OverconstrainedError')?'마이크를 찾지 못했습니다. 연결을 확인하세요.':'마이크를 열지 못했습니다'+(e&&e.message?': '+e.message:'')+'.');return}
- rec.busy=false;if(!el('recOn').checked||document.hidden){Mic.release('rec');el('recOn').checked=false;return}
- rec.st=st;recM((rec.tk.length>=RMAX?`녹음이 ${RMAX}개입니다. 하나를 지우면 다시 녹음할 수 있습니다.`:'녹음 대기 중입니다. 재생하면 카운트인 뒤부터 녹음합니다.')+ecNote)}
-function recDisarm(){recStop();const was=!!rec.st;rec.st=null;Mic.release('rec');el('recOn').checked=false;if(was)recM('녹음을 껐습니다. 마이크도 닫았습니다.')}
+ rec.busy=false;if(!el('recOn').checked||document.hidden){Mic.release('rec');el('recOn').checked=false;App.emit('rec');return}
+ rec.st=st;App.emit('rec');recM((rec.tk.length>=RMAX?`녹음이 ${RMAX}개입니다. 하나를 지우면 다시 녹음할 수 있습니다.`:'녹음 대기 중입니다. 재생하면 카운트인 뒤부터 녹음합니다.')+ecNote)}
+function recDisarm(){recStop();const was=!!rec.st;rec.st=null;Mic.release('rec');el('recOn').checked=false;App.emit('rec');if(was)recM('녹음을 껐습니다. 마이크도 닫았습니다.')}
 /* 카운트인이 끝나는 시각(S.anchorT)에 녹음을 시작한다. lead = 실제 시작 − anchorT(초), 듣기 때 이만큼 더해 맞춘다 */
 function recBegin(){clearTimeout(rec.tm);rec.tm=0;if(!rec.st||rec.pb)return;if(rec.tk.length>=RMAX){recM(`녹음이 ${RMAX}개라 이번에는 녹음하지 않습니다. 하나를 지워 주세요.`);return}
  rec.tm=setTimeout(()=>{rec.tm=0;if(!S.playing||!rec.st)return;const mt=RMIME.find(t=>MediaRecorder.isTypeSupported(t));let mr;
@@ -3240,8 +3244,8 @@ function recBegin(){clearTimeout(rec.tm);rec.tm=0;if(!rec.st||rec.pb)return;if(r
   mr.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
   mr.onstop=()=>{const type=mr.mimeType||mt||'audio/webm',blob=new Blob(ch,{type});if(!blob.size){recM('녹음이 비어 있습니다.');return}
    rec.tk.push({id:++rec.n,blob,url:URL.createObjectURL(blob),ext:/mp4/.test(type)?'mp4':/ogg/.test(type)?'ogg':'webm',dur:(performance.now()-meta.t0)/1000,...meta});recRender();recM(rec.tk.length>=RMAX?`녹음 ${rec.n}을 담았습니다. 이제 ${RMAX}개라 더 녹음하려면 하나를 지워 주세요.`:`녹음 ${rec.n}을 담았습니다. 아래에서 반주와 함께 들어 보세요.`)};
-  try{mr.start();rec.mr=mr;recM('녹음 중입니다. 정지를 누르면 끝납니다.')}catch(e){recM('녹음을 시작하지 못했습니다: '+e.message)}},Math.max(0,(S.anchorT-ctx.currentTime)*1000))}
-function recStop(){clearTimeout(rec.tm);rec.tm=0;if(rec.mr){const m=rec.mr;rec.mr=null;if(m.state==='recording')try{m.stop()}catch(e){}}
+  try{mr.start();rec.mr=mr;App.emit('rec');recM('녹음 중입니다. 정지를 누르면 끝납니다.')}catch(e){recM('녹음을 시작하지 못했습니다: '+e.message)}},Math.max(0,(S.anchorT-ctx.currentTime)*1000))}
+function recStop(){clearTimeout(rec.tm);rec.tm=0;if(rec.mr){const m=rec.mr;rec.mr=null;if(m.state==='recording')try{m.stop()}catch(e){}App.emit('rec')}
  if(rec.pb){const p=rec.pb;rec.pb=null;try{p.src.stop()}catch(e){}p.g.disconnect();applyBack();recRender()}}
 function recElem(url){return new Promise((ok,no)=>{const a=new Audio();a.preload='auto';const to=setTimeout(()=>no(new Error('timeout')),4000);a.onloadedmetadata=()=>{clearTimeout(to);ok(a)};a.onerror=()=>{clearTimeout(to);no(new Error('audio'))};a.src=url})}
 function recElemSrc(a){const ms=ctx.createMediaElementSource(a);let tm=0;return {connect(n){ms.connect(n);return n},start(when,off){clearTimeout(tm);tm=setTimeout(()=>{try{a.currentTime=off||0;const q=a.play();if(q&&q.catch)q.catch(()=>{})}catch(_){}},Math.max(0,(when-ctx.currentTime)*1000))},stop(){clearTimeout(tm);try{a.pause()}catch(_){}try{ms.disconnect()}catch(_){}}}}
@@ -3252,7 +3256,7 @@ async function recPlay(id){const t=rec.tk.find(x=>x.id===id);if(!t||(sing&&sing.
   if(!au){recM('이 녹음을 재생하지 못했습니다'+(e&&e.message?': '+e.message:'')+'.');return}}
  if(!rec.tk.includes(t))return;
  el('tempo').value=Math.round(t.rate*100);el('tempo').oninput();if(t.tr!==transpose){el('transpose').value=t.tr;el('transpose').oninput()}
- if(t.lp.on)setLoopBars(Math.floor(t.lp.a/4+1e-6)+1,Math.round(t.lp.b/4));else{S.loop=false;el('loopOn').checked=false;draw()}
+ if(t.lp.on)setLoopBars(Math.floor(t.lp.a/4+1e-6)+1,Math.round(t.lp.b/4));else{S.loop=false;el('loopOn').checked=false;draw();App.emit('loop')}
  S.anchorB=t.startB;const g=ctx.createGain(),src=buf?ctx.createBufferSource():recElemSrc(au);g.gain.value=el('recVol').value/100;if(buf)src.buffer=buf;src.connect(g).connect(ctx.destination);rec.pb={id,src,g};
  play({noCount:true});if(!S.playing){rec.pb=null;g.disconnect();return}
  const d=t.lead-(sing.lat||0);d>=0?src.start(S.anchorT+d):src.start(S.anchorT,-d);recRender();recM(`녹음 ${id}을 반주와 함께 듣는 중입니다. 지연 ${Math.round((sing.lat||0)*1000)} ms를 뺐습니다.`)}
