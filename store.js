@@ -17,7 +17,8 @@ function flush(){queued=false;const kinds=pending?[...pending]:[];pending=null;i
 function emit(kind){(pending||(pending=new Set())).add(String(kind||'change'));if(!queued){queued=true;later(flush)}}
 function on(fn){if(typeof fn!=='function')return()=>{};subs.add(fn);return()=>{subs.delete(fn)}}
 /* 상태 모양: 모든 값은 숫자·문자열·불리언(스냅숏 복사본). bar·beat 는 1부터, sec 는 곡 시간(속도와 무관, 1마디 1박 = 0초)
-   speed = 속도 %, bpmNow = 실제 BPM(원곡 BPM × 속도), volume = 0..100 */
+   speed = 속도 %, bpmNow = 실제 BPM(원곡 BPM × 속도), volume = 0..100
+   save = 'idle'|'saving'|'saved'|'error'|'quota'(용량 부족으로 저장 못 함), pid = 프로젝트 식별자(대표 샘플 `s:<곡 id>`·올린 곡 `u:<uuid>`, 6-A) */
 function state(){
  const b=Math.max(0,g(()=>nowBeat(),0)),bpm=g(()=>song.bpm,0),sp=g(()=>Math.round(rate()*100),100);
  return {
@@ -29,7 +30,7 @@ function state(){
   speed:sp,transpose:g(()=>+transpose||0,0),
   recArmed:g(()=>!!rec.st,false),recording:g(()=>!!rec.mr,false),
   volume:g(()=>+el('master').value,0),click:g(()=>!!el('click').checked,false),countIn:g(()=>!!el('countIn').checked,false),
-  save:api.saveState}}
+  save:api.saveState,pid:g(()=>curPid(),'')}}
 /* 얇은 명령: 기존 함수를 부르기만 한다. 위치는 마디 번호 1부터. 메트로놈 화면에서 play/stop/toggle 은 메트로놈을 켜고 끈다(Space 와 같음) */
 const cmd={
  toggle(){tpToggle()},

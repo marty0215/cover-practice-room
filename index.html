@@ -727,7 +727,7 @@ details.flow[open]>summary{margin-bottom:var(--s2)}
  #projBar .chip .co{display:none}
  .pb-save{flex:1 1 0;min-width:0;font-size:11px;line-height:1.3;color:var(--text-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  .pb-save[data-st=saved]{color:var(--ok)}
- .pb-save[data-st=error]{color:var(--rec)}
+ .pb-save[data-st=error],.pb-save[data-st=quota]{color:var(--rec)}
  .pb-right{display:flex;align-items:center;gap:var(--s2);flex:none;margin-left:auto}
  .pb-right .btn.sm{min-height:var(--hit);gap:.4rem}
  .pb-right .btn.sm .ic{width:16px;height:16px}
@@ -1832,7 +1832,7 @@ body[data-tab=practice][data-acc="0"] :is(#home,.now,.scrub),body[data-tab=pract
 <script src="arrange.js"></script><script src="copy.js"></script>
 <script src="pulse.js"></script>
 <script src="sections.js"></script>
-<script src="tempomap.js"></script><script src="nav.js"></script><script src="store.js"></script><script src="lanes.js"></script>
+<script src="tempomap.js"></script><script src="nav.js"></script><script src="projstore.js"></script><script src="store.js"></script><script src="lanes.js"></script>
 <script>
 /* 업로드 분석에만 필요한 스크립트(TF.js·Basic Pitch·보컬 추정)는 필요할 때 한 번만 불러온다. 실패하면 다음 시도에서 다시 불러온다 */
 const LIBS={tf:{src:'https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@3.21.0/dist/tf.min.js',ok:()=>!!window.tf,ms:60000},bp:{src:'vendor/basicpitch.js',ok:()=>!!window.BasicPitchLib,ms:20000},vocal:{src:'vocal.js',ok:()=>!!window.VocalLine,ms:20000},vreduce:{src:'vreduce.js',ok:()=>!!window.VocalReduce,ms:20000},staff:{src:'staff.js',ok:()=>!!window.Staff,ms:20000},musicxml:{src:'musicxml.js',ok:()=>!!window.MusicXML,ms:20000}};
@@ -2926,7 +2926,7 @@ el('start').onclick=async()=>{if(!picked||running)return;running=true;const libP
   await go(3);let vocal=null;try{await vocP}catch(e){}chk();try{if(window.VocalLine){vocal=VocalLine.estimate(L,R,sr,notes,duration).notes.map(n=>[+n[0].toFixed(3),+n[1].toFixed(3),+n[2].toFixed(2)]);stepState(3,'done',`${vocal.length}음 · 추정`)}else stepState(3,'done','건너뜀(vocal.js 없음)')}catch(e){vocal=null;stepState(3,'done','건너뜀')}L=R=null;chk();
   prev={raw,url:userUrl,U};userUrl=URL.createObjectURL(picked);raw={notes,duration,name:picked.name,chroma,vocal,bands};
   my.step=4;stepState(4,'run');stepState(5,'run');await sleep(30);chk();tempo.offset=Math.round(refineDownbeat(notes,tempo.bpm,tempo.offset,duration,tempo.ph)*1000)/1000;const tb=beatPlan(notes,tempo,duration,chroma,onset,sr);raw.beatsAuto=tb.beats;raw.tfix=tb.fix;U={bpm:tb.bpm,off:tb.off,beats:tb.beats,style:'auto',edits:{}};const s=makeUser();stepState(4,'done',tb.beats?`박 따라가기 · 템포 ${s.tempoInfo.lo}~${s.tempoInfo.hi} BPM${tb.fix?' · 두 배로 센 박을 절반으로 고침':''}`:`첫 박 ${tb.off}s${tb.fix?' · 두 배로 센 박을 절반으로 고침':''}`);stepState(5,'done');
-  el('bpmIn').value=tempo.bpm;el('offIn').value=tempo.offset;installUser(s);done=true}
+  el('bpmIn').value=tempo.bpm;el('offIn').value=tempo.offset;UP={pid:PS.newPid(),created:Date.now(),title:null,fav:false};installUser(s);done=true}
  catch(e){if(e&&e.message==='__cancel'){el('err').hidden=false;el('err').textContent=`취소했습니다(${STEPS[my.step][0]} 단계에서 멈춤). 파일은 그대로 선택돼 있어 다시 시작할 수 있습니다.`;rows.forEach((r,i)=>{if(!r.className.includes('done')){r.className='step';r.querySelector('.t').textContent='취소'}});el('start').disabled=false}else{console.error(e);fail(e&&e.message?e.message:String(e),my.step)}}
  finally{if(prev){if(done){if(prev.url)URL.revokeObjectURL(prev.url)}else{URL.revokeObjectURL(userUrl);userUrl=prev.url;raw=prev.raw;U=prev.U}}running=false;job=null;el('cancel').hidden=true}};
 el('cancel').onclick=()=>{if(job){job.cancel=true;el('cancel').disabled=true;el('cancel').textContent='취소 중…'}};
@@ -2938,7 +2938,7 @@ function beatPlan(notes,tempo,duration,chroma,onset,sr){let bpm=tempo.bpm,off=te
    const T=cand[0].T,dr=Arrange.drift(T);plan.phase=cand.map(c=>[c.ph,+c.q.toFixed(3)]);if(dr.p90>=40)beats=T}}catch(e){console.warn('beats',e)}
  if(beats)return {bpm:Arrange.bmStats(beats).bpm,off:beats[0],beats,fix,plan};return {bpm,off,beats:null,fix,plan}}
 const makeUser=()=>buildSong(raw.notes,U.bpm,U.off,raw.duration,raw.name,{beats:U.beats||null,style:U.style,edits:U.edits,chroma:raw.chroma,vocal:raw.vocal,nedit:U.nedit,bands:raw.bands,secSaved:raw.secSaved,inst:U.inst||null});
-function installUser(s){U.edits=s.edits;U.style=s.styleReq||s.style;SONGS.user=s;if(!document.querySelector('#songsel [data-s=user]')){const b=document.createElement('button');b.dataset.s='user';sel.prepend(b)}songBtnText(document.querySelector('#songsel [data-s=user]'),'내 곡 · '+s.title,'내 곡');el('resMeta').textContent=s.desc;el('result').hidden=false;el('start').disabled=!picked;mute.score=true;mute.vocal=true;el('relinkLab').hidden=!!s.audio;el('vocNote').textContent=s.parts.vocal?'보컬 멜로디(추정): 믹스의 가운데 소리에서 신호로 추정한 선율입니다. 기본은 꺼짐이고 따라 부르기·곡 윗선율 시창의 기준으로 씁니다. 측정(1분 발췌 6개) 기준 프레임 음높이 약 7할, 음 단위 일치 F1 약 0.5라 틀린 음이 많습니다. 참고용으로만 보세요.':'';const ov=s.audio?60:0;el('origVol').value=ov;el('origVal').textContent=ov+'%';mode='synth';document.querySelectorAll('#modesel button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m===mode));loadSong('user');persist()}
+function installUser(s){if(!UP.pid)UP={...UP,pid:PS.newPid(),created:UP.created||Date.now()};U.edits=s.edits;U.style=s.styleReq||s.style;SONGS.user=s;if(!document.querySelector('#songsel [data-s=user]')){const b=document.createElement('button');b.dataset.s='user';sel.prepend(b)}songBtnText(document.querySelector('#songsel [data-s=user]'),'내 곡 · '+s.title,'내 곡');el('resMeta').textContent=s.desc;el('result').hidden=false;el('start').disabled=!picked;mute.score=true;mute.vocal=true;el('relinkLab').hidden=!!s.audio;el('vocNote').textContent=s.parts.vocal?'보컬 멜로디(추정): 믹스의 가운데 소리에서 신호로 추정한 선율입니다. 기본은 꺼짐이고 따라 부르기·곡 윗선율 시창의 기준으로 씁니다. 측정(1분 발췌 6개) 기준 프레임 음높이 약 7할, 음 단위 일치 F1 약 0.5라 틀린 음이 많습니다. 참고용으로만 보세요.':'';const ov=s.audio?60:0;el('origVol').value=ov;el('origVal').textContent=ov+'%';mode='synth';document.querySelectorAll('#modesel button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m===mode));loadSong('user');persist()}
 /* 박자 다시 맞추기: BPM·첫 박을 바꿔 채보 음에서 코드·반주를 다시 만든다(채보 모델은 다시 돌지 않음). 고친 코드는 초기화 */
 function realign(bpm,off){if(!raw||!(bpm>=40&&bpm<=220)||!isFinite(off))return false;el('bpmMsg').textContent='';U={bpm,off,beats:null,style:U.style,edits:{},nedit:song&&song.id==='user'&&song.bm?null:U.nedit,swing:U.swing}; /* 박 지도에서 고정 격자로 바꾸면 고친 음(편 시간 기준)은 버린다 */el('bpmIn').value=bpm;installUser(makeUser());warpUi();swMsg='';if(U.swing&&!(song.swing&&song.swing.hit)){U.swing=0;swMsg='박자를 다시 맞추니 셋잇단 근거가 없어져 직선 격자로 되돌렸습니다.';swApply()}else swSync();return true}
 el('realign').onclick=()=>realign(+el('bpmIn').value,+el('offIn').value);
@@ -3266,16 +3266,37 @@ function renderBands(){const pn=el('bandPanel'),br=song&&song.bandRows;if(!br||!
 el('bandGrid').addEventListener('click',e=>{const c=e.target.closest('[data-b]');if(!c)return;const b=+c.dataset.b;if(b>=0&&b<BARS)setLoopBars(b+1,b+1)});
 
 /* ---------- 저장: 분석 결과(채보 음·BPM·첫 박·수정한 코드·스타일)만 IndexedDB에. 원본 파일은 저장하지 않음. 실패해도 페이지는 정상 ---------- */
+const PS=ProjStore;
 const DB={open(){return new Promise((res,rej)=>{try{const r=indexedDB.open('practice-room',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error('blocked'))}catch(e){rej(e)}})},
- async op(m,fn){const db=await this.open();try{return await new Promise((res,rej)=>{const t=db.transaction('kv',m),q=fn(t.objectStore('kv'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})}finally{db.close()}},
- get(k){return this.op('readonly',s=>s.get(k))},put(k,v){return this.op('readwrite',s=>s.put(v,k))},del(k){return this.op('readwrite',s=>s.delete(k))}};
+ async op(m,fn){const db=await this.open();try{return await new Promise((res,rej)=>{const t=db.transaction('kv',m),q=fn(t.objectStore('kv'));t.oncomplete=()=>res(q&&q.result);t.onerror=e=>rej((e&&e.target&&e.target.error)||t.error);t.onabort=()=>rej(t.error||new Error('abort'))})}finally{db.close()}},
+ get(k){return this.op('readonly',s=>s.get(k))},put(k,v){return this.op('readwrite',s=>s.put(v,k))},del(k){return this.op('readwrite',s=>s.delete(k))},
+ /* 한 거래 안에서 여러 쓰기(전부 되거나 전부 안 됨). fn(store,box) 가 box 에 결과를 적는다 */
+ async batch(fn){const db=await this.open();try{return await new Promise((res,rej)=>{const t=db.transaction('kv','readwrite'),box={};try{fn(t.objectStore('kv'),box)}catch(e){try{t.abort()}catch(_){}rej(e);return}t.oncomplete=()=>res(box);t.onerror=e=>rej((e&&e.target&&e.target.error)||t.error);t.onabort=()=>rej(t.error||new Error('abort'))})}finally{db.close()}},
+ /* 프로젝트 저장: proj:<pid> 와 최근 사본 last 를 한 거래로(용량이 모자라면 둘 다 안 써진다) */
+ putProj(rec){return this.batch(s=>{s.put(rec,PS.projKey(rec.pid));s.put(rec,'last')})},
+ /* 프로젝트 지우기: proj:<pid> 와, 그 프로젝트를 가리키는 last 사본(다른 프로젝트의 last 는 그대로) */
+ delProj(pid){return this.batch((s,box)=>{if(PS.isPid(pid))s.delete(PS.projKey(pid));const q=s.get('last');q.onsuccess=()=>{const l=q.result;if(l&&(!pid||l.pid===pid))s.delete('last')}})},
+ /* 옛 last → 첫 프로젝트(한 번만: last 에 pid 표식이 있으면 건너뜀). 이전했으면 새 pid, 아니면 null */
+ migrateLast(){return this.batch((s,box)=>{const q=s.get('last');q.onsuccess=()=>{const l=q.result,rec=PS.fromLast(l,{pid:PS.newPid(),now:Date.now()});if(!rec)return;s.put(rec,PS.projKey(rec.pid));s.put(PS.stampLast(l,rec.pid),'last');box.pid=rec.pid}}).then(b=>b.pid||null)},
+ /* 프로젝트 메타 목록(최근 고친 순). 무거운 분석 필드는 메타로 줄여 돌려준다 */
+ listProj(){return this.op('readonly',s=>{const out=[],q=s.openCursor(IDBKeyRange.bound('proj:','proj:\uffff'));const w={};q.onsuccess=()=>{const c=q.result;if(c){const m=PS.projMeta(c.value);if(m&&PS.isPid(m.pid))out.push(m);c.continue()}};Object.defineProperty(w,'result',{get:()=>PS.sortRecent(out)});return w})}};
+/* 작업 중인 올린 곡의 프로젝트 정보(pid·만든 시각·이름·즐겨찾기). 새 분석 = 새 pid, 이전 분석 불러오기 = 저장된 pid */
+let UP={pid:null,created:0,title:null,fav:false};
+/* 지금 곡의 프로젝트 식별자: 대표 샘플 s:<곡 id> · 올린 곡 u:<uuid> (곡이 없으면 빈 문자열) */
+function curPid(){try{if(typeof song==='undefined'||!song)return '';return song.id==='user'?(UP.pid||''):PS.samplePid(song.id)}catch(e){return ''}}
+/* 저장 공간 추정(없으면 null) */
+const storageEstimate=()=>PS.estimate(navigator);
 let saveT=0;
-function persist(){if(!raw)return;App.saveState='saving';App.emit('persist');clearTimeout(saveT);saveT=setTimeout(async()=>{try{await DB.put('last',{v:1,name:raw.name,duration:raw.duration,bpm:U.bpm,off:U.off,style:U.style,inst:U.inst||null,edits:{...U.edits},nedit:U.nedit||null,swing:U.swing?1:0,notes:raw.notes.map(n=>[n.startTimeSeconds,n.durationSeconds,n.pitchMidi,n.amplitude]),chroma:raw.chroma||null,vocal:raw.vocal||null,bands:raw.bands||null,sections:(SONGS.user&&SONGS.user.sections)||null,beats:U.beats||null,beatsAuto:raw.beatsAuto||null,at:Date.now()});App.saveState='saved';App.emit('persist');el('saveNote').textContent='분석 결과를 이 브라우저에 저장했습니다(원본 파일은 저장하지 않음).'}catch(e){App.saveState='error';App.emit('persist');el('saveNote').textContent='이 브라우저에서는 분석 결과를 저장하지 못했습니다(사생활 보호 모드 등). 연습은 그대로 됩니다.'}},400)}
+function persist(){if(!raw)return;App.saveState='saving';App.emit('persist');clearTimeout(saveT);saveT=setTimeout(async()=>{try{if(!UP.pid)UP={...UP,pid:PS.newPid(),created:UP.created||Date.now()};
+  const rec=PS.makeRec({name:raw.name,duration:raw.duration,bpm:U.bpm,off:U.off,style:U.style,inst:U.inst||null,edits:{...U.edits},nedit:U.nedit||null,swing:U.swing?1:0,notes:raw.notes.map(n=>[n.startTimeSeconds,n.durationSeconds,n.pitchMidi,n.amplitude]),chroma:raw.chroma||null,vocal:raw.vocal||null,bands:raw.bands||null,sections:(SONGS.user&&SONGS.user.sections)||null,beats:U.beats||null,beatsAuto:raw.beatsAuto||null},{pid:UP.pid,title:UP.title,created:UP.created,fav:UP.fav});
+  await DB.putProj(rec);UP.created=rec.created;App.saveState='saved';App.emit('persist');el('saveNote').textContent='분석 결과를 이 브라우저에 저장했습니다(원본 파일은 저장하지 않음).'}
+ catch(e){const q=PS.isQuota(e);App.saveState=PS.saveStateOf(e);App.emit('persist');el('saveNote').textContent=q?'저장 공간이 부족해 분석 결과를 저장하지 못했습니다. 연습은 그대로 됩니다. 이 브라우저의 다른 사이트 데이터를 줄이면 저장됩니다.':'이 브라우저에서는 분석 결과를 저장하지 못했습니다(사생활 보호 모드 등). 연습은 그대로 됩니다.';
+  if(q)storageEstimate().then(x=>{if(x&&App.saveState==='quota')el('saveNote').textContent+=` (이 사이트 ${PS.mb(x.usage)} / 한도 ${PS.mb(x.quota)}, 추정)`})}},400)}
 const okBeats=a=>Array.isArray(a)&&a.length>=16&&a.every((x,i)=>isFinite(x)&&(!i||x>a[i-1]))?a:null; /* 저장된 박 지도 검사(오름차순 숫자) */
-async function checkSaved(){try{const r=await DB.get('last');if(!r||!Array.isArray(r.notes)||!(r.bpm>=40&&r.bpm<=220)||!isFinite(r.off)||!(r.duration>0)||r.notes.some(n=>!Array.isArray(n)||n.length<4))return;saved=r;el('restore').hidden=false;el('restoreInfo').textContent=`${r.name} · ${r.bpm} BPM · 채보 ${r.notes.length}음 · 고친 코드 ${Object.keys(r.edits||{}).length}개${neN(r.nedit)?` · 고친 음 ${neN(r.nedit)}개`:''}${Array.isArray(r.vocal)&&r.vocal.length?` · 보컬 멜로디(추정) ${r.vocal.length}음`:''} · ${new Date(r.at).toLocaleString('ko-KR')} 저장. 원본 파일은 저장하지 않았으니 원곡 소리는 다시 고르면 됩니다.`}catch(e){}}
-el('restoreGo').onclick=async()=>{const r=saved;if(!r||running)return;if(Array.isArray(r.vocal)&&r.vocal.length){try{await loadLib('vocal')}catch(e){}if(saved!==r||running)return} /* 보컬 음 보정값 계산에만 vocal.js 필요(모델·TF 불필요) */raw={notes:r.notes.map(([a,b,c,d])=>({startTimeSeconds:a,durationSeconds:b,pitchMidi:c,amplitude:d})),duration:r.duration,name:r.name,chroma:r.chroma||null,bands:(window.Bands?Bands.unpack(r.bands):null),secSaved:r.sections||null,beatsAuto:okBeats(r.beatsAuto),vocal:Array.isArray(r.vocal)&&r.vocal.every(n=>Array.isArray(n)&&n.length>=3&&isFinite(n[0]+n[1]+n[2]))?r.vocal:null};if(userUrl){URL.revokeObjectURL(userUrl);userUrl=null}picked=null;U={bpm:r.bpm,off:r.off,beats:okBeats(r.beats),style:r.style||'pop',inst:r.inst==='guitar'||r.inst==='keys'?r.inst:null,edits:r.edits||{},nedit:neClean(r.nedit),swing:r.swing?1:0};
+async function checkSaved(){try{try{await DB.migrateLast()}catch(e){console.warn('migrate',e)} /* 옛 last → proj:(실패해도 last 로 복원은 됨) */const r=await DB.get('last');if(!PS.validAnalysis(r))return;saved=r;el('restore').hidden=false;el('restoreInfo').textContent=`${r.name} · ${r.bpm} BPM · 채보 ${r.notes.length}음 · 고친 코드 ${Object.keys(r.edits||{}).length}개${neN(r.nedit)?` · 고친 음 ${neN(r.nedit)}개`:''}${Array.isArray(r.vocal)&&r.vocal.length?` · 보컬 멜로디(추정) ${r.vocal.length}음`:''} · ${new Date(r.at).toLocaleString('ko-KR')} 저장. 원본 파일은 저장하지 않았으니 원곡 소리는 다시 고르면 됩니다.`}catch(e){}}
+el('restoreGo').onclick=async()=>{const r=saved;if(!r||running)return;if(Array.isArray(r.vocal)&&r.vocal.length){try{await loadLib('vocal')}catch(e){}if(saved!==r||running)return} /* 보컬 음 보정값 계산에만 vocal.js 필요(모델·TF 불필요) */raw={notes:r.notes.map(([a,b,c,d])=>({startTimeSeconds:a,durationSeconds:b,pitchMidi:c,amplitude:d})),duration:r.duration,name:r.name,chroma:r.chroma||null,bands:(window.Bands?Bands.unpack(r.bands):null),secSaved:r.sections||null,beatsAuto:okBeats(r.beatsAuto),vocal:Array.isArray(r.vocal)&&r.vocal.every(n=>Array.isArray(n)&&n.length>=3&&isFinite(n[0]+n[1]+n[2]))?r.vocal:null};if(userUrl){URL.revokeObjectURL(userUrl);userUrl=null}picked=null;UP={pid:PS.isPid(r.pid)?r.pid:null,created:+r.created>0?+r.created:(+r.at>0?+r.at:Date.now()),title:r.title==null?null:String(r.title),fav:!!r.fav};U={bpm:r.bpm,off:r.off,beats:okBeats(r.beats),style:r.style||'pop',inst:r.inst==='guitar'||r.inst==='keys'?r.inst:null,edits:r.edits||{},nedit:neClean(r.nedit),swing:r.swing?1:0};
  el('fileinfo').hidden=false;el('fname').textContent=r.name+' (이전 분석)';el('fmeta').textContent='저장된 분석 결과 · 원본 파일 없음';el('steps').innerHTML='';el('upProg').style.width='100%';el('err').hidden=true;el('longWarn').hidden=true;el('bpmIn').value=U.bpm;el('offIn').value=U.off;installUser(makeUser());el('restore').hidden=true};
-el('restoreDel').onclick=async()=>{try{await DB.del('last')}catch(e){}saved=null;el('restore').hidden=true};
+el('restoreDel').onclick=async()=>{try{await DB.delProj(saved&&PS.isPid(saved.pid)?saved.pid:null)}catch(e){}saved=null;el('restore').hidden=true};
 el('openDemo').addEventListener('click',()=>{if(SONGS.user&&song.id!=='user')loadSong('user')});
 
 
@@ -3657,6 +3678,7 @@ function pbUpd(){if(!window.PBINIT||typeof song==='undefined'||!song)return; /* 
  if(k==='saved'){const d=new Date(PB.at||Date.now());tx='이 기기에 저장됨 · '+pad2(d.getHours())+':'+pad2(d.getMinutes())}
  else if(k==='saving')tx='저장 중…';
  else if(k==='error')tx='저장 실패(이 브라우저 저장 공간)';
+ else if(k==='quota')tx='저장 못 함(공간 부족)';
  else{k='idle';tx=(user?'내 곡':'샘플 곡')+' · 저장할 변경 없음'}
  setTxt(ss,tx);if(ss.dataset.st!==k)ss.dataset.st=k}
 /* 하단 플레이어 미러: 녹음 단추(대기 = 코랄 테두리 · 녹음 중 = 코랄 채움), BPM·시각 읽기, 전체 볼륨 */
@@ -4070,7 +4092,7 @@ function recDisarm(){recStop();const was=!!rec.st;rec.st=null;Mic.release('rec')
 function recBegin(){clearTimeout(rec.tm);rec.tm=0;if(!rec.st||rec.pb)return;if(rec.tk.length>=RMAX){recM(`녹음이 ${RMAX}개라 이번에는 녹음하지 않습니다. 하나를 지워 주세요.`);return}
  rec.tm=setTimeout(()=>{rec.tm=0;if(!S.playing||!rec.st)return;const mt=RMIME.find(t=>MediaRecorder.isTypeSupported(t));let mr;
   try{mr=mt?new MediaRecorder(rec.st,{mimeType:mt}):new MediaRecorder(rec.st)}catch(e){recM('녹음을 시작하지 못했습니다: '+e.message);return}
-  const ch=[],meta={sg:song,lead:ctx.currentTime-S.anchorT,startB:S.startB,rate:rate(),tr:transpose,lp:{on:S.loop,a:S.a,b:S.b},t0:performance.now()};
+  const ch=[],meta={sg:song,pid:curPid(),lead:ctx.currentTime-S.anchorT,startB:S.startB,rate:rate(),tr:transpose,lp:{on:S.loop,a:S.a,b:S.b},t0:performance.now()};
   mr.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
   mr.onstop=()=>{const type=mr.mimeType||mt||'audio/webm',blob=new Blob(ch,{type});if(!blob.size){recM('녹음이 비어 있습니다.');return}
    rec.tk.push({id:++rec.n,blob,url:URL.createObjectURL(blob),ext:/mp4/.test(type)?'mp4':/ogg/.test(type)?'ogg':'webm',dur:(performance.now()-meta.t0)/1000,...meta});recRender();recM(rec.tk.length>=RMAX?`녹음 ${rec.n}을 담았습니다. 이제 ${RMAX}개라 더 녹음하려면 하나를 지워 주세요.`:`녹음 ${rec.n}을 담았습니다. 아래에서 반주와 함께 들어 보세요.`)};
@@ -4079,7 +4101,7 @@ function recStop(){clearTimeout(rec.tm);rec.tm=0;if(rec.mr){const m=rec.mr;rec.m
  if(rec.pb){const p=rec.pb;rec.pb=null;try{p.src.stop()}catch(e){}p.g.disconnect();applyBack();recRender()}}
 function recElem(url){return new Promise((ok,no)=>{const a=new Audio();a.preload='auto';const to=setTimeout(()=>no(new Error('timeout')),4000);a.onloadedmetadata=()=>{clearTimeout(to);ok(a)};a.onerror=()=>{clearTimeout(to);no(new Error('audio'))};a.src=url})}
 function recElemSrc(a){const ms=ctx.createMediaElementSource(a);let tm=0;return {connect(n){ms.connect(n);return n},start(when,off){clearTimeout(tm);tm=setTimeout(()=>{try{a.currentTime=off||0;const q=a.play();if(q&&q.catch)q.catch(()=>{})}catch(_){}},Math.max(0,(when-ctx.currentTime)*1000))},stop(){clearTimeout(tm);try{a.pause()}catch(_){}try{ms.disconnect()}catch(_){}}}}
-async function recPlay(id){const t=rec.tk.find(x=>x.id===id);if(!t||(sing&&sing.busy))return;if(t.sg!==song){recM('이 녹음은 다른 곡 반주 위에서 녹음했습니다. 그 곡으로 돌아가면 반주와 함께 들을 수 있습니다(받기는 됩니다).');return}const again=rec.pb&&rec.pb.id===id;if(S.playing)stop();if(again)return;
+async function recPlay(id){const t=rec.tk.find(x=>x.id===id);if(!t||(sing&&sing.busy))return;if(!PS.sameProject(t,curPid(),song)){recM('이 녹음은 다른 곡 반주 위에서 녹음했습니다. 그 곡으로 돌아가면 반주와 함께 들을 수 있습니다(받기는 됩니다).');return}const again=rec.pb&&rec.pb.id===id;if(S.playing)stop();if(again)return;
  ensureCtx();let buf=null,au=null;try{if(ctx.state==='suspended')await ctx.resume();buf=await ctx.decodeAudioData(await t.blob.arrayBuffer())}catch(e){
   /* Safari 는 자기 MediaRecorder 의 audio/mp4(조각난 MP4)를 decodeAudioData 로 읽지 못한다(<audio> 로는 재생됨). 그때만 <audio>→MediaElementSource 로 돌려 듣는다. 시작 시각은 타이머라 샘플 단위로는 맞지 않는다 */
   if(/mp4|aac/i.test(t.blob.type)){try{au=await recElem(t.url)}catch(_){}}
@@ -4091,7 +4113,7 @@ async function recPlay(id){const t=rec.tk.find(x=>x.id===id);if(!t||(sing&&sing.
  play({noCount:true});if(!S.playing){rec.pb=null;g.disconnect();return}
  const d=t.lead-(sing.lat||0);d>=0?src.start(S.anchorT+d):src.start(S.anchorT,-d);recRender();recM(`녹음 ${id}을 반주와 함께 듣는 중입니다. 지연 ${Math.round((sing.lat||0)*1000)} ms를 뺐습니다.`)}
 const mmss=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
-function recRender(){el('takesEmpty').hidden=!!rec.tk.length;el('takes').innerHTML=rec.tk.map(t=>`<li><b>녹음 ${t.id}</b><span class="mono small muted">${mmss(t.dur)} · ${Math.floor(t.startB/4+1e-6)+1}마디부터 · 속도 ${Math.round(t.rate*100)}%${t.tr?` · 키 ${t.tr>0?'+':''}${t.tr}`:''}${t.sg!==song?' · 다른 곡':''}</span><button class="btn sm" type="button" data-a="play" data-i="${t.id}" aria-label="녹음 ${t.id} ${rec.pb&&rec.pb.id===t.id?'정지':'반주와 듣기'}">${rec.pb&&rec.pb.id===t.id?'■ 정지':'▶ 반주와 듣기'}</button><a class="btn sm" href="${t.url}" download="take-${t.id}.${t.ext}" aria-label="녹음 ${t.id} 받기 (${t.ext})">받기</a><button class="btn sm" type="button" data-a="del" data-i="${t.id}" aria-label="녹음 ${t.id} 지우기">지우기</button></li>`).join('')}
+function recRender(){el('takesEmpty').hidden=!!rec.tk.length;el('takes').innerHTML=rec.tk.map(t=>`<li><b>녹음 ${t.id}</b><span class="mono small muted">${mmss(t.dur)} · ${Math.floor(t.startB/4+1e-6)+1}마디부터 · 속도 ${Math.round(t.rate*100)}%${t.tr?` · 키 ${t.tr>0?'+':''}${t.tr}`:''}${!PS.sameProject(t,curPid(),song)?' · 다른 곡':''}</span><button class="btn sm" type="button" data-a="play" data-i="${t.id}" aria-label="녹음 ${t.id} ${rec.pb&&rec.pb.id===t.id?'정지':'반주와 듣기'}">${rec.pb&&rec.pb.id===t.id?'■ 정지':'▶ 반주와 듣기'}</button><a class="btn sm" href="${t.url}" download="take-${t.id}.${t.ext}" aria-label="녹음 ${t.id} 받기 (${t.ext})">받기</a><button class="btn sm" type="button" data-a="del" data-i="${t.id}" aria-label="녹음 ${t.id} 지우기">지우기</button></li>`).join('')}
 el('takes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=+b.dataset.i;if(b.dataset.a==='play')recPlay(id);else{const t=rec.tk.find(x=>x.id===id);if(!t)return;if(rec.pb&&rec.pb.id===id)stop();rec.tk=rec.tk.filter(x=>x!==t);URL.revokeObjectURL(t.url);recRender();recM(`녹음 ${id}을 지웠습니다.`)}});
 el('recOn').onchange=()=>el('recOn').checked?recArm():recDisarm();
 el('recEc').onchange=()=>{if(!rec.st)return;if(rec.mr){recM('녹음 중에는 바꿀 수 없습니다. 정지한 뒤 다시 바꿔 주세요.');return}recDisarm();el('recOn').checked=true;recArm()};
