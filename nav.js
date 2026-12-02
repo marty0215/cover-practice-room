@@ -51,12 +51,14 @@ const SIDE=[
  {id:'tuner',label:'튜너',icon:'gauge',go:'rec',hidden:true},
  {id:'ear',label:'청음',icon:'ear',tab:'sing',go:'ear'},
  {id:'settings',label:'설정',icon:'settings',popover:true}];
-/* 「준비 중」 항목 id(P4 5절). 여기 있으면 aria-disabled·툴팁 「아직 없는 기능입니다」, 눌러도 아무 일 없음. 기능이 생기면 지운다. 지금은 비어 있음(튜너는 숨김) */
-const SOON=[];
+/* 「준비 중」 항목 id(P4 5절). 여기 있으면 aria-disabled·툴팁 「아직 없는 기능입니다」, 눌러도 아무 일 없음. 기능이 생기면 지운다. 지금은 상단 바의 되돌리기·다시 실행(튜너는 숨김) */
+const SOON=['undo','redo'];
+/* 상단 프로젝트 바(4-E)의 「준비 중」 후보 항목. SOON 에 id 가 있으면 aria-disabled·툴팁 「아직 없는 기능입니다」이고 눌러도 아무 일 없다(전역 되돌리기는 7-B 에서). 기능이 생기면 SOON 에서 지운다 */
+const BAR=[{id:'undo',label:'되돌리기'},{id:'redo',label:'다시 실행'}];
 /* 지금 화면에 맞는 사이드바 항목 id(aria-current). 곡 탭은 분석 보기면 악보 스튜디오, 그 밖(곡 고르기·올리기)은 홈 */
 function sideCurrent(tab,sub){return tab==='practice'?'metro':tab==='upload'?(sub==='analysis'?'score':'home'):tab==='guide'?'guitar':tab==='rec'?'vocal':tab==='sing'?'ear':null}
 /* 사이드바 펼침/접힘: 넓지 않으면(<768) 쓰지 않으니 'full'. 1280 이상은 저장값(pr-sb, 기본 펼침). 1280 미만은 아이콘 모드가 기본이고 tmp(사용자가 펼친 동안)만 겹쳐 뜬다 */
 function sbMode(o){const w=!!(o&&o.wide),xl=!!(o&&o.xl),pref=o&&o.pref,tmp=!!(o&&o.tmp);if(!w)return 'full';return xl?(pref==='mini'?'mini':'full'):(tmp?'full':'mini')}
-const api={TABS,LABEL,HASH,SONG_SUBS,EAR_SUBS,SIDE,SOON,resolve,hashOf,beatCells,nextTheme,bpmStepPct,sideCurrent,sbMode};
+const api={TABS,LABEL,HASH,SONG_SUBS,EAR_SUBS,SIDE,BAR,SOON,resolve,hashOf,beatCells,nextTheme,bpmStepPct,sideCurrent,sbMode};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.Nav=api;
 })(typeof window!=='undefined'?window:globalThis);
