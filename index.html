@@ -786,6 +786,79 @@ details.flow[open]>summary{margin-bottom:var(--s2)}
  .projbar{gap:var(--s3)}
 }
 @media(min-width:1024px){#pbMoreMenu{display:none}}
+/* ── 5-A 인스펙터(aside#insp, ≥768): 머리(선택 대상 이름 + 닫기) · 구역(details: 지금 · 반주) · 아래 동작 단추. 라벨 왼쪽·값 오른쪽 2열 목록(dl.kv).
+   ≥1024 = 작업 영역 오른쪽에 붙는 칸(≥1280 기본 열림 320px · 1024–1279 280px · 260–480 끌기·숨김, pr-insp 저장), 768–1023 = 기본 숨김 · 열면 오른쪽에서 겹쳐 뜨는 비모달 패널(Esc 닫힘). <768 = 없음(반주 설정은 시트) ── */
+.insp,.inspgrip{display:none}
+#inspToggle .ic{transform:scaleX(-1)}
+@media(min-width:768px){
+ :root{--inspW:320px}
+ body[data-insp=open] .insp{display:flex}
+ .insp{position:fixed;top:var(--pbH);right:0;bottom:var(--tpH,110px);z-index:40;flex-direction:column;width:var(--inspW);background:var(--side);border-left:1px solid var(--line);box-shadow:var(--shadow-pop);min-width:0}
+ .inspgrip{display:block;position:absolute;left:-4px;top:0;bottom:0;width:9px;z-index:3;cursor:col-resize;touch-action:none}
+ .inspgrip::after{content:"";position:absolute;left:4px;top:0;bottom:0;width:2px;background:transparent;transition:background var(--dur-2)}
+ @media(hover:hover){.inspgrip:hover::after{background:var(--line-strong)}}
+ .inspgrip:focus-visible{outline:none}
+ .inspgrip:focus-visible::after,.inspgrip.drag::after{background:var(--accent)}
+ .insp-head{display:flex;align-items:center;gap:var(--s2);flex:none;height:48px;padding:0 var(--s2) 0 var(--s4);border-bottom:1px solid var(--line)}
+ .insp-t{display:grid;gap:1px;flex:1 1 auto;min-width:0;line-height:1.25}
+ .insp-t small{font-size:11px;color:var(--text-2);font-weight:500}
+ .insp-t b{font-size:14px;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .insp-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+ .isec{border-bottom:1px solid var(--line)}
+ .isec[hidden]{display:none}
+ .isec>summary{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);min-height:40px;padding:0 var(--s4);font-size:13px;font-weight:500;color:var(--text);cursor:pointer;list-style:none}
+ .isec>summary::-webkit-details-marker{display:none}
+ .isec>summary::after{content:"";flex:none;width:.45em;height:.45em;border-right:2px solid var(--text-2);border-bottom:2px solid var(--text-2);transform:translateY(-.15em) rotate(45deg);transition:transform var(--dur-2)}
+ .isec[open]>summary::after{transform:translateY(.1em) rotate(-135deg)}
+ @media(hover:hover){.isec>summary:hover{background:var(--raised)}}
+ .isec>summary:focus-visible{outline-offset:-2px}
+ .kv{display:grid;gap:0;margin:0;padding:0 var(--s4) var(--s3)}
+ .kv>div{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s3);min-height:28px}
+ .kv dt{flex:none;font-size:12px;color:var(--text-2)}
+ .kv dd{margin:0;min-width:0;font-size:13px;font-weight:600;color:var(--text);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums}
+ .isec-body{padding:0 var(--s4) var(--s4);min-width:0}
+ .insp-act{flex:none;display:flex;gap:var(--s2);padding:var(--s3) var(--s4);border-top:1px solid var(--line)}
+ .insp-act:not(:has(>:not([hidden]))){display:none}
+ .insp-act .btn{flex:1 1 auto;min-height:var(--hit)}
+ /* 반주 구역 안(같은 DOM 을 옮겨 옴): 시트의 카드를 인스펙터 폭에 맞는 하위 묶음으로 */
+ #insp #accBody{display:grid;gap:var(--s3);min-width:0}
+ #insp .opts{grid-template-columns:1fr;gap:0;margin-top:0}
+ #insp .sec{background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:var(--s3) 0 0;margin-top:var(--s3);gap:var(--s2)}
+ #insp .opts>.sec:first-child{border-top:0;padding-top:0;margin-top:0}
+ #insp .sec>.sh{font-size:13px;font-weight:600;margin:0}
+ #insp .sec>.sh::before,#insp .panel>summary.sh::before{display:none}
+ #insp .panel.rcp{background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:var(--s3) 0 0;margin-top:var(--s3)}
+ #insp .panel.rcp>summary{font-size:13px;font-weight:600}
+ #insp .goals{gap:var(--s2)}
+ #insp .goals .btn,#insp .goals button{min-height:var(--hit)}
+ #insp .mixer{grid-template-columns:1fr;gap:var(--s2)}
+ #insp .ch{grid-template-columns:minmax(0,1fr) auto 2.6rem;grid-template-areas:"nm ms vl" "rg rg rg" "sb sb sb";gap:.1rem .4rem;padding:.35rem .6rem .45rem;border-radius:var(--r-md)}
+ #insp .ch .name{grid-area:nm;font-size:.84rem;min-width:0}
+ #insp .ch .ms{grid-area:ms;min-height:var(--hit)}
+ #insp .ch .val{grid-area:vl}
+ #insp .ch input[type=range]{grid-area:rg}
+ #insp .ch .sub{grid-area:sb}
+ #insp .ch .stlock{grid-column:1/-1}
+ #insp .seg{max-width:100%}
+ #insp .vcrstr input{width:100%}
+ #insp .vcrstr{display:flex;flex-wrap:wrap}
+ #insp .vcrbox,#insp #vcrBox{scroll-margin-top:8px}
+ #insp :is(input,select){max-width:100%;min-width:0}
+ #insp .pupad{min-height:44px}
+ #insp .row{flex-wrap:wrap}
+ #insp .timbre{gap:.4rem .7rem}
+}
+@media(min-width:768px) and (max-width:1023px){
+ .insp{width:min(var(--inspW),calc(100vw - var(--sb-w-mini) - 24px))}
+}
+@media(min-width:1024px){
+ body[data-insp=open] .app{grid-template-columns:var(--sbCol) minmax(0,1fr) var(--inspW)}
+ .insp{position:sticky;top:0;bottom:auto;right:auto;z-index:30;width:auto;height:calc(100vh - var(--tpH,110px));height:calc(100dvh - var(--tpH,110px));box-shadow:none}
+ .insp-head{height:var(--pbH)}
+}
+@media(min-width:1024px) and (max-width:1439px){ /* 인스펙터가 열려 작업 영역이 좁은 폭: 박자(인스펙터 「지금」에 있음)·길이 칸을 접어 곡 이름이 잘리지 않게 */
+ body[data-insp=open] #projBar #chipMeter,body[data-insp=open] #projBar #chipBars{display:none}
+}
 @media(min-width:768px) and (max-height:700px){
  .sb-note{display:none} /* 낮은 화면: 사이드바 항목이 안쪽 스크롤 없이 다 보이게 안내 글을 접는다 */
  .sbscroll{gap:var(--s2);padding-top:var(--s2)}
@@ -972,6 +1045,7 @@ body[data-tab=practice][data-acc="0"] :is(#home,.now,.scrub),body[data-tab=pract
     <button class="ibtn" id="redoBtn" type="button" aria-disabled="true" aria-label="다시 실행 (아직 없는 기능입니다)" data-tip="아직 없는 기능입니다" data-ic="redo-2|"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-redo-2"/></svg></button>
     <a class="btn sm" id="importMenu" href="#song/upload" title="내 곡 올리기로 가서 mp3·wav 가져오기"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-upload"/></svg><span>가져오기</span></a>
     <details class="menu pbmore" id="pbMoreMenu" hidden><summary class="ibtn" aria-label="더보기 메뉴" data-tip="더보기" data-ic="ellipsis|"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-ellipsis"/></svg></summary><div class="pop" id="pbMorePop"></div></details>
+    <button class="ibtn" id="inspToggle" type="button" aria-expanded="false" aria-controls="insp" aria-label="인스펙터 열기" title="인스펙터 열기" data-ic="panel-left|"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-panel-left"/></svg></button>
   </div>
 </header>
 <section class="onb" id="onb" aria-labelledby="onbT" hidden><div class="in"><div class="onb-in"><h2 id="onbT">처음 오셨나요?</h2>
@@ -1079,10 +1153,11 @@ body[data-tab=practice][data-acc="0"] :is(#home,.now,.scrub),body[data-tab=pract
    </section>
    </div></details>
   <section class="panel lsn wide" id="lessonEntry" aria-labelledby="lsnT" hidden><h3 class="sh lsn-t" id="lsnT">샘플로 배우는 5분 수업</h3><p class="muted small" id="lsnTx">이 샘플로 전체 듣기, 베이스 솔로, 코드 띠 읽기, 빠진 파트 찾기, 받아쓰기를 5단계로 해 봅니다. 끝내면 바꾼 설정은 원래대로 돌아옵니다.</p><button class="btn primary" type="button" id="lsnGo">수업 시작</button></section>
-  <dialog id="accSheet" class="sheet" aria-labelledby="accT"><div class="sh-in">
+  <dialog id="accSheet" class="sheet" aria-labelledby="accT"><div class="sh-in" id="accSheetIn">
    <div class="sh-head"><span class="grab" aria-hidden="true"></span><h2 id="accT">반주 설정</h2>
     <button class="btn sm" type="button" id="accSheetPlay" aria-label="곡 재생">▶ 재생</button>
     <button class="ibtn" type="button" id="accClose" aria-label="반주 설정 닫기" autofocus><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button></div>
+   <div id="accBody">
    <p class="note small" id="accOffNote" hidden>지금은 반주가 꺼져 있어요. 여기서 바꾼 설정은 반주를 켜고 재생할 때 들립니다.</p>
    <div class="goals" id="goals" role="group" aria-labelledby="goalsT"><span class="lb" id="goalsT">한 번에 설정</span></div>
 
@@ -1124,6 +1199,7 @@ body[data-tab=practice][data-acc="0"] :is(#home,.now,.scrub),body[data-tab=pract
     <details class="help"><summary>도움말</summary><p>메트로놈(클릭)은 파트별 소리를 속도 100%로 재생할 때 원곡의 박(박 지도 추정)을 따라 소리와 같은 시계로 울립니다. 한 파일로 재생할 때(속도를 바꿨거나 올린 곡)는 소리와 박을 정확히 맞출 수 없어 켜지 않습니다. 「반복마다 반주 줄이기」는 구간 반복이 한 바퀴 돌 때마다 파트를 하나씩 더 꺼서(건반·기타·멜로디·베이스·드럼 순) 클릭만 남기고, 정지하면 원래대로 켭니다. 「탭 채점」은 소리가 나온 시각과 탭 시각을 비교한 신호 기반 추정이며, 블루투스 등 기기 지연은 따로 재지 않았습니다. 청취 평가는 아닙니다.</p></details>
   </section>
   <section class="sec wide" id="styleRow" hidden aria-labelledby="hStyle"><h3 class="sh" id="hStyle">반주 스타일 (내 곡)</h3><div class="seg" id="styleSel" role="group" aria-label="반주 스타일"><button aria-pressed="true" data-st="auto">자동</button><button aria-pressed="false" data-st="copy">원곡 카피</button><button aria-pressed="false" data-st="ballad">발라드</button><button aria-pressed="false" data-st="pop">팝</button><button aria-pressed="false" data-st="rock">록</button><button aria-pressed="false" data-st="acoustic">어쿠스틱</button></div><p class="muted small" id="arrWhy"></p><div id="judge" hidden aria-labelledby="hJudge" style="border:1px solid var(--control-border);border-radius:8px;padding:.6rem .8rem;margin:.4rem 0"><h4 id="hJudge" style="margin:0 0 .3rem">이 곡 판단 (추정)</h4><ul id="jList" class="small" style="margin:.2rem 0 .5rem;padding-left:1.1rem"></ul><div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center"><span class="small">화음 악기 소리</span><div class="seg" id="instSel" role="group" aria-label="화음 악기 소리"><button type="button" aria-pressed="false" data-in="guitar">기타</button><button type="button" aria-pressed="false" data-in="keys">건반</button></div><button type="button" class="btn sm" id="keyRec" hidden></button></div></div><p class="muted small">「자동」은 원곡 대역 신호로 마디마다 드럼·베이스·화음 악기가 있는지 보고 「원곡 카피」로 만듭니다(추정). 「원곡 카피」는 원곡에서 채보한 음과 치는 자리를 그대로 씁니다. 다른 스타일은 코드로 만든 정해진 반주 패턴입니다. 어쿠스틱은 통기타 스트럼, 록은 파워 코드 기타를 넣고, 발라드·팝은 기타 없이 만듭니다. 보컬이 부르는 동안은 건반·기타를 보컬 아래 음역으로 비우고, 원곡이 작아지는 마디는 반주도 성기게 만듭니다.</p></section>
+   </div>
    </div>
   </div></dialog>
 </div></div>
@@ -1440,6 +1516,25 @@ body[data-tab=practice][data-acc="0"] :is(#home,.now,.scrub),body[data-tab=pract
     <p>모든 수치는 신호 기반 분석이며 청취로 검증한 결과가 아닙니다.</p>
   </details><a href="help.html">사용 설명서</a><span class="swnote" id="swNote" role="status" hidden>오프라인 사용 준비됨</span></div></footer>
 </div>
+<aside class="insp" id="insp" aria-label="인스펙터">
+  <div class="inspgrip" id="inspGrip" role="separator" aria-orientation="vertical" aria-label="인스펙터 너비 조절" aria-controls="insp" aria-valuemin="260" aria-valuemax="480" aria-valuenow="320" tabindex="0"></div>
+  <div class="insp-head"><div class="insp-t"><small>인스펙터</small><b id="inspTarget">메트로놈</b></div>
+    <button class="ibtn" type="button" id="inspClose" aria-label="인스펙터 닫기" aria-controls="insp" title="인스펙터 닫기"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button></div>
+  <div class="insp-body" id="inspBody">
+    <details class="isec" id="inspNow" open><summary id="inspNowSum">지금</summary>
+      <dl class="kv" id="inspNowList">
+        <div><dt>곡</dt><dd id="inspNowSong"></dd></div>
+        <div><dt>키(추정)</dt><dd id="inspNowKey"></dd></div>
+        <div><dt>BPM</dt><dd id="inspNowBpm"></dd></div>
+        <div><dt>박자</dt><dd id="inspNowMeter"></dd></div>
+        <div><dt>위치</dt><dd id="inspNowPos"></dd></div>
+        <div><dt>속도</dt><dd id="inspNowSpeed"></dd></div>
+        <div><dt>반복 구간</dt><dd id="inspNowLoop"></dd></div>
+      </dl></details>
+    <details class="isec" id="inspAcc" hidden><summary id="inspAccSum">반주</summary><div class="isec-body" id="inspAccBody"></div></details>
+  </div>
+  <div class="insp-act" id="inspAct"><button class="btn sm" type="button" id="inspActAcc" aria-haspopup="dialog" aria-controls="accSheet" hidden>반주 설정 열기</button></div>
+</aside>
 </div>
 
 <div class="tp" id="transport" role="region" aria-label="재생 컨트롤"><div class="tp-in">
@@ -2566,7 +2661,13 @@ function renderSecStrip(){const pn=el('secPanel'),sc=song&&song.sections;if(!sc|
 el('secStrip').addEventListener('click',e=>{const c=e.target.closest('.secb');if(!c)return;const a=+c.dataset.a,b=+c.dataset.b;setLoopBars(a+1,b);seekTo(a*4)});
 /* ===== 반주 켜기: 엔진은 둘, 스위치는 하나. 꺼짐이면 재생바·Space 가 메트로놈(MT), 켜짐이면 곡 재생(S). 곡이 재생되면 반주는 켜짐, 메트로놈이 켜지면 반주는 꺼짐 ===== */
 const ACC={on:false,noRet:false};try{ACC.on=localStorage.getItem('pr-acc')==='1'}catch(e){}
-const accIsOpen=()=>el('accSheet').open;
+/* 5-A: 반주 설정은 ≥1024 에서 인스펙터 「반주」 구역(비모달), <1024 에서 시트 `#accSheet`(모달). 본문 `#accBody` 는 같은 DOM 을 옮길 뿐 복제하지 않는다(inspLayout). 열림 = 넓은 화면: 인스펙터가 보이고 「반주」 구역이 펼쳐짐 / 좁은 화면: 대화상자가 열림 */
+const mqI1=matchMedia('(min-width:1024px)'),mqI2=matchMedia('(min-width:768px)'),mqI3=matchMedia('(min-width:1280px)');
+const INSP={open:null,w:null,tmp:false}; /* open: null = 폭 기본값(≥1024 열림) · w: null = 폭 기본값(≥1280 320 · 1024–1279 280 · 768–1023 320) · tmp = 768–1023 겹침 패널(저장하지 않음) */
+try{const j=JSON.parse(localStorage.getItem('pr-insp')||'null');if(j&&typeof j==='object'){if(typeof j.open==='boolean')INSP.open=j.open;if(j.w!=null&&Number.isFinite(+j.w))INSP.w=Math.max(260,Math.min(480,Math.round(+j.w)))}}catch(e){}
+const inspSave=()=>{try{localStorage.setItem('pr-insp',JSON.stringify({open:INSP.open,w:INSP.w}))}catch(e){}};
+const inspShown=()=>document.body.dataset.insp==='open';
+function accIsOpen(){return mqI1.matches?(inspShown()&&el('inspAcc').open):el('accSheet').open}
 function accSet(on,save=true){on=!!on;const ch=ACC.on!==on;ACC.on=on;if(save){try{localStorage.setItem('pr-acc',on?'1':'0')}catch(e){}}
  document.body.dataset.acc=on?'1':'0';el('accOn').checked=on;el('mtStage').dataset.src=on?'song':'metro';
  if(ch){if(!on){if(S.playing)stop()}else if(MT.on)mtStop()} /* 켜면 메트로놈이 멈추고, 끄면 곡이 멈춘다(다른 엔진이 저절로 시작하지 않는다) */
@@ -2577,13 +2678,68 @@ function tpSync(){const b=el('play'),mt=metroMode(),on=mt?MT.on:S.playing;Icons.
  const sp=el('accSheetPlay');if(sp){sp.textContent=S.playing?'■ 정지':'▶ 재생';sp.setAttribute('aria-label',S.playing?'곡 정지':'곡 재생')}}
 /* 곡이 재생되면 반주는 켜짐(재생바·Space·대표 샘플 단추·수업·시트 어디서 시작해도) */
 {const _p=play,_s=stop;play=function(){if(!(sing&&sing.busy)&&!ACC.on)accSet(true);const r=_p.apply(this,arguments);tpSync();mtWake();return r};stop=function(){const r=_s.apply(this,arguments);tpSync();mtWake();return r}}
-/* 반주 설정 시트(모달). 열릴 때 뒤 화면은 inert 라 Tab 이 시트 안에서만 돈다 */
-function accOpen(focusMute){if(document.body.dataset.tab!=='practice')return false;const d=el('accSheet');if(!d.open){try{d.showModal()}catch(_){return false}}el('accBtn').setAttribute('aria-expanded','true');tpSync();
+/* 반주 설정 시트(모달, <1024). 열릴 때 뒤 화면은 inert 라 Tab 이 시트 안에서만 돈다. ≥1024 에서는 인스펙터 「반주」 구역을 열고(필요하면 인스펙터도 연다) 그 구역에 초점 */
+function accAria(){const b=el('accBtn'),w=mqI1.matches;b.setAttribute('aria-expanded',accIsOpen());
+ if(w){b.removeAttribute('aria-haspopup');b.setAttribute('aria-controls','inspAcc')}else{b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-controls','accSheet')}
+ const nb=el('nv-band');if(nb){if(w)nb.removeAttribute('aria-haspopup');else nb.setAttribute('aria-haspopup','dialog')}}
+function accOpen(focusMute){
+ if(mqI1.matches){inspShow(true,{keep:true});const d=el('inspAcc');d.hidden=false;d.open=true;accAria();tpSync();
+  if(focusMute){const b=document.querySelector('#stems .mute');if(b){b.scrollIntoView({block:'center'});b.focus();return true}}
+  try{el('inspAccSum').focus({preventScroll:true})}catch(_){}return true}
+ if(document.body.dataset.tab!=='practice')return false;const d=el('accSheet');if(!d.open){try{d.showModal()}catch(_){return false}}accAria();tpSync();
  if(focusMute){const b=document.querySelector('#stems .mute');if(b){b.scrollIntoView({block:'center'});b.focus()}}return true}
-function accClose(ret){const d=el('accSheet');if(d.open){ACC.noRet=ret===false;d.close()}el('accBtn').setAttribute('aria-expanded','false')}
-el('accSheet').addEventListener('close',()=>{el('accBtn').setAttribute('aria-expanded','false');if(!ACC.noRet){const b=el('accBtn');(b.offsetParent?b:el('tab-practice')).focus()}ACC.noRet=false});
+function accClose(ret){
+ if(mqI1.matches){const d=el('inspAcc'),had=d.contains(document.activeElement);d.open=false;accAria();
+  if(had&&ret!==false){const b=el('accBtn');try{(b.offsetParent?b:el('inspAccSum')).focus({preventScroll:true})}catch(_){}}return}
+ const d=el('accSheet');if(d.open){ACC.noRet=ret===false;d.close()}accAria()}
+el('accSheet').addEventListener('close',()=>{accAria();if(!ACC.noRet){const b=el('accBtn');(b.offsetParent?b:el('tab-practice')).focus()}ACC.noRet=false});
 el('accSheet').addEventListener('click',e=>{if(e.target===el('accSheet'))accClose()});
 el('accBtn').onclick=()=>accOpen();el('accClose').onclick=()=>accClose();el('accSheetPlay').onclick=()=>S.playing?stop():play();
+/* ---- 5-A 인스펙터 틀: 열림·너비·끌기·토글·겹침 패널·본문 이동 ---- */
+function inspWant(){if(!mqI2.matches)return false;return mqI1.matches?(INSP.open===null?true:INSP.open):INSP.tmp}
+function inspWidth(){const w1=mqI1.matches,d=mqI3.matches?320:w1?280:320,w=INSP.w==null?d:INSP.w,cap=Math.max(260,innerWidth-(w1?56+400:56+24));return Math.max(260,Math.min(480,cap,w))}
+function inspApply(){const want=inspWant(),w=inspWidth(),b=document.body,wide=mqI1.matches;
+ b.dataset.insp=want?'open':'closed';document.documentElement.style.setProperty('--inspW',w+'px');
+ const g=el('inspGrip');g.setAttribute('aria-valuenow',String(w));
+ const t=el('inspToggle'),lb=want?'인스펙터 닫기':'인스펙터 열기';t.setAttribute('aria-expanded',String(want));t.setAttribute('aria-label',lb);t.title=lb;
+ el('inspAcc').hidden=!wide;el('inspActAcc').hidden=wide||!mqI2.matches;accAria();if(window.INSPINIT){inspNowUpd();inspHead()}}
+/* on: 열기/닫기. 겹침 패널(768–1023)은 열면 패널 안(닫기 단추)으로 초점, 닫으면 토글로 되돌린다. keep = 초점을 건드리지 않음 */
+function inspShow(on,o={}){on=!!on;if(!mqI2.matches)return;const inside=el('insp').contains(document.activeElement);
+ if(mqI1.matches){INSP.open=on;inspSave()}else INSP.tmp=on;
+ inspApply();
+ if(!o.keep){if(on&&!mqI1.matches){try{el('inspClose').focus()}catch(_){}}else if(!on&&inside){try{el('inspToggle').focus()}catch(_){}}}}
+el('inspToggle').addEventListener('click',()=>inspShow(!inspShown()));
+el('inspClose').addEventListener('click',()=>inspShow(false));
+el('inspActAcc').addEventListener('click',()=>{inspShow(false,{keep:true});accOpen()});
+el('inspAcc').addEventListener('toggle',accAria);
+/* Esc: 겹침 패널은 닫고 토글로 초점 복귀 · 넓은 화면은 「반주」 구역 안에서 누르면 구역을 접고 초점을 #accBtn(없으면 구역 머리)으로 */
+el('insp').addEventListener('keydown',e=>{if(e.key!=='Escape'||e.defaultPrevented)return;
+ if(!mqI1.matches&&mqI2.matches){e.preventDefault();e.stopPropagation();inspShow(false);return}
+ if(mqI1.matches&&el('inspAcc').open&&el('inspAcc').contains(e.target)){e.preventDefault();e.stopPropagation();accClose()}});
+/* 너비 끌기·키보드(separator): 왼쪽 가장자리를 왼쪽으로 = 넓어짐. ←/→ 16px(←넓게 →좁게), Home/End = 260/480. 전역 단축키(← → 마디 이동)와 부딪치지 않게 전파를 막는다 */
+{const g=el('inspGrip');let drag=null;
+ const setW=(w,save)=>{INSP.w=Math.max(260,Math.min(480,Math.round(w)));inspApply();if(save)inspSave()};
+ g.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();drag={id:e.pointerId};try{g.setPointerCapture(e.pointerId)}catch(_){}g.classList.add('drag');document.body.style.userSelect='none'});
+ g.addEventListener('pointermove',e=>{if(!drag)return;setW(innerWidth-e.clientX,false)});
+ const end=e=>{if(!drag)return;drag=null;g.classList.remove('drag');document.body.style.userSelect='';try{g.releasePointerCapture(e.pointerId)}catch(_){}inspSave()};
+ g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);
+ g.addEventListener('keydown',e=>{const cur=inspWidth();let w=null;
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp')w=cur+16;else if(e.key==='ArrowRight'||e.key==='ArrowDown')w=cur-16;else if(e.key==='Home')w=260;else if(e.key==='End')w=480;
+  if(w==null)return;e.preventDefault();e.stopPropagation();setW(w,true)})}
+/* 본문 이동: ≥1024 = 인스펙터 「반주」 구역 · <1024 = 시트. 열린 채 경계를 넘으면 열린 채 따라간다(넓→좁: 시트를 열고, 좁→넓: 시트를 닫고 구역을 펼침). 초점이 본문 안에 있었으면 같은 요소로 되돌린다 */
+let inspMode=mqI1.matches;
+function inspLayout(){const wide=mqI1.matches,body=el('accBody'),host=wide?el('inspAccBody'):el('accSheetIn'),dlg=el('accSheet'),inWide=el('inspAccBody').contains(body);
+ if(wide===inWide){inspMode=wide;inspApply();return}
+ const ae=document.activeElement,had=ae&&ae!==document.body&&body.contains(ae)?ae:null,wasOpen=inWide?(inspShown()&&el('inspAcc').open):dlg.open;
+ if(!inWide&&dlg.open){ACC.noRet=true;dlg.close()}
+ host.appendChild(body);
+ if(wide){inspApply();if(wasOpen){INSP.open=true;inspSave();inspApply();el('inspAcc').open=true}}
+ else{el('inspAcc').open=false;inspApply();if(wasOpen&&document.body.dataset.tab==='practice'){try{dlg.showModal()}catch(_){}}}
+ if(had){try{had.focus({preventScroll:true})}catch(_){}}else if(wasOpen&&wide){try{el('inspAccSum').focus({preventScroll:true})}catch(_){}}
+ inspMode=wide;accAria()}
+for(const m of [mqI1,mqI2,mqI3]){if(m.addEventListener)m.addEventListener('change',inspLayout);else if(m.addListener)m.addListener(inspLayout)}
+addEventListener('resize',()=>{if(mqI1.matches===inspMode&&inspShown())inspApply()}); /* 경계를 넘는 중(폭 구간이 바뀐 뒤 change 알림 전)에는 건드리지 않는다: inspLayout 이 열림 상태를 읽기 전에 닫히면 안 된다 */
+inspLayout();
 el('accOn').onchange=()=>accSet(el('accOn').checked);
 el('recToPu').onclick=()=>{navTo('metro');accOpen()};
 window.accSet=accSet;window.accOpen=accOpen;window.accClose=accClose;window.ACC=ACC;
@@ -3053,7 +3209,7 @@ let ready=false;
 function songPanels(){const t=document.body.dataset.tab;document.body.dataset.sub=t==='upload'?songSub:'';document.querySelectorAll('#songNav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ssub===songSub));
  document.querySelectorAll('#tab-upload [data-ssp]').forEach(p=>{p.hidden=p.dataset.ssp!==songSub});el('tab-score').hidden=!(t==='upload'&&songSub==='analysis');sideSync()}
 function songSubSet(v,save=true){if(!Nav.SONG_SUBS.includes(v))v='pick';songSub=v;if(save){try{localStorage.setItem('pr-song-sub',v)}catch(e){}}if(v!=='analysis'){try{fuStop()}catch(_){}}songPanels();if(document.body.dataset.tab==='upload'&&v==='analysis')draw()}
-function showTab(t){if(!TABS.includes(t))t='practice';const prev=document.body.dataset.tab,sheet=accIsOpen(),fs=MT.fs;
+function showTab(t){if(!TABS.includes(t))t='practice';const prev=document.body.dataset.tab,sheet=el('accSheet').open,fs=MT.fs; /* 시트(<1024)만 화면을 떠나면 닫힌다. 인스펙터(≥1024)는 화면과 상관없이 그대로 */
  if(t!=='sing'){try{mpStop()}catch(_){}}
  if(sheet&&t!=='practice')accClose(false);if(fs&&t!=='practice')mtFull(false,true);if(prev==='practice'&&t!=='practice'&&MT.on)mtStop(); /* 시트·크게 보기·메트로놈은 메트로놈 화면 안의 것이다 */
  document.body.dataset.tab=t;for(const n of TABS){el('tab-'+n).hidden=n!==t;const tb=el('tabb-'+n);tb.setAttribute('aria-selected',n===t);tb.tabIndex=n===t?0:-1}
@@ -3219,6 +3375,18 @@ for(const id of ['undoBtn','redoBtn'])el(id).addEventListener('click',e=>{if(el(
 {const _ss=window.sideSoon;window.sideSoon=function(){_ss();pbSoon()}}
 window.PBINIT=true;pbSoon();pbUpd();tpMirror();
 App.on(()=>{pbUpd();tpMirror()});
+/* ---------- 5-A 인스펙터 「지금」 구역·머리. 값은 App.state() 와 App.on 알림으로만 채운다(가짜 값 없음). 재생 중 위치는 하단 플레이어 시각 갱신(draw 의 tpTimeUpd)에 얹는다. 구독자는 emit 하지 않는다 ---------- */
+function inspNowUpd(){if(!inspShown()||!el('inspNow').open)return;const st=App.state(),sp=st.speed;
+ setTxt(el('inspNowSong'),st.title);setTxt(el('inspNowKey'),st.key);setTxt(el('inspNowBpm'),String(Math.round(st.bpm)));setTxt(el('inspNowMeter'),st.meter);
+ setTxt(el('inspNowPos'),'마디 '+st.bar+' · '+st.beat+'박');setTxt(el('inspNowSpeed'),sp+'%'+(sp!==100?' · '+Math.round(st.bpmNow)+' BPM':''));
+ setTxt(el('inspNowLoop'),st.loopOn?st.loopA+'–'+st.loopB+'마디':'없음')}
+const INSP_SUBN={pick:'곡 고르기',analysis:'분석 보기',upload:'내 곡 올리기'},INSP_TABN={practice:'메트로놈',guide:'코드',rec:'녹음',sing:'청음'};
+function inspHead(){const t=document.body.dataset.tab,n=t==='upload'?(INSP_SUBN[songSub]||'곡'):(INSP_TABN[t]||'');setTxt(el('inspTarget'),n)}
+{const _t=tpTimeUpd;tpTimeUpd=function(sec){_t(sec);if(window.INSPINIT&&inspShown())inspNowUpd()}}
+el('inspNow').addEventListener('toggle',inspNowUpd);
+{const _sy=sideSync;sideSync=function(){_sy.apply(this,arguments);inspHead()}}
+App.on(()=>inspNowUpd());
+window.INSPINIT=true;inspHead();inspNowUpd();
 
 /* ---------- 시창·청음 탭 (sing.js). 마이크 소리는 음높이로만 계산하고 저장·전송하지 않는다. 신호 기반 판정 ---------- */
 Object.assign(sing,{lat:0,bars:4,genBars:4,src:'gen',rangeSong:null,range:[52,67],level:1,keyMode:'song',ex:[],track:[],t0:0,spb:.5,head:null,res:null,iv:0,liv:0,abort:null});
