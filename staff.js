@@ -93,7 +93,7 @@ const RST={w:'<rect x="-5" y="0" width="10" height="4" class="st-f"/>',h:'<rect 
 const CSS='.st-l{stroke:var(--text-muted,#666);stroke-width:1;fill:none}.st-s{stroke:currentColor;fill:none;stroke-width:1.2;stroke-linecap:round}.st-t{stroke:currentColor;fill:none;stroke-width:2}.st-f{fill:currentColor;stroke:none}.st-o{fill:none;stroke:currentColor;stroke-width:1.7}.st-g{color:var(--text,#111)}.st-g.ok{color:var(--ok,#1d7a42)}.st-g.bad{color:var(--warn,#a15c08)}.st-g.none{color:var(--text-muted,#666)}.st-g.cur{color:var(--accent,#0b6bcb)}.st-c{fill:var(--accent,#0b6bcb);opacity:.14}.st-x{font:11px "JetBrains Mono",monospace;fill:var(--text-muted,#666);text-anchor:middle}.st-ch{font:700 13px "JetBrains Mono",monospace;fill:var(--text,#111);text-anchor:start}.st-ln{font:700 9px "JetBrains Mono",monospace;fill:var(--accent,#0b6bcb)}.st-8{font:italic 700 12px sans-serif;fill:var(--text,#111)}.st-ob{fill:none;stroke:var(--text,#111);stroke-width:1;stroke-dasharray:3 2}.st-v{font:700 12px sans-serif;text-anchor:middle;fill:currentColor}.st-n{font:700 17px sans-serif;text-anchor:middle;fill:var(--text,#111)}.st-tp{font:italic 700 12px sans-serif;text-anchor:middle;fill:var(--text,#111)}';
 const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const VG={ok:'✓',hi:'↑',lo:'↓',oct:'8',none:'–'};
-function svg(lay,o={}){const pl=place(lay,o),mk=o.marks||{},lb=o.labels,hasV=!!(mk.v&&mk.v.length),yv=mk.v||[],P=[],r1=x=>Math.round(x*10)/10;let Y=0,nh=0;
+function svg(lay,o={}){const pl=place(lay,o),mk=o.marks||{},lb=o.labels,hasV=!!(mk.v&&mk.v.length),yv=mk.v||[],P=[],r1=x=>Math.round(x*10)/10;let Y=0,nh=0;const BR=[];
  const nbar=lay.bars.length;lay.bars.forEach(b=>b.items.forEach(it=>{if(it.k==='n'&&!it.tiePrev)nh++}));
  for(const s of pl.systems){const its=s.bars.flatMap(b=>b.items).filter(x=>x.k==='n');let te=18,be=lay.clef==='treble8'?26:14;
   for(const n of its){const off=n.step-lay.bstep;te=Math.max(te,n.dir==='u'?off*4+28-32:off*4+6-32);be=Math.max(be,n.dir==='d'?-off*4+28:-off*4+6)}
@@ -132,8 +132,9 @@ function svg(lay,o={}){const pl=place(lay,o),mk=o.marks||{},lb=o.labels,hasV=!!(
    g+=`<path class="st-s" style="color:var(--text,#111)" d="${q}"/><path class="st-t" style="color:var(--text,#111);stroke-width:4" d="M${r1(a.sx-.6)} ${r1(by+th/2)}H${r1(z.sx+.6)}"/>`;
    B.m.forEach((m,j)=>{if(m.it.u!==1)return;const nx=B.m[j+1],pv=B.m[j-1];let xa=m.sx,xb;if(nx&&nx.it.u===1)xb=nx.sx;else if(pv&&pv.it.u===1)return;else xb=nx?m.sx+7:m.sx-7;
     g+=`<path class="st-t" style="color:var(--text,#111);stroke-width:3" d="M${r1(Math.min(xa,xb))} ${r1(by+(up?6.5:-6.5))}H${r1(Math.max(xa,xb))}"/>`})}
+  {const y1=yb+be+(lb?16:0)+(hasV?16:0),si=pl.systems.indexOf(s);for(const b of s.bars)BR.push({b:b.b,sys:si,x:b.x,w:b.w,y:r1(Y0),h:r1(y1-Y0)})}
   P.push(`<g>${g}</g>`);Y=yb+be+(lb?16:0)+(hasV?16:0)+4}
- const H=Math.ceil(Y)+4,lab=o.label||`오선보: ${nbar}마디, 음 ${lay.count}개`;
+ const H=Math.ceil(Y)+4,lab=o.label||`오선보: ${nbar}마디, 음 ${lay.count}개`;if(o.out){o.out.bars=BR;o.out.W=pl.W;o.out.H=H}
  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${pl.W} ${H}" width="100%" role="img" aria-label="${lab}" data-notes="${nh}" style="display:block;max-width:${pl.W}px"><style>${CSS}</style>${P.join('')}</svg>`}
 function nextX(s,b,it){const a=b.items,i=a.indexOf(it);for(let j=i+1;j<a.length;j++)if(a[j].k==='n'&&a[j].i===it.i)return a[j].x;const bi=s.bars.indexOf(b),nb=s.bars[bi+1];if(nb)for(const x of nb.items)if(x.k==='n'&&x.i===it.i)return x.x;return null}
 function render(el,lay,o){const h=svg(lay,o);if(el){el.innerHTML=h;return h}return h}
@@ -178,7 +179,7 @@ function placeGrand(lay,o={}){const W=o.width||640,M=16,hd=f=>30+lay.key.n*7+(f?
    bs.push({b,x:bx,w:bw,cols,t:mv(lay.bars[b].t),b2:mv(lay.bars[b].b),chords:chordX(lay.bars[b].chords||[],cols,bx,bw)});x+=pre[b].nat*f}
   sys.push({first,x0:M,hdr:h,x1:Math.round(x*10)/10,bars:bs});i=j}
  return {W,systems:sys}}
-function svgGrand(lay,o={}){const pl=placeGrand(lay,o),P=[],r1=x=>Math.round(x*10)/10;let Y=0,nh=0;const nbar=lay.bars.length;
+function svgGrand(lay,o={}){const pl=placeGrand(lay,o),P=[],r1=x=>Math.round(x*10)/10;let Y=0,nh=0;const BR=[];const nbar=lay.bars.length;
  lay.bars.forEach(b=>['t','b'].forEach(k=>b[k].forEach(it=>{if(it.k==='n'&&!it.tiePrev)nh+=it.notes.length})));
  for(const s of pl.systems){const bk=b=>({t:b.t,b:b.b2}),ext=k=>{let te=18,be=14;for(const b of s.bars)for(const it of bk(b)[k]){if(it.k!=='n')continue;const hi=it.notes[it.notes.length-1].step-GST[k].bs,lo=it.notes[0].step-GST[k].bs;te=Math.max(te,it.dir==='u'?hi*4+28-32:hi*4+6-32);be=Math.max(be,it.dir==='d'?-lo*4+28:-lo*4+6)}return [te,be]};
   const [tet,bet]=ext('t'),[teb,beb]=ext('b'),crow=chordRow(s),CZ=crow.length?18:0,Y0=Y;Y+=CZ;const ybs={t:Y+tet+8+32};ybs.b=ybs.t+bet+teb+8+32;const topT=ybs.t-32,x0=s.x0,x1=s.x1;let g='';
@@ -211,9 +212,13 @@ function svgGrand(lay,o={}){const pl=placeGrand(lay,o),P=[],r1=x=>Math.round(x*1
     B.m.forEach((m,j)=>{if(m.it.u!==1)return;const nx=B.m[j+1],pv=B.m[j-1];let xa=m.sx,xb;if(nx&&nx.it.u===1)xb=nx.sx;else if(pv&&pv.it.u===1)return;else xb=nx?m.sx+7:m.sx-7;
      g+=`<path class="st-t" style="color:var(--text,#111);stroke-width:3" d="M${r1(Math.min(xa,xb))} ${r1(by+(up?6.5:-6.5))}H${r1(Math.max(xa,xb))}"/>`})}}
   const lastS=s===pl.systems[pl.systems.length-1];for(const bar of s.bars){const bx=r1(bar.x+bar.w),fin=lastS&&bar===s.bars[s.bars.length-1];g+=fin?`<path class="st-s" style="color:var(--text,#111)" d="M${bx-4} ${topT}V${yb2}"/><path class="st-t" style="color:var(--text,#111)" d="M${bx} ${topT}V${yb2}"/>`:`<path class="st-s st-bl" style="color:var(--text,#111)" d="M${bx} ${topT}V${yb2}"/>`}
+  {const si=pl.systems.indexOf(s);for(const b of s.bars)BR.push({b:b.b,sys:si,x:b.x,w:b.w,y:r1(Y0),h:r1(yb2+beb-Y0)})}
   P.push(`<g class="st-sys">${g}</g>`);Y=yb2+beb+4}
- const H=Math.ceil(Y)+4,lab=o.label||`큰보표: ${nbar}마디, 음 ${lay.count}개`;
+ const H=Math.ceil(Y)+4,lab=o.label||`큰보표: ${nbar}마디, 음 ${lay.count}개`;if(o.out){o.out.bars=BR;o.out.W=pl.W;o.out.H=H}
  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${pl.W} ${H}" width="100%" role="img" aria-label="${lab}" data-notes="${nh}" data-grand="1" style="display:block;max-width:${pl.W}px"><style>${CSS}</style>${P.join('')}</svg>`}
 function gNext(its,ix,s,bar,k){for(let j=ix+1;j<its.length;j++)if(its[j].k==='n')return its[j].x;const nb=s.bars[s.bars.indexOf(bar)+1];if(nb)for(const it of (k==='t'?nb.t:nb.b2))if(it.k==='n')return it.x;return null}
-const api={hands,grand,placeGrand,svgGrand,keyName,keyLabel,ledgerOf,layout,place,svg,render,keySig,spell,split,beamGroups,chordRow,rests:(a,z)=>split(a,z-a,true)};
+/* 마디별 그려진 자리(5-C, 순수 함수): lay 가 layout()이면 단선율, grand()이면 큰보표. 돌려주는 값 = {bars:[{b,sys,x,y,w,h}], W, H}. b = 창 안 마디 번호(0부터, lay.bars 와 같은 순서),
+   sys = 줄(시스템) 번호, x·w = 그 마디의 가로 범위, y·h = 그 줄의 세로 범위(코드 기호 줄 포함), 모두 SVG viewBox 좌표(svg()의 width 옵션 기준). svg()·svgGrand()가 그릴 때 같은 값을 o.out 에 채우므로 그림과 어긋나지 않는다 */
+function barRects(lay,o={}){const out={bars:[],W:0,H:0};(lay&&lay.grand?svgGrand:svg)(lay,{...o,out});return out}
+const api={barRects,hands,grand,placeGrand,svgGrand,keyName,keyLabel,ledgerOf,layout,place,svg,render,keySig,spell,split,beamGroups,chordRow,rests:(a,z)=>split(a,z-a,true)};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Staff=api})(typeof window!=='undefined'?window:globalThis);

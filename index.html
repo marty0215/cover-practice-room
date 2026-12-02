@@ -918,6 +918,7 @@ body:not([data-tab=practice]) #onb{display:none}
 :is(.h-songs,.songpop) .songmore{border-radius:var(--r-sm);width:auto;max-width:12rem}
 :is(.h-songs,.songpop) .lg{display:none}:is(.h-songs,.songpop) .sm{display:inline}
 body:not([data-tab=upload]) .stage{display:none} /* 히어로(곡 이름·곡 고르기)는 곡 탭에서만 */
+body[data-tab=upload][data-sub=analysis] .stage{display:none} /* 악보 스튜디오는 작업 영역 — 히어로 없음(5-C) */
 @media(max-width:767px){body[data-tab=upload]:not([data-sub=pick]) .stage{display:none}.h-lede,.h-tags,.h-songs{display:none}}
 @media(min-width:768px){
  html{scroll-padding-top:calc(var(--dockB,150px) + 8px)} /* 위에 붙는 코드 띠 아래로 스크롤해 가리지 않게 */
@@ -1069,6 +1070,68 @@ body[data-tab=practice][data-acc="0"] :is(#home,.now,.scrub),body[data-tab=pract
 @media(min-width:768px) and (max-width:1099px){:root{--bsHead:176px}}
 @media(min-width:768px) and (max-width:1439px){.bs-hint{display:none}}
 @media(prefers-reduced-motion:reduce){.bs-grip::after{transition:none}}
+/* ── 5-C 악보 스튜디오(#song/analysis = #tab-score). ≥768: 위 = 오선보(아이보리 .paper), 아래 = 피아노롤, 가운데 = 끌 수 있는 분할 막대(값 = 위 칸 %, 20–80, pr-split-score). <768 은 지금 배치(롤 → 오선보 접기) 그대로.
+   마디 누르기·끌기 단추(.scb)는 오선보 SVG 위에 겹친 투명 단추(자리는 Staff.svg 의 out.bars 퍼센트). 아이보리 위 색은 .paper 가 다시 정의한 토큰만 쓴다 ── */
+.sc-split{display:flex;flex-direction:column}
+.sc-bot{order:-1}
+.sc-grip,.sc-printhead{display:none}
+.sc-wrap{position:relative;max-width:100%;margin:0 auto}
+.sc-wrap:has(svg:not([data-notes])){min-height:0}
+.sc-bars{position:absolute;inset:0;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.scb{position:absolute;display:block;margin:0;padding:0;min-width:0;min-height:0;border:0;border-radius:0;background:transparent;cursor:pointer;-webkit-appearance:none;appearance:none}
+.scb:focus-visible{outline:2px solid var(--paper-accent);outline-offset:-2px;z-index:2}
+.scb.cur{background:var(--paper-sel);box-shadow:inset 0 0 0 2px var(--paper-accent)}
+.scb.inl{background:var(--paper-sel);box-shadow:inset 0 -4px 0 var(--paper-accent)}
+.scb.cur.inl{box-shadow:inset 0 0 0 2px var(--paper-accent),inset 0 -4px 0 var(--paper-accent)}
+.scb.drg{background:rgba(68,83,184,.22)}
+.sc-bars.looping .scb:not(.inl):not(.drg):not(.cur){background:rgba(244,242,237,.62)}
+.sc-keys{flex:1 1 auto;min-width:0}
+#neBar .btn .ic,#neBar .btn.sm .ic{margin-right:.35em}
+#neTools .ibtn:disabled{opacity:.4;cursor:default}
+.sc-print .ic{margin-right:.35em}
+@media(min-width:768px){
+ .sc-split{--scTop:56%;height:clamp(420px,calc(100vh - var(--plH,60px) - var(--tpH,110px) - 100px),920px);height:clamp(420px,calc(100dvh - var(--plH,60px) - var(--tpH,110px) - 100px),920px);margin-top:var(--s2);border:1px solid var(--line);border-radius:var(--r-md);background:var(--bg);overflow:hidden}
+ .sc-top{order:0;flex:0 0 var(--scTop);min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;--paper:#F4F2ED;background:var(--paper)}
+ .sc-grip{order:1;flex:none;position:relative;display:block;height:9px;z-index:3;cursor:row-resize;touch-action:none;background:var(--side);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+ .sc-grip::after{content:"";position:absolute;left:50%;top:50%;width:36px;height:3px;margin:-1.5px 0 0 -18px;border-radius:2px;background:var(--line-strong);transition:background var(--dur-2)}
+ @media(hover:hover){.sc-grip:hover::after{background:var(--text-2)}}
+ .sc-grip:focus-visible{outline:none}
+ .sc-grip:focus-visible::after,.sc-grip.drag::after{background:var(--accent);width:56px;margin-left:-28px}
+ .sc-bot{order:2;flex:1 1 0;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;background:var(--surface)}
+ .sc-bot .rollwrap{border:0;border-radius:0}
+ .sc-bot .legend{margin:0;padding:var(--s2) var(--s3)}
+ #scStaffPanel{margin:0;padding:0;border:0;border-radius:0;background:transparent;display:block}
+ #scStaffPanel>summary{display:none}
+ .sc-ctl{position:sticky;top:0;z-index:3;display:flex;flex-wrap:wrap;gap:var(--s1) var(--s4);align-items:center;padding:var(--s2) var(--s3);background:var(--bg);border-bottom:1px solid var(--line)}
+ .sc-ctl>div{margin:0!important}
+ .sc-ctl .stopt{flex:0 0 auto}
+ .sc-ctl .stopt small{display:none}
+ .sc-note{flex:0 0 auto}
+ .sc-note>summary{min-height:32px;display:flex;align-items:center}
+ .sc-note[open]{flex:1 1 100%;order:9}
+ .sc-ctl #scStKey{margin:0!important}
+ .sc-ctl .sc-printnote{margin-left:auto}
+ #scStaffBox{margin:0;border:0;border-radius:0;min-height:140px}
+ .sc-printnote{flex:0 1 auto;font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){.sc-grip::after{transition:none}}
+/* 인쇄: 오선보만, 흰 바탕. 셸·사이드바·플레이어·인스펙터·툴바·롤을 숨긴다. 마디 단추는 화면 전용 */
+@media print{
+ @page{margin:12mm}
+ html{background:#fff!important}
+ html,body[data-tab=upload][data-sub=analysis],body[data-tab=upload][data-sub=analysis] .app,body[data-tab=upload][data-sub=analysis] .content,body[data-tab=upload][data-sub=analysis] main,body[data-tab=upload][data-sub=analysis] .tabpanel,body[data-tab=upload][data-sub=analysis] #tab-upload>.in,body[data-tab=upload][data-sub=analysis] #tab-score,body[data-tab=upload][data-sub=analysis] #scSplit,body[data-tab=upload][data-sub=analysis] #scTop,body[data-tab=upload][data-sub=analysis] #scStaffPanel{display:block!important;position:static!important;height:auto!important;max-height:none!important;overflow:visible!important;margin:0!important;padding:0!important;border:0!important;background:#fff!important;color:#000!important;max-width:none!important;width:auto!important;box-shadow:none!important}
+ body[data-tab=upload][data-sub=analysis] .side,body[data-tab=upload][data-sub=analysis] .projbar,body[data-tab=upload][data-sub=analysis] .onb,body[data-tab=upload][data-sub=analysis] .plans,body[data-tab=upload][data-sub=analysis] .stage,body[data-tab=upload][data-sub=analysis] .dock,body[data-tab=upload][data-sub=analysis] #lessonBar,body[data-tab=upload][data-sub=analysis] .tp,body[data-tab=upload][data-sub=analysis] #transport,body[data-tab=upload][data-sub=analysis] #insp,body[data-tab=upload][data-sub=analysis] .sheet,body[data-tab=upload][data-sub=analysis] dialog,body[data-tab=upload][data-sub=analysis] #tipPop,body[data-tab=upload][data-sub=analysis] footer,body[data-tab=upload][data-sub=analysis] #err,body[data-tab=upload][data-sub=analysis] #swNote,body[data-tab=upload][data-sub=analysis] .tabpanel[hidden]{display:none!important}
+ body[data-tab=upload][data-sub=analysis] #tab-upload>.in>:not(#tab-score),body[data-tab=upload][data-sub=analysis] #tab-score>:not(#scSplit),body[data-tab=upload][data-sub=analysis] #scSplit>:not(#scTop),body[data-tab=upload][data-sub=analysis] #scTop>:not(#scPrintHead):not(#scStaffPanel),body[data-tab=upload][data-sub=analysis] #scStaffPanel>summary,body[data-tab=upload][data-sub=analysis] #scStaffPanel>:not(#scStaffBox):not(.sc-ctl){display:none!important}
+ body[data-tab=upload][data-sub=analysis] .sc-ctl{display:block!important;padding:0!important;border:0!important;background:#fff!important;position:static!important}
+ body[data-tab=upload][data-sub=analysis] .sc-ctl>:not(#scStKey){display:none!important}
+ body[data-tab=upload][data-sub=analysis] .sc-ctl #scStKey{display:block!important;margin:0 0 4mm!important;color:#000!important;font-size:11pt}
+ body[data-tab=upload][data-sub=analysis] #scPrintHead{display:block!important;margin:0 0 2mm!important;color:#000!important;font-size:14pt}
+ body[data-tab=upload][data-sub=analysis] #scStaffBox.paper{--paper:#fff;background:#fff!important;border:0!important;overflow:visible!important;margin:0!important;padding:0!important;min-height:0!important}
+ body[data-tab=upload][data-sub=analysis] #scStaffBox .sc-wrap,body[data-tab=upload][data-sub=analysis] #scStaffBox svg{max-width:none!important;width:100%!important}
+ body[data-tab=upload][data-sub=analysis] .sc-bars{display:none!important}
+ body[data-tab=upload][data-sub=analysis]{background:#fff!important;color:#000!important}
+ body[data-tab=upload][data-sub=analysis] #tab-score[hidden]{display:none!important}
+}
 </style>
 </head>
 <body>
@@ -1548,15 +1611,20 @@ body[data-tab=practice][data-acc="0"] :is(#home,.now,.scrub),body[data-tab=pract
 </div>
   <section class="subpanel" id="tab-score" aria-labelledby="hAna" data-ssp="analysis" hidden>
   
-  <div class="head"><div class="head-t"><h2 id="hAna">분석 보기 · 지금 들리는 음이 어떤 음인지</h2><nav class="head-go" aria-label="관련 화면"><a class="btn sm" href="#chord">코드 진행</a><a class="btn sm" href="#rec">녹음</a></nav></div><p class="muted small">재생 위치가 선 위를 따라 움직입니다. 마디를 누르면 그 마디의 음과 드럼 패턴이 아래에 풀려 나옵니다.</p></div>
+  <div class="head"><div class="head-t"><h2 id="hAna">악보 스튜디오</h2><nav class="head-go" aria-label="관련 화면"><a class="btn sm" href="#band">반주 스튜디오</a><a class="btn sm" href="#rec">보컬 스튜디오</a></nav></div><p class="muted small">지금 들리는 음을 오선보와 피아노롤로 봅니다(신호 기반 추정). 마디를 누르면 그 마디로 이동하고, 끌면 그 구간을 반복합니다(Shift+누르기 · Shift+Enter = 구간 늘리기).</p></div>
   <div class="toolbar" role="toolbar" aria-label="채보 보기 설정"><div class="row"><button class="btn sm" id="vPrev">◀ 이전</button><span class="mono small" id="vRange"></span><button class="btn sm" id="vNext">다음 ▶</button></div><div class="seg" id="vLen" role="group" aria-label="보이는 마디 수"><button aria-pressed="false" data-n="4">4마디</button><button aria-pressed="true" data-n="8">8마디</button><button aria-pressed="false" data-n="16">16마디</button></div><div class="row tb-end"><label class="tgl"><input type="checkbox" id="vNames"><span>음이름</span></label><label class="tgl" title="재생 위치를 따라 화면이 넘어갑니다"><input type="checkbox" id="vFollow" checked><span>재생 따라가기</span></label></div></div>
-  <div class="toolbar" id="neBar" role="toolbar" aria-label="음 고치기"><button class="btn sm" id="neOn" type="button" aria-pressed="false">음 고치기</button><div class="seg" id="neLayer" role="group" aria-label="고칠 층"></div><span class="legend" style="margin:0"><span class="bx" id="neCount" style="--c:var(--edit)">고친 음 0개</span></span><button class="btn sm" id="neRevert" type="button" title="이 층을 자동 채보 결과로 되돌립니다(되돌리기로 취소 가능)">원래대로</button></div>
-  <div class="toolbar" id="neTools" role="toolbar" aria-label="음 고치기 도구" hidden><button class="btn sm" id="neUndo" type="button">되돌리기</button><button class="btn sm" id="neRedo" type="button">다시하기</button><button class="btn sm" id="neDel" type="button">지우기</button><button class="btn sm" id="neAdd" type="button" title="재생 위치에 음을 넣습니다">음 넣기</button><button class="btn sm" id="nePrev" type="button">◀ 이전 음</button><button class="btn sm" id="neNext" type="button">다음 음 ▶</button><label class="small muted">길이 <select class="nesel" id="neLen" aria-label="새 음 길이"><option value="0.25">16분</option><option value="0.5">8분</option><option value="1" selected>1박</option><option value="2">2박</option><option value="3">3박</option><option value="4">4박</option></select></label></div>
+  <div class="toolbar" id="neBar" role="toolbar" aria-label="음 고치기"><button class="btn sm" id="neOn" type="button" aria-pressed="false"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-pencil"/></svg><span>음 고치기</span></button><div class="seg" id="neLayer" role="group" aria-label="고칠 층"></div><span class="legend" style="margin:0"><span class="bx" id="neCount" style="--c:var(--edit)">고친 음 0개</span></span><button class="btn sm" id="neRevert" type="button" title="이 층을 자동 채보 결과로 되돌립니다(되돌리기로 취소 가능)"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-rotate-ccw"/></svg><span>원래대로</span></button></div>
+  <div class="toolbar" id="neTools" role="toolbar" aria-label="음 고치기 도구" hidden><button class="ibtn" id="neUndo" type="button" aria-label="되돌리기" title="되돌리기 (Ctrl+Z)"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-undo-2"/></svg></button><button class="ibtn" id="neRedo" type="button" aria-label="다시하기" title="다시하기 (Ctrl+Y)"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-redo-2"/></svg></button><button class="ibtn" id="neDel" type="button" aria-label="지우기" title="지우기 (Delete)"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-trash-2"/></svg></button><button class="ibtn" id="neAdd" type="button" aria-label="음 넣기" title="재생 위치에 음 넣기"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg></button><button class="ibtn" id="nePrev" type="button" aria-label="이전 음" title="이전 음"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron-left"/></svg></button><button class="ibtn" id="neNext" type="button" aria-label="다음 음" title="다음 음"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron-right"/></svg></button><label class="small muted">길이 <select class="nesel" id="neLen" aria-label="새 음 길이"><option value="0.25">16분</option><option value="0.5">8분</option><option value="1" selected>1박</option><option value="2">2박</option><option value="3">3박</option><option value="4">4박</option></select></label><span class="small muted sc-keys" id="neKeys">롤에서 1–6 = 길이 · A–G = 음 넣기 · ↑↓ = 반음</span></div>
   <p class="note" id="neMsg" role="status" aria-live="polite" style="margin-top:0"></p>
   <details class="help" id="neHelp"><summary>도움말 · 음 고치기</summary><p>자동으로 받아 적은 음이 틀리면 고칠 층(보컬 멜로디 또는 채보 음)을 고르고 「음 고치기」를 켜세요. 빈 칸을 누르면 음이 들어가고(16분 칸에 맞춤), 음을 누르면 선택됩니다. 선택한 음을 끌면 옮겨지고, 오른쪽 끝을 끌면 길이가 바뀝니다. 키보드는 롤에 초점을 둔 채 ↑↓ 반음, ←→ 16분, Shift 와 함께 쓰면 옥타브·1박, Delete 로 지우기, Ctrl+Z 되돌리기입니다. 스텝 입력(롤에 초점): 숫자 1–6 으로 길이(16분·8분·4분·2분·점2분·온음표)를 고르고, A–G 를 누르면 고른 음 뒤(고른 음이 없으면 점선 커서, 처음엔 재생 위치)에 그 글자의 음(가까운 옥타브, 제자리음)이 들어갑니다. ↑↓ 반음, Ctrl/Cmd+↑↓ 옥타브, Backspace 지우기. 이 키들은 음 고치기를 켜고 롤에 초점이 있을 때만 전역 단축키(1–4 파트 끄기 등)보다 앞서 쓰입니다. 보컬 멜로디는 한 줄이라 겹치면 앞 음이 잘립니다. 고친 음은 윤곽선으로 표시되고, 따라 부르기·시창(현재 곡)·MIDI 내보내기·저장 분석에 그대로 쓰입니다. 코드 추정은 바뀌지 않습니다.</p></details>
+  <div class="sc-split" id="scSplit">
+   <div class="sc-top" id="scTop"><div class="sc-printhead" id="scPrintHead"><b id="scPrintTitle"></b></div>
+  <details class="panel fu" id="scStaffPanel"><summary class="sh">오선보로 보기 (선택)</summary><div class="sc-ctl"><details class="help sc-note"><summary>오선보 안내</summary><p class="muted small" style="margin:.4rem 0">지금 보이는 마디를 오선보로 그립니다. 멜로디는 단선율(겹친 음은 가장 높은 음만), 코드 반주 파트(연습곡은 건반, 대표 샘플은 코드(스탭))는 큰보표(같은 때 시작한 음을 화음으로, 가운데 도 기준 양손)입니다. 신호 기반 추정입니다.</p></details><div class="row small" id="swBox" hidden style="gap:.3rem .6rem;margin:.2rem 0;align-items:center"><span id="swTxt" role="status"></span><button class="btn sm" id="swYes" type="button">셋잇단 격자로 맞추기</button><button class="btn sm" id="swNo" type="button">그대로 두기</button><button class="btn sm" id="swUndo" type="button" hidden>직선 격자로 되돌리기</button></div><div class="row small" id="scStaffOpts" style="gap:.3rem 1rem;margin:.2rem 0"><div class="stopt"><label class="tgl"><input type="checkbox" id="scStMinor"><span>단조로 보기</span></label><small class="muted">같은 조표의 단조 이름으로 표시</small></div><div class="stopt"><label class="tgl"><input type="checkbox" id="scStLed"><span>덧줄 번호 보기</span></label><small class="muted">덧줄이 2개 이상인 음에 몇 번째 덧줄인지 표시(멜로디만)</small></div><div class="stopt"><label class="tgl"><input type="checkbox" id="scSt8"><span>높은 음 8va/8vb로 보기</span></label><small class="muted">덧줄이 5개 넘는 마디를 한 옥타브 옮겨 적고 8va/8vb 표시(멜로디만)</small></div></div><div class="row small" style="gap:.3rem .6rem;margin:.2rem 0;align-items:center"><span class="lb">층</span><div class="seg" id="scStLayer" role="group" aria-label="오선보 층"><button type="button" aria-pressed="true" data-l="mel">멜로디</button><button type="button" aria-pressed="false" data-l="keys" aria-describedby="scStLayerNote">건반 (큰보표)</button></div><span class="muted small" id="scStLayerNote" hidden>이 곡에는 건반 파트가 없어 큰보표로 볼 수 없습니다.</span></div><p class="small" id="scStKey" style="margin:.1rem 0 .3rem"></p><span class="small muted sc-printnote" id="scPrintNote">인쇄 창에서 「PDF로 저장」을 고르면 파일이 됩니다(브라우저 기능을 쓰세요).</span><button class="btn sm sc-print" id="scPrint" type="button" title="지금 보이는 마디를 인쇄합니다. PDF 파일이 필요하면 인쇄 창에서 PDF로 저장을 고르세요"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-printer"/></svg><span>인쇄·PDF</span></button></div><div class="sroll stbox paper" id="scStaffBox"><div class="sc-wrap" id="scWrap"><div id="scStaff"></div><div class="sc-bars" id="scBars" role="group" aria-label="오선보 마디. 누르면 그 마디로 이동, 끌면 구간 반복, Shift와 함께 누르면 구간 늘리기"></div></div></div></details></div>
+   <div class="sc-grip" id="scGrip" role="separator" aria-orientation="horizontal" aria-label="오선보와 피아노롤 높이 조절" aria-controls="scTop scBot" aria-valuemin="20" aria-valuemax="80" aria-valuenow="56" tabindex="0"></div>
+   <div class="sc-bot" id="scBot">
   <div class="rollwrap" tabindex="0" role="region" aria-label="채보 롤 (가로로 스크롤)"><canvas class="cv" id="roll" width="1200" height="520" role="img" aria-label="채보 롤: 파트별 음 위치와 재생 위치. 같은 내용을 아래 마디 상세 표와 글로 볼 수 있습니다" aria-describedby="bardetail"></canvas></div>
-  <div class="legend" id="legend"></div>
-  <details class="panel fu" id="scStaffPanel"><summary class="sh">오선보로 보기 (선택)</summary><p class="muted small" style="margin:.4rem 0">지금 보이는 마디를 오선보로 그립니다. 멜로디는 단선율(겹친 음은 가장 높은 음만), 코드 반주 파트(연습곡은 건반, 대표 샘플은 코드(스탭))는 큰보표(같은 때 시작한 음을 화음으로, 가운데 도 기준 양손)입니다. 신호 기반 추정입니다.</p><div class="row small" id="swBox" hidden style="gap:.3rem .6rem;margin:.2rem 0;align-items:center"><span id="swTxt" role="status"></span><button class="btn sm" id="swYes" type="button">셋잇단 격자로 맞추기</button><button class="btn sm" id="swNo" type="button">그대로 두기</button><button class="btn sm" id="swUndo" type="button" hidden>직선 격자로 되돌리기</button></div><div class="row small" id="scStaffOpts" style="gap:.3rem 1rem;margin:.2rem 0"><div class="stopt"><label class="tgl"><input type="checkbox" id="scStMinor"><span>단조로 보기</span></label><small class="muted">같은 조표의 단조 이름으로 표시</small></div><div class="stopt"><label class="tgl"><input type="checkbox" id="scStLed"><span>덧줄 번호 보기</span></label><small class="muted">덧줄이 2개 이상인 음에 몇 번째 덧줄인지 표시(멜로디만)</small></div><div class="stopt"><label class="tgl"><input type="checkbox" id="scSt8"><span>높은 음 8va/8vb로 보기</span></label><small class="muted">덧줄이 5개 넘는 마디를 한 옥타브 옮겨 적고 8va/8vb 표시(멜로디만)</small></div></div><div class="row small" style="gap:.3rem .6rem;margin:.2rem 0;align-items:center"><span class="lb">층</span><div class="seg" id="scStLayer" role="group" aria-label="오선보 층"><button type="button" aria-pressed="true" data-l="mel">멜로디</button><button type="button" aria-pressed="false" data-l="keys" aria-describedby="scStLayerNote">건반 (큰보표)</button></div><span class="muted small" id="scStLayerNote" hidden>이 곡에는 건반 파트가 없어 큰보표로 볼 수 없습니다.</span></div><p class="small" id="scStKey" style="margin:.1rem 0 .3rem"></p><div class="sroll stbox paper" id="scStaffBox"><div id="scStaff"></div></div></details>
+  <div class="legend" id="legend"></div></div>
+  </div>
   <details class="panel fu" id="fuPanel"><summary class="sh">마이크로 따라 부르기 (선택)</summary><div class="fubody"><div class="row"><label class="chk"><input type="checkbox" id="fuOn"><span>마이크로 따라 부르기</span></label><label class="chk" title="체크하면 한 옥타브 위·아래로 불러도 맞은 것으로 셉니다"><input type="checkbox" id="fuFold" checked><span>옥타브 무시</span></label><label class="chk" title="지금 코드의 구성음(근음·3·5·7)에 ±50 cent 안이면 초록으로 칠합니다"><input type="checkbox" id="fuTone"><span>코드 구성음으로 색칠</span></label><span class="legend" style="margin:0"><span class="ln" style="--c:var(--loop)">내 음높이</span></span><span class="legend" id="fuToneLg" style="margin:0" hidden><span class="ln" style="--c:var(--ok)">구성음 안</span><span class="ln" style="--c:var(--text-muted)">밖</span></span></div>
     <div class="tuner" id="tuner"><span class="tn" id="tuNote" aria-hidden="true">–</span><div class="tbar" id="tuBar" aria-hidden="true"><i id="tuNeedle"></i></div><span class="tc" id="tuTxt">마이크가 꺼져 있습니다.</span></div>
     <p class="note" id="fuMsg" role="status" style="margin:0">멜로디(채보 윗선)에 맞춰 부르면 내 음높이가 롤 위에 선으로 그려집니다.</p>
@@ -1626,6 +1694,8 @@ body[data-tab=practice][data-acc="0"] :is(#home,.now,.scrub),body[data-tab=pract
         <div><dt>속도</dt><dd id="inspNowSpeed"></dd></div>
         <div><dt>반복 구간</dt><dd id="inspNowLoop"></dd></div>
       </dl></details>
+    <details class="isec" id="inspBar" open hidden><summary id="inspBarSum">선택한 마디</summary>
+      <dl class="kv" id="inspBarList"></dl></details>
     <details class="isec" id="inspAcc" hidden><summary id="inspAccSum">반주</summary><div class="isec-body" id="inspAccBody"></div></details>
   </div>
   <div class="insp-act" id="inspAct"><button class="btn sm" type="button" id="inspActAcc" aria-haspopup="dialog" aria-controls="accSheet" hidden>반주 설정 열기</button></div>
@@ -2217,7 +2287,7 @@ function draw(){const W=cv.width,H=cv.height,top=34,drumH=70,melH=H-top-drumH-8;
  if(ne.on&&ne.layer){const cb=neCurBeat();if(cb>=v0&&cb<=v0+vb){cx.save();cx.strokeStyle=cE;cx.lineWidth=2;cx.setLineDash([5,4]);cx.beginPath();cx.moveTo(x(cb),top-4);cx.lineTo(x(cb),top+melH);cx.stroke();cx.restore()}}
  if(b>=v0&&b<=v0+vb){cx.strokeStyle=css('--accent');cx.lineWidth=2;cx.beginPath();cx.moveTo(x(b),0);cx.lineTo(x(b),H);cx.stroke()}
  const bar=Math.min(BARS-1,Math.floor(b/4)),beat=Math.floor(b%4);el('nowChord').textContent=chordAt(bar,b-bar*4);el('nowPos').textContent=`${bar+1}:${beat+1}`;if(window.PBINIT)tpTimeUpd(b*spb0());el('nowPos').title=`마디 ${bar+1} · 박 ${beat+1}`;el('scrub').setAttribute('aria-valuetext',`마디 ${bar+1} 박 ${beat+1}, ${chordAt(bar,beat)}`);updScrub(b);updStrip(bar);if(window.lsHook)window.lsHook(bar,b-bar*4);if(window.cnHook)cnHook(bar,b-bar*4);if(window.msHook)msHook(b);document.querySelectorAll('.prog .cell').forEach((c,i)=>c.classList.toggle('cur',i===bar&&S.playing));
- scStaffDraw();
+ scStaffDraw();scMarks();
  if(S.playing){if(S.stOn)stTick();if(mode==='real'&&!S.stOn&&S.loop&&real.currentTime>=sOf(S.b)-.02){real.currentTime=aT(S.a);stepUp()}realWatch();if(!rafId)rafId=requestAnimationFrame(()=>{rafId=0;draw()})}}
 const barAt=e=>{const r=cv.getBoundingClientRect();return Math.max(0,Math.min(BARS-1,view.start+Math.floor((e.clientX-r.left)/r.width*view.len)))};
 cv.addEventListener('pointerdown',e=>{if(e.button||ne.on)return;drag={x:e.clientX,a:barAt(e),b:barAt(e),moved:false};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
@@ -2273,7 +2343,8 @@ el('neUndo').onclick=()=>neUndo(false);el('neRedo').onclick=()=>neUndo(true);el(
 el('neLen').onchange=()=>{ne.len=+el('neLen').value||1};
 el('neAdd').onclick=()=>{const ns=neNotes(),b=Math.max(0,Math.min(TOTAL-.25,nowBeat())),near=ne.sel>=0?ns[ne.sel]:ns.length?ns.reduce((a,n)=>Math.abs(n[0]-b)<Math.abs(a[0]-b)?n:a):null;const bar=Math.floor(b/4);if(bar<view.start||bar>=view.start+view.len)setView(Math.floor(bar/view.len)*view.len);neAdd(b,near?near[2]:Math.round((lo+hi)/2))};
 /* ---------- 오선보로 보기(채보 탭): 보이는 마디의 멜로디 층 + 코드 기호. staff.js·musicxml.js 는 처음 펼칠 때만 불러온다. 내용이 같으면 다시 그리지 않는다(draw 가 재생 중 매 프레임 부른다) ---------- */
-const SC={sig:null};
+const SC={sig:null,a:0,n:0,drag:null,anchor:null,noClick:false,markKey:'',split:56}; /* 5-C: a·n = 지금 오선보에 그린 첫 마디(0부터)·마디 수, drag = 마디 끌기 상태, anchor = Shift 로 늘릴 기준 마디, split = 위 칸 % */
+try{const v=+localStorage.getItem('pr-split-score');if(Number.isFinite(v)&&v>=20&&v<=80)SC.split=Math.round(v)}catch(e){}
 /* 오선보 보기 옵션: 단조로 보기(곡마다 'pr-staffminor' {곡id:1}), 덧줄 번호('pr-staffled'), 8va/8vb('pr-staff8va'; 기본 꺼짐). 같은 조표·같은 음, 표기만 바뀐다 */
 const SCO={led:false,o8:false,mm:{},gr:false,minor:()=>!!SCO.mm[song.id]};
 try{SCO.led=localStorage.getItem('pr-staffled')==='1';SCO.o8=localStorage.getItem('pr-staff8va')==='1';SCO.mm=JSON.parse(localStorage.getItem('pr-staffminor'))||{}}catch(e){}
@@ -2287,10 +2358,10 @@ function scChords(a,n){const o=[];for(let i=a;i<a+n;i++){if(i>=BARS){o.push(null
 function scStaffDraw(force){scoSync();const pan=el('scStaffPanel');if(!pan.open||!window.Staff||!window.MusicXML)return;const l=scLayer(),ns=l?song.parts[l]:null,w=Math.max(220,Math.round((el('scStaffBox').clientWidth||340)-16)),a=view.start,n=Math.min(view.len,BARS-a),ck=song.chords.join()+JSON.stringify(song.split||0),gr=scGrand(),sg=[song.id,l,ns,a,n,w,transpose,KEY,ck,SCO.minor(),SCO.led,SCO.o8,gr,gr?song.parts.keys:0,swOn()];
  if(!force&&SC.sig&&SC.sig.every((x,i)=>x===sg[i]))return;SC.sig=sg;
  const v0=a*4,v1=(a+n)*4,pcs=((KEY+transpose)%12+12)%12,win=[];
- if(gr){for(const m of song.parts.keys){const s=Math.max(m[0],v0),e=Math.min(m[0]+m[1],v1);if(e-s>=.125)win.push([s-v0,e-s,Math.max(0,Math.min(127,m[2]+transpose))])}const lay=Staff.grand(win,{key:pcs,minor:SCO.minor(),bars:n,chords:scChords(a,n)});el('scStKey').textContent='조: '+lay.keyLabel;el('scStaff').innerHTML=Staff.svgGrand(lay,{width:w,label:`큰보표(${pn('keys')}): ${a+1}–${a+n}마디, 음 ${win.length}개, 코드 기호 포함, ${lay.keyLabel}`});return}
+ if(gr){for(const m of song.parts.keys){const s=Math.max(m[0],v0),e=Math.min(m[0]+m[1],v1);if(e-s>=.125)win.push([s-v0,e-s,Math.max(0,Math.min(127,m[2]+transpose))])}const lay=Staff.grand(win,{key:pcs,minor:SCO.minor(),bars:n,chords:scChords(a,n)});el('scStKey').textContent='조: '+lay.keyLabel;const out={};el('scStaff').innerHTML=Staff.svgGrand(lay,{width:w,out,label:`큰보표(${pn('keys')}): ${a+1}–${a+n}마디, 음 ${win.length}개, 코드 기호 포함, ${lay.keyLabel}`});scBarsBuild(out,a,n);return}
  const swT=swTrip(ns);for(const m of MusicXML.mono(ns||[],false,swT)){const s=Math.max(m[0],v0),e=Math.min(m[0]+m[1],v1);if(e-s>=.125)win.push([s-v0,e-s,Math.max(0,Math.min(127,m[2]+transpose))])}
  const mn=SCO.minor(),lay=Staff.layout(win,{key:pcs,minor:mn,ottava:SCO.o8,trip:swT||[],beat0:a*4,bars:n,chords:scChords(a,n),clef:win.length?undefined:'treble'});el('scStKey').textContent='조: '+lay.keyLabel;
- el('scStaff').innerHTML=Staff.svg(lay,{width:w,ledgerNums:SCO.led,label:`오선보: ${a+1}–${a+n}마디, 음 ${win.length}개, 코드 기호 포함, ${lay.keyLabel}`})}
+ const out={};el('scStaff').innerHTML=Staff.svg(lay,{width:w,ledgerNums:SCO.led,out,label:`오선보: ${a+1}–${a+n}마디, 음 ${win.length}개, 코드 기호 포함, ${lay.keyLabel}`});scBarsBuild(out,a,n)}
 /* ---------- 셋잇단·스윙 제안(내 곡의 오선보 줄, 제안만): 양자화 전 박 안 위상으로 buildSong 이 song.swing 을 계산(NoteEdit.swingDetect). 근거가 강할 때만 제안하고, 확인하면 U.swing=1:
    오선보·MusicXML 이 박마다 16분/셋잇단 격자 중 오차가 작은 쪽으로 맞춘다(소리·재생 음은 그대로). 되돌리기는 U.swing=0. 저장 분석에 swing 으로 들어간다(없으면 직선) ---------- */
 var swDis={},swMsg='';
@@ -3476,7 +3547,7 @@ function inspNowUpd(){if(!inspShown()||!el('inspNow').open)return;const st=App.s
  setTxt(el('inspNowSong'),st.title);setTxt(el('inspNowKey'),st.key);setTxt(el('inspNowBpm'),String(Math.round(st.bpm)));setTxt(el('inspNowMeter'),st.meter);
  setTxt(el('inspNowPos'),'마디 '+st.bar+' · '+st.beat+'박');setTxt(el('inspNowSpeed'),sp+'%'+(sp!==100?' · '+Math.round(st.bpmNow)+' BPM':''));
  setTxt(el('inspNowLoop'),st.loopOn?st.loopA+'–'+st.loopB+'마디':'없음')}
-const INSP_SUBN={pick:'곡 고르기',analysis:'분석 보기',upload:'내 곡 올리기'},INSP_TABN={practice:'메트로놈',band:'반주 스튜디오',guide:'코드',rec:'녹음',sing:'청음'};
+const INSP_SUBN={pick:'곡 고르기',analysis:'악보 스튜디오',upload:'내 곡 올리기'},INSP_TABN={practice:'메트로놈',band:'반주 스튜디오',guide:'코드',rec:'녹음',sing:'청음'};
 function inspHead(){const t=document.body.dataset.tab,n=t==='upload'?(INSP_SUBN[songSub]||'곡'):(INSP_TABN[t]||'');setTxt(el('inspTarget'),n)}
 {const _t=tpTimeUpd;tpTimeUpd=function(sec){_t(sec);if(window.INSPINIT&&inspShown())inspNowUpd()}}
 el('inspNow').addEventListener('toggle',inspNowUpd);
@@ -3626,6 +3697,66 @@ el('bsLanes').addEventListener('input',e=>{const p=e.target.dataset&&e.target.da
 {const _b=buildStems;buildStems=function(){_b.apply(this,arguments);bsWaveSync();if(bsShown())bsRefresh(true)}}
 {const _u=stUi;stUi=function(){_u.apply(this,arguments);bsWaveSync();if(bsShown())bsSyncHeads()}}
 App.on(k=>{if(!bsShown())return;if(k.includes('song')){BS.start=0;bsWaveSync();bsRefresh(true)}else{if(k.includes('mixer')||k.includes('acc')||k.includes('tempo'))bsSyncHeads();bsFrame()}});
+
+/* ---------- 5-C 악보 스튜디오(#song/analysis). 오선보 위 마디 누르기·끌기, 지금 마디·반복 구간 표시, 분할 막대, 인쇄, 인스펙터 「선택한 마디」.
+   마디 자리는 staff.js 가 그릴 때 알려 준 값(Staff.svg 의 out.bars, 순수 계산은 Staff.barRects)을 퍼센트로 겹친 투명 단추(.scb)에 쓴다. 누르기 = App.cmd.seekBar(5-B 와 같은 처리), 끌기 = setLoopBars,
+   Shift+누르기·Shift+Enter = 기준 마디부터 구간 늘리기. 표시(.cur 지금 마디·.inl 반복 구간·.drg 끌기 미리보기)는 draw()(재생 중 매 프레임)에서 scMarks 가 바뀔 때만 갱신한다 ---------- */
+const scShown=()=>document.body.dataset.tab==='upload'&&songSub==='analysis';
+function scBarsBuild(out,a,n){const host=el('scBars'),W=out.W,H=out.H;SC.a=a;SC.n=n;el('scWrap').style.width=W+'px';
+ const pc=(v,t)=>(v/t*100).toFixed(3)+'%';let h='';
+ for(const r of out.bars){const i=a+r.b;if(i>=BARS)continue;h+=`<button type="button" class="scb" data-i="${i}" style="left:${pc(r.x,W)};top:${pc(r.y,H)};width:${pc(r.w,W)};height:${pc(r.h,H)}" aria-label="${i+1}마디 ${chordFull(i)}"></button>`}
+ host.innerHTML=h;SC.markKey='';scMarks();scPrintHeadSet()}
+function scMarks(){if(!SC.n)return;const b=Math.max(0,Math.min(TOTAL,nowBeat())),bar=Math.min(BARS-1,Math.floor(b/4+1e-6)),lp=S.loop?[Math.floor(S.a/4+1e-6),Math.ceil(S.b/4-1e-6)-1]:null,d=SC.drag,dr=d&&d.moved?[Math.min(d.a,d.b),Math.max(d.a,d.b)]:null,key=bar+'|'+(lp||'')+'|'+(dr||'');
+ if(key===SC.markKey)return;SC.markKey=key;const host=el('scBars');host.classList.toggle('looping',!!lp||!!dr);
+ host.querySelectorAll('.scb').forEach(c=>{const i=+c.dataset.i,cur=i===bar;c.classList.toggle('cur',cur);c.classList.toggle('inl',!!lp&&i>=lp[0]&&i<=lp[1]);c.classList.toggle('drg',!!dr&&i>=dr[0]&&i<=dr[1]);if(cur)c.setAttribute('aria-current','true');else c.removeAttribute('aria-current')})}
+{const host=el('scBars');
+ const barAt=e=>{const t=document.elementFromPoint(e.clientX,e.clientY),c=t&&t.closest&&t.closest('.scb');return c?+c.dataset.i:null};
+ const hold=()=>{SC.noClick=true;setTimeout(()=>SC.noClick=false,60)};
+ host.addEventListener('pointerdown',e=>{if(e.button)return;const c=e.target.closest&&e.target.closest('.scb');if(!c)return;const i=+c.dataset.i;SC.drag={a:i,b:i,moved:false,id:e.pointerId};try{host.setPointerCapture(e.pointerId)}catch(_){}});
+ host.addEventListener('pointermove',e=>{const d=SC.drag;if(!d||e.pointerId!==d.id)return;const i=barAt(e);if(i==null||i===d.b)return;d.b=i;if(i!==d.a)d.moved=true;SC.markKey='';scMarks()});
+ const end=(e,cancel)=>{const d=SC.drag;if(!d||e.pointerId!==d.id)return;SC.drag=null;try{host.releasePointerCapture(e.pointerId)}catch(_){}
+  if(!cancel){if(d.moved){const l=Lanes.dragLoop(d.a,d.b);hold();setLoopBars(l.a,l.b);SC.anchor=d.a}
+   else if(e.shiftKey&&SC.anchor!=null){const l=Lanes.dragLoop(SC.anchor,d.a);hold();setLoopBars(l.a,l.b)}
+   else{SC.anchor=d.a;hold();App.cmd.seekBar(d.a+1)}}
+  SC.markKey='';scMarks()};
+ host.addEventListener('pointerup',e=>end(e,false));host.addEventListener('pointercancel',e=>end(e,true));
+ /* 키보드(Enter·Space)로 누른 마디 = 클릭 이벤트. 마우스 클릭은 위 pointerup 이 이미 처리했다(포인터 포착 때문에 click 의 대상이 막대 전체로 잡힘) */
+ host.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('.scb');if(!c||SC.noClick)return;const i=+c.dataset.i;
+  if(e.shiftKey&&SC.anchor!=null){const l=Lanes.dragLoop(SC.anchor,i);setLoopBars(l.a,l.b)}else{SC.anchor=i;App.cmd.seekBar(i+1)}})}
+/* ── 분할 막대: 값 = 위 칸(오선보) 비율(%), 20–80, pr-split-score 저장. 끌기·↑↓·Home/End·PageUp/Down(5-B 와 같은 규칙) ── */
+function scSplitApply(v){if(v!=null)SC.split=Lanes.splitClamp(v);el('scSplit').style.setProperty('--scTop',SC.split+'%');el('scGrip').setAttribute('aria-valuenow',String(SC.split))}
+const scSplitSave=()=>{try{localStorage.setItem('pr-split-score',String(SC.split))}catch(e){}};
+{const g=el('scGrip');let on=false;
+ g.addEventListener('pointerdown',e=>{if(e.button)return;on=true;g.classList.add('drag');try{g.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault();g.focus({preventScroll:true})});
+ g.addEventListener('pointermove',e=>{if(!on)return;const r=el('scSplit').getBoundingClientRect();scSplitApply(Lanes.splitFromY(e.clientY,r.top,r.height))});
+ const end=e=>{if(!on)return;on=false;g.classList.remove('drag');try{g.releasePointerCapture(e.pointerId)}catch(_){}scSplitSave()};
+ g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);
+ g.addEventListener('keydown',e=>{const v=Lanes.splitKey(e.key,SC.split,2);if(v==null)return;e.preventDefault();scSplitApply(v);scSplitSave()});
+ g.addEventListener('dblclick',()=>{scSplitApply(56);scSplitSave()})}
+scSplitApply();
+/* ── ≥768 에서는 오선보 칸이 접히지 않는다(분할 칸): 이 화면이 보이면 펼친다. <768 은 지금처럼 접기(눌러서 펼침 → staff.js 지연 로드) ── */
+function scStaffAuto(){if(!mqSide.matches||!scShown())return;const pan=el('scStaffPanel');if(!pan.open)pan.open=true}
+mqSide.addEventListener('change',scStaffAuto);
+{const _sy=sideSync;sideSync=function(){_sy.apply(this,arguments);scStaffAuto()}}
+/* ── 인쇄·PDF: 지금 보이는 마디의 오선보만(@media print 가 나머지를 숨김). PDF 파일은 브라우저 인쇄 창의 「PDF로 저장」 ── */
+function scPrintHeadSet(){setTxt(el('scPrintTitle'),(song.short||song.title||'')+' · '+(SC.a+1)+'–'+(SC.a+Math.max(1,SC.n))+'마디 오선보')}
+el('scPrint').onclick=async()=>{const pan=el('scStaffPanel');
+ if(!pan.open||!window.Staff||!window.MusicXML){pan.open=true;try{await loadLib('staff');await loadLib('musicxml')}catch(e){setTxt(el('scPrintNote'),'오선보 모듈을 불러오지 못해 인쇄할 수 없습니다.');return}}
+ scStaffDraw(true);scPrintHeadSet();window.print()};
+addEventListener('beforeprint',()=>{if(scShown())scPrintHeadSet()});
+/* ── 인스펙터 「선택한 마디」(이 화면에서만): 마디 번호·코드(추정)·화음 기능(추정)·파트별 음 개수. 이미 있는 데이터만 읽는다(selBar·inBar·chordFull) ── */
+function inspBarUpd(){const sec=el('inspBar');if(sec.hidden||!inspShown()||!sec.open||typeof song==='undefined'||!song)return;const b=Math.max(0,Math.min(BARS-1,selBar));
+ const rows=[['마디',`${b+1} / ${BARS}`],['코드(추정)',chordFull(b)],['화음 기능(추정)',romanFull(b)]];
+ for(const p of mel){const n=inBar(p,b).length;rows.push([pn(p,'long'),n?n+'음':'쉼'])}
+ if(song.parts.drums){const n=inBar('drums',b).length;rows.push([pn('drums','long'),n?n+'타':'쉼'])}
+ const dl=el('inspBarList'),key=JSON.stringify(rows);if(dl.dataset.k===key)return;dl.dataset.k=key;dl.textContent='';
+ for(const [k,v] of rows){const d=document.createElement('div'),t=document.createElement('dt'),dd=document.createElement('dd');t.textContent=k;dd.textContent=v;dd.title=v;d.append(t,dd);dl.append(d)}}
+function inspBarSync(){const on=scShown();el('inspBar').hidden=!on;if(on)inspBarUpd()}
+{const _ih=inspHead;inspHead=function(){_ih.apply(this,arguments);inspBarSync()}}
+{const _rb=renderBar;renderBar=function(){_rb.apply(this,arguments);inspBarUpd()}}
+el('inspBar').addEventListener('toggle',inspBarUpd);
+App.on(()=>inspBarUpd());
+inspBarSync();scStaffAuto();
 
 
 /* ---------- 시창·청음 탭 (sing.js). 마이크 소리는 음높이로만 계산하고 저장·전송하지 않는다. 신호 기반 판정 ---------- */
